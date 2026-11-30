@@ -4,6 +4,12 @@ All notable changes to the `dispatching-subagents` skill are documented in this 
 
 ## [0.4.1] - 2026-11-30
 
+### Other
+
+- dispatching-subagents 0.4.1: measured Haiku map-step recall (182/232 vs Jev 217)
+
+## [0.4.1] - 2026-11-30
+
 ### Changed
 
 - Map-step note now cites measured Haiku extraction recall (transcript-lanes Haiku round).
