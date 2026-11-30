@@ -4,6 +4,12 @@ All notable changes to the `agent-routing` skill are documented in this file. Th
 
 ## [2.10.0] - 2026-11-30
 
+### Other
+
+- dispatching-subagents 0.4.0, agent-routing 2.10.0: Haiku coding delegation from code-lanes
+
+## [2.10.0] - 2026-11-30
+
 ### Changed
 
 - Routing table: spec-to-code row now measured for Haiku 5.5 (oaustegard/experiments code-lanes Haiku round: haiku-solo at effort low 53/60 for $0.043, Sonnet 55; best-of-16 53).
