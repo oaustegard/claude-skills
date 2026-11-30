@@ -2,7 +2,7 @@
 name: developing-preact
 description: Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports. Also use when a Preact page needs accessible widgets (dialog, menu, select, combobox, tabs, tooltip, popover, toast, date picker, slider, tree); the skill vendors ui-sdk's 55 components built for Preact.
 metadata:
-  version: 1.3.1
+  version: 1.3.2
 ---
 
 # Preact Developer
@@ -389,11 +389,11 @@ import { users, isAuthenticated } from './state.js';
 
 ### Assets (Copy into Projects)
 
-- **`assets/ui-sdk/`**: ui-sdk 0.1.0-beta.10 built for Preact 11 as split ES modules (`ui-sdk/<name>.js`, `ui-sdk/core/<name>.js`); copied by `vendor.sh --ui-sdk`
-
 - **`assets/boilerplate.html`**: Complete HTML template with import maps, Tailwind CSS, and basic Preact app structure - use as starting point for all standalone examples
 
 - **`assets/component-patterns.md`**: Reusable component implementations for data grids, file uploads, search, modals, tabs, toast notifications, and CSV parsing
+
+- **`assets/ui-sdk.tar.gz`**: ui-sdk 0.1.0-beta.10 (accessible components) built for Preact 11 as split ES modules. Don't copy the archive: `scripts/vendor.sh <dir> --ui-sdk` unpacks it to `<dir>/ui-sdk/` and prints the import map (see Accessible Components (ui-sdk))
 
 ## Examples
 

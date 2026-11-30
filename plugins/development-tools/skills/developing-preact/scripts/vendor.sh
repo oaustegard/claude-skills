@@ -3,8 +3,8 @@
 #
 # Usage: ./vendor.sh [output_dir] [--ui-sdk]
 #   output_dir: where to write vendor files (default: ./vendor)
-#   --ui-sdk:   also vendor preact/compat and copy the ui-sdk component build
-#               (assets/ui-sdk/) to output_dir/ui-sdk/
+#   --ui-sdk:   also vendor preact/compat and unpack the ui-sdk component build
+#               (assets/ui-sdk.tar.gz) to output_dir/ui-sdk/
 #
 # Downloads modular ESM files (not standalone bundles) so that
 # @preact/signals and ui-sdk resolve 'preact' and 'preact/hooks' via
@@ -83,7 +83,8 @@ if [ "$UI_SDK" -eq 1 ]; then
   echo ""
   echo "ui-sdk components:"
   rm -rf "${VENDOR_DIR}/ui-sdk"
-  cp -R "${SKILL_DIR}/assets/ui-sdk" "${VENDOR_DIR}/ui-sdk"
+  # Shipped as one tarball: the build is ~300 files, over claude.ai's 200-file skill upload cap.
+  tar -xzf "${SKILL_DIR}/assets/ui-sdk.tar.gz" -C "${VENDOR_DIR}"
   echo "  ✓ ui-sdk/ ($(find "${VENDOR_DIR}/ui-sdk" -name '*.js' | wc -l | tr -d ' ') modules)"
 fi
 

@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-VERSION="0.1.0-beta.10"   # keep equal to the build in assets/ui-sdk/
+VERSION="0.1.0-beta.10"   # keep equal to the build in assets/ui-sdk.tar.gz
 CACHE="${TMPDIR:-/tmp}/ui-sdk-react-${VERSION}"
 
 if [ ! -d "$CACHE/package/docs" ]; then

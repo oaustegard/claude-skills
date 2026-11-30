@@ -3,7 +3,7 @@
 ui-sdk (vercel-labs/ui, Apache-2.0) is a library of unstyled components that
 handle keyboard, focus and ARIA for you: dialogs, menus, selects, comboboxes,
 tabs, tooltips, toasts, date pickers, sliders, trees and about 40 more.
-`assets/ui-sdk/` is a build of its React adapter (`@ui-sdk/react`
+`assets/ui-sdk.tar.gz` is a build of its React adapter (`@ui-sdk/react`
 0.1.0-beta.10) for Preact 11 through `preact/compat`. It passes 2,868 of the
 2,991 tests in ui-sdk's own React suite, where React passes 2,884; the gap is
 React-only features (below). Every component, running every upstream
