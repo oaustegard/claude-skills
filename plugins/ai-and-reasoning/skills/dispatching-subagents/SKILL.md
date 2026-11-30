@@ -2,7 +2,7 @@
 name: dispatching-subagents
 description: Chooses how to launch subagents from Claude Code (the Agent tool, a Workflow script, or headless claude -p children) and runs a headless fan-out from one background command. Use for "fan this out to 50 agents", "run these tasks in parallel", "launch subagents for each file", "should I spawn agents or write a workflow", "batch this through Haiku", "run claude -p in parallel", "dispatch a task list without the launches eating my context", or before any launch of more than a handful of subagents, where the launching itself is the cost. Covers the parent-turn cost of each mechanism, concurrency ceilings, what context and tools each child gets, effort control, output contracts, a cost ledger, and resume after interruption.
 metadata:
-  version: 0.3.0
+  version: 0.4.0
 ---
 
 # Dispatching subagents
@@ -49,6 +49,32 @@ Answer in order. The first yes picks the mechanism.
    reviews.
 5. Fewer than ten small independent tasks: use the Agent tool in one message.
    The parent-turn cost is still small at that size.
+
+### Fan out across tasks, not across samples of one task
+
+A fan-out pays when each child does a different job. Several children
+attempting the same coding task and keeping the first that passes the visible
+tests bought nothing past four on the 60-task code-lanes set (`oaustegard/experiments`
+`code-lanes/RESULTS.md`, Haiku round, 2026-11-29):
+
+| arm (Haiku 5.5, `--effort low`, headless) | solved / 60 | cost, all 60 |
+|---|---|---|
+| one attempt, retried on the first visible-test failure (≤3 rounds) | 53 | $0.043 |
+| first visible passer of 4 samples | 53 | $0.18 |
+| first visible passer of 16 samples | 53 | $0.64 |
+| Sonnet 5.5, one attempt with the same retry | 55 | ≤ $0.89 |
+
+- For a coding task with tests, launch **one** Haiku child and retry it on the
+  test output; route the model and the escalation with `agent-routing`.
+- The remaining misses were conventions no visible test exercised (every
+  model missed the same five) and the first-passer pick (on one task 10 of 15
+  passers were right and the first was wrong). Write the convention into the
+  prompt or a test; more samples fix neither.
+- If you sample anyway, select by vote or an extra test, never by first passer.
+- A map step that has every child read one chunk of a long transcript and
+  extract facts lost to selecting chunks (139 vs 217 of 232 facts, local
+  Inkling children; `transcript-lanes`). Measure a Haiku map against the
+  selector before replacing it.
 
 ### Earned exceptions
 

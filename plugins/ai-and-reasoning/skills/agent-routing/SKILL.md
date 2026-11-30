@@ -4,7 +4,7 @@ description: Decide which model, effort level, and cascade shape each subagent g
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.9.1"
+  version: "2.10.0"
 ---
 
 # Agent Routing — model, effort, and cascade selection
@@ -110,7 +110,7 @@ measurement).
 | Constraint-bound generation (exact counts, required tokens, lipograms) | `haiku` | n/a | mechanical checker |
 | Bulk scans/greps, per-file summaries, fan-out reads | `haiku` | n/a | sample audit |
 | **Code edits with tests available** | **`haiku` → `haiku` informed retry → `sonnet` on a second failure** | session | run the tests (the orchestrator's, not the worker's) |
-| Code generation from a spec; any long structured artifact | `haiku` → `sonnet` @ `high` on a second failure | `medium` | run the tests (Haiku 5.5 unmeasured here) |
+| Code generation from a spec; any long structured artifact | `haiku` @ `low` → informed retry → `sonnet` @ `high` on what the retries still fail | `low` | run the tests (code-lanes: Haiku 53/60 vs Sonnet 55, at ~1/20 the cost; best-of-16 sampling added nothing) |
 | Judging / scoring another model's output | `sonnet`+ | `medium` | — (judge ≠ worker) |
 | Ambiguity resolution, novel synthesis, architecture, taste | `sonnet`/`opus` | `high` | human or panel |
 | Long-horizon multi-step agentic work, cross-file reasoning | `sonnet`/`opus` | `high`/`xhigh` | milestone checks |

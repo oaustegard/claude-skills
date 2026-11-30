@@ -2,6 +2,18 @@
 
 All notable changes to the `dispatching-subagents` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.4.0] - 2026-11-30
+
+### Other
+
+- dispatching-subagents 0.4.0, agent-routing 2.10.0: Haiku coding delegation from code-lanes
+
+## [0.4.0] - 2026-11-30
+
+### Added
+
+- "Fan out across tasks, not across samples of one task": code-lanes Haiku round (one Haiku attempt with test retry = best-of-16 at 1/15 the cost), first-passer selection loss, transcript-lanes chunk-map result.
+
 ## [0.3.0] - 2026-11-09
 
 ### Other
