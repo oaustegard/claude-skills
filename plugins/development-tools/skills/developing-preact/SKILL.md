@@ -387,13 +387,13 @@ import { users, isAuthenticated } from './state.js';
   
 - **`references/architecture-patterns.md`**: Advanced patterns including zero-build architecture, state management strategies, data fetching, routing, forms, progressive enhancement, accessibility, performance optimization, testing, and security best practices
 
-### Assets (Copy into Projects)
+### Assets
 
 - **`assets/boilerplate.html`**: Complete HTML template with import maps, Tailwind CSS, and basic Preact app structure - use as starting point for all standalone examples
 
 - **`assets/component-patterns.md`**: Reusable component implementations for data grids, file uploads, search, modals, tabs, toast notifications, and CSV parsing
 
-- **`assets/ui-sdk.tar.gz`**: ui-sdk 0.1.0-beta.10 (accessible components) built for Preact 11 as split ES modules. Don't copy the archive: `scripts/vendor.sh <dir> --ui-sdk` unpacks it to `<dir>/ui-sdk/` and prints the import map (see Accessible Components (ui-sdk))
+- **`assets/ui-sdk.tar.gz`**: ui-sdk 0.1.0-beta.10, accessible components built for Preact 11. Install it with `scripts/vendor.sh ./vendor --ui-sdk`, which unpacks it to `./vendor/ui-sdk/` and prints the import map for the page; setup is in the Accessible Components (ui-sdk) section above
 
 ## Examples
 
