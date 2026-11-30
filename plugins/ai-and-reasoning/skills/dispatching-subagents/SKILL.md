@@ -2,7 +2,7 @@
 name: dispatching-subagents
 description: Chooses how to launch subagents from Claude Code (the Agent tool, a Workflow script, or headless claude -p children) and runs a headless fan-out from one background command. Use for "fan this out to 50 agents", "run these tasks in parallel", "launch subagents for each file", "should I spawn agents or write a workflow", "batch this through Haiku", "run claude -p in parallel", "dispatch a task list without the launches eating my context", or before any launch of more than a handful of subagents, where the launching itself is the cost. Covers the parent-turn cost of each mechanism, concurrency ceilings, what context and tools each child gets, effort control, output contracts, a cost ledger, and resume after interruption.
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Dispatching subagents
@@ -71,10 +71,12 @@ tests bought nothing past four on the 60-task code-lanes set (`oaustegard/experi
   passers were right and the first was wrong). Write the convention into the
   prompt or a test; more samples fix neither.
 - If you sample anyway, select by vote or an extra test, never by first passer.
-- A map step that has every child read one chunk of a long transcript and
-  extract facts lost to selecting chunks (139 vs 217 of 232 facts, local
-  Inkling children; `transcript-lanes`). Measure a Haiku map against the
-  selector before replacing it.
+- A map step that has every child read one section of a long transcript and
+  extract facts lost to selecting the context: Haiku found 182 of 232 facts
+  with 60K-token sections (167 with 6K) against 217 for Jev-selected 10K tokens
+  (`transcript-lanes`, 2026-11-30). Keep the selector; use the map only when the
+  worker's input must be a few hundred tokens, and then with sections near
+  (under) 100K tokens.
 
 ### Earned exceptions
 
