@@ -2,6 +2,12 @@
 
 All notable changes to the `developing-preact` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.3.2] - 2026-11-30
+
+### Other
+
+- developing-preact: ship ui-sdk build as one tarball
+
 ## [1.3.1] - 2026-11-19
 
 - Release 1.3.1
