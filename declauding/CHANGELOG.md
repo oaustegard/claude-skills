@@ -4,6 +4,13 @@ All notable changes to the `declauding` skill are documented in this file. The f
 
 ## [0.18.0] - 2026-12-08
 
+### Other
+
+- declauding 0.18.0: entries 57-60 and linter rules from write-for-humans
+- declauding: design register reads standalone after a newcomer read
+
+## [0.18.0] - 2026-12-08
+
 ### Added
 
 - Register entries 57 to 60, from a comparison with the
