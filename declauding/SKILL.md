@@ -63,7 +63,7 @@ ranges that are not adjacent.
 | Entries | Family | Mechanism |
 |---|---|---|
 | 1–23, 37–42 | Staging | The sentence performs a finding arriving: reveals, verdict headers, aphoristic closers, welded epigrams |
-| 24–36, 59–60 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue, brochure copy, build-and-test detail in a user's document |
+| 24–36, 59–60 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue, brochure copy, build-and-test detail in a user's document. 59 and 60 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
 | 43–47 | Flat certainty | What a draft tends to become once its staging is removed. An adverb, compound or absolute negative stands in for evidence: `plainly`, `quietly`, `refusal`, `re-derived`, `byte-identical`, `nothing` |
 | 48–52 | Confiding essayist | Staging aimed at the reader's trust: announced honesty, stranded auxiliaries, obituary headlines. From Simon Willison's [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html) as of 2026-08-27 |
 | 53–58 | Compressed syntax | Nothing is staged; a claim is packed into fewer words than a reader can parse: noun stacks, verbed nouns, dropped *that*, a subject waiting behind a list for its verb, an arrow for a verb, a coined term never introduced. The fix makes the sentence longer. From [arXiv 2610.29162](https://arxiv.org/abs/2610.29162); 57 and 58 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
@@ -357,8 +357,8 @@ most formats do" keeps the word and drops the ranking.
 embedding similarity.
 
 The script guards claims and ignores voice, so treat each finding as a question
-to answer. For a rephrasing it cannot see through, pass `--waive STRING` with the string the report flagged, once per
-token. Then check
+to answer. For a rephrasing it cannot see through, pass `--waive STRING` with the string the report flagged, and repeat the flag
+for each string. Then check
 the rewrite for four failure modes, all of them common:
 - Content lost. Ask it as a question and answer it claim by claim, not paragraph
   by paragraph: *does the rewrite drop a claim the source made?* A dropped

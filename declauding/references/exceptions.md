@@ -4,8 +4,9 @@ Loaded from SKILL.md steps 3 and 5. Every register entry fires on a shape, and a
 shape sometimes carries a claim. Before deleting a flagged construction, find its
 row and check which column the instance sits in.
 
-Entries with no earned case, such as the contents-list standfirst (42), have no
-row. Entry numbers follow the register; families are the ones in SKILL.md.
+The tables cover the shapes most often cut by mistake. An entry without a row
+can still have an earned case in its register entry (headers, 7; rhetorical
+questions, 10). Entry numbers follow the register; families are the ones in SKILL.md.
 
 Staging, entries 1 to 23 and 37 to 42:
 

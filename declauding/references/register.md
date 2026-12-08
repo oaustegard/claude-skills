@@ -11,7 +11,8 @@ the table under "The generative test" in `SKILL.md`.
 
 Several entries carry variants from the
 [claudisms list](https://github.com/apchat-agent/claudisms-skill) (128 items,
-Apache 2.0). A specimen taken from the list is marked with its item number.
+Apache 2.0). Its phrasings appear in the tell lists; a before/after pair taken
+from it is marked with its item number.
 
 ---
 
@@ -424,10 +425,10 @@ drop, "exactly" where the contrast already carries it.
 # Encyclopedic and chatbot patterns
 
 Entries 1 to 23 are staging mechanisms: a sentence built so the reader feels a
-finding arrive. Entries 24 to 36 are a different family, which entries 59 and 60
-also join. They come from the
+finding arrive. Entries 24 to 36 are a different family. They come from the
 Wikipedia AI Cleanup project's *Signs of AI writing*, by way of the
-[humanizer](https://github.com/blader/humanizer) skill, and they show up in the
+[humanizer](https://github.com/blader/humanizer) skill; entries 59 and 60, from
+write-for-humans, join them later in this file. They show up in the
 flatter registers — encyclopedic summary, product copy, README boilerplate,
 pasted chat transcripts — where the writing is not staging anything, just
 running on defaults.
@@ -794,11 +795,11 @@ list for it would be three entries long and obsolete by the next draft. It is
 caught on the sentence pass or not at all. Both specimens above shipped past a
 clean lint report.
 
-Three variants. A literary verb on a routine fact: *neither the words nor the
+Three variants of the figure itself. A literary verb on a routine fact: *neither the words nor the
 dice move the melody* for *neither the prompt nor the sampling settings change
 the melody*. A personified time span: *wider than the evening thought*. A
-borrowed frame, such as a post built around a famous quotation. A deeper
-variant is the default idea: the figure every model reaches for on a topic (asked
+borrowed frame, such as a post built around a famous quotation. Beneath
+them is the default idea: the figure every model reaches for on a topic (asked
 for a metaphor about time, 25 models converged on "river" and "weaver"; Jiang
 et al., NeurIPS 2025). Replacing its words leaves the idea, so the fix is the
 writer's own image or none.
