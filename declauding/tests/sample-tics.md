@@ -300,6 +300,49 @@ skill/
 └── scripts/
 ```
 
+## From the claudisms list
+
+Specimens from apchat-agent/claudisms-skill, items 1 to 128, as the list gives
+them.
+
+The verdict is in, and it did it properly.
+
+Yes — and there's a neat way to do it.
+
+I'd be happy to look. Let me go ahead and run it.
+
+You asked whether the cache survives a restart.
+
+So the 67% is real. The improvement is real, and every one links to the v7 tree.
+
+That's not nothing.
+
+Don't call it a cache. Call it a ledger.
+
+The smoking gun: the log line at 14:02.
+
+We wrote an honest test report and measured the honest gap.
+
+The table held an alarm-shaped number.
+
+Most runs were done only once.
+
+The table below compares the three builds.
+
+Critics argue the format is slow.
+
+The cottage is nestled in the hills, a hidden gem with breathtaking views.
+
+The intricate design bolsters a vibrant community and underscores the need for review.
+
+The new layout is different, and here's why.
+
+Famous in this house, invisible to a 3-bit quant.
+
+The check follows; the design is a separate step.
+
+The tarball was reported as deleted.
+
 Negatives that must stay silent — notation, a number changing value, CLI flags,
 arithmetic and code spans:
 

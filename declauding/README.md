@@ -136,7 +136,10 @@ clusters of pull request descriptions (43–47), Simon Willison's
 (48–52), Clark, Martin and Mahowald,
 [arXiv 2610.29162](https://arxiv.org/abs/2610.29162) (53–56), and the
 [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill)
-skill (57–60, and several linter rules).
+skill (57–60, and several linter rules). The
+[claudisms list](https://github.com/apchat-agent/claudisms-skill) supplied
+variants folded into existing entries, the step 4 checks on how sentences
+connect, and sixteen linter rules.
 [`CHANGELOG.md`](CHANGELOG.md) has the history of each addition.
 
 Related skills: [challenging](../challenging) runs an adversarial review of a

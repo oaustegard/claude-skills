@@ -5,6 +5,12 @@ Every entry: the **tell** (surface pattern to scan for), why it is a tic, the
 lexical bans always leak — new phrasings arrive faster than a phrase list grows.
 Scan at the sentence level, not the phrase level.
 
+Several entries carry variants from the
+[claudisms list](https://github.com/apchat-agent/claudisms-skill) (128 items,
+Apache 2.0), compared against this register on 2026-12-08. They are folded into
+the entry whose mechanism they share rather than numbered on their own; a
+specimen taken from the list is marked with its item number.
+
 ---
 
 ## 1. Staged reveal (the root)
@@ -21,7 +27,10 @@ Generative test, per sentence: *stating or staging?*
 
 **Tell:** says what something is NOT before saying what it is — "It's not that X,
 it's that Y", "The problem wasn't A. It was B.", "not because P — because Q",
-"X, not Y" as a closer, "doesn't just X, it Y's".
+"X, not Y" as a closer, "doesn't just X, it Y's", "Don't call it X. Call it
+Y.", "suggestions only, never auto-rewrite". The phantom counterfactual is the
+same move with *instead of* or *rather than*: "chased it instead of filing it",
+when nobody had proposed filing it.
 
 **Why:** the reader never proposed the wrong answer. You supplied it so you could
 knock it down, which converts a plain fact into a small drama in which you are
@@ -49,7 +58,9 @@ most interesting number", "the one thing nobody said", "here's the thing", "and
 that's the interesting part", "and it has a name here". Also the staged variants
 of the same gesture: "here's the twist / the catch / the kicker / the rub",
 "that's the part", "the part that makes me trust the rest", "my favourite part
-of".
+of". The evaluative tail does it at the end of a sentence or a header: "X is
+different, and the reason matters", "..., and here's why". So does litotes:
+"that's not nothing".
 
 **Why:** it ranks your own sentences for the reader instead of writing a sentence
 worth ranking first. The reader decides what is interesting.
@@ -123,6 +134,12 @@ line to collect what could have been in the subject slot.
 > now: *Five legs pass 77 to 81 of the 92 and exhaust 6 to 9. fit-17g passes 62
 > and exhausts 21.*
 
+A bare *That is* pointing back at the whole previous sentence is the same
+placeholder:
+
+> was: *That is the floor to beat.*
+> now: *So 9 of 15 is the floor to beat.* (claudisms list, item 126)
+
 ---
 
 ## 6. Structural-metaphor locator
@@ -177,7 +194,10 @@ coy rules. PR bodies, READMEs and reference docs keep flat noun-phrase labels.
 **Tell:** a paragraph ending on a colon that introduces the culprit on the next
 line; a sentence that withholds the noun to force a break; "1, 2, and then 3 —
 the killer"; "Then the part that almost killed it."; "But here's where it gets
-interesting."
+interesting." Detective labels belong here: "The smoking gun:" before a log
+line, "the moment of truth:" before a test result. So do the announcer opening
+("The verdict is in, and it did it properly.") and a reply that opens by
+quoting its own previous ending and answering it.
 
 **Why:** suspense is a fiction technique. In technical writing it costs the
 reader time to buy the writer a beat.
@@ -244,6 +264,14 @@ be quoted. It also grades your own argument.
 **Fix:** delete it. If the paragraph needs it, the paragraph is not working.
 Where a landing is genuinely wanted, land on a fact: *"Default retries are back
 to 3."*
+
+The summary-tag closer labels the paragraph instead of compressing it: *The
+check follows; the design is a separate step.* Delete it; a reworded tag is
+still a tag. The balanced antithesis does the same work mid-paragraph — "A
+beats B; C beats D", "X is mortal; Y outlives it" — and one per section is the
+budget. Past that, keep the best and state the rest plainly. A second
+paraphrase of a point already made, with no new purpose, is a closer that did
+not wait for the end of the paragraph.
 
 ---
 
@@ -312,10 +340,17 @@ does not, because the beat was the punctuation.
 "First, some background", "Before I get into it", "Let me consult my memories",
 "Storing this before I answer", "First I'll X, then Y".
 
+The document-level form is text about the document: "The table below compares
+the three builds" in place of the comparison, a first sentence that repeats the
+heading above it, a preface restating the heading before the steps start, and
+"See testing.md" with no word on what the reader will find there.
+
 **Why:** preamble wearing a competence badge. The reader sees the result, not the
 procedure.
 
-**Fix:** start where you would start with no preamble budget.
+**Fix:** start where you would start with no preamble budget. Say what the table
+shows. Give a link the reason to follow it: what is there and when the reader
+needs it.
 
 ---
 
@@ -346,7 +381,8 @@ accurate phrase is usually shorter.
 **Tell:** delve, tapestry, testament to, navigate the complexities, in today's
 fast-paced, it's important to note, landscape (figurative), realm, robust,
 seamless, leverage (as verb), utilize, crucial, pivotal, myriad, plethora, elevate,
-unlock, harness, embark, dive deep, at the end of the day, that said.
+unlock, harness, embark, dive deep, at the end of the day, that said, intricate,
+bolster, vibrant, underscore (as verb), paradigm.
 
 **Why:** these do not signal a tic so much as an absence of choice. Replace with
 the specific word.
@@ -413,6 +449,11 @@ source does not make. "Serves as" implies purpose; "is" states a fact.
 > separate spaces and boasts over 3,000 square feet.*
 > now: *Gallery 825 is LAAA's exhibition space. It has four rooms totalling 3,000
 > square feet.*
+
+The same ceremony scales up to grand framing of a plain difference:
+
+> was: *represents a different paradigm from a daemon-based design*
+> now: *runs in-process instead of as a daemon* (claudisms list, item 103)
 
 ---
 
@@ -494,6 +535,11 @@ reads as a second thing.
 **Earned when** the second term names a genuinely different thing. Check that the
 referents really are identical before collapsing them.
 
+The opposite failure is the same word kept while its referent drifts: "the
+model" for the base model in one paragraph and the fine-tune in the next. Each
+sentence reads correctly and the piece stops adding up. When a noun names two
+things, give the second its own name.
+
 ---
 
 ## 28. False range
@@ -536,6 +582,10 @@ labels only where they are a real index (a term being defined, an option name).
 **Earned when** the label is a real index rather than a restatement: a term being
 defined, an option or flag name, a case name in a table of cases.
 
+A label that does not restate its item can still be a habit. Bold-label-colon on
+every item of every list (one writer counted it in 125 of their last 273
+replies) is decoration; drop the bold, or write the list as sentences.
+
 ---
 
 ## 30. Typographic tells
@@ -567,7 +617,10 @@ bolded term is normal writing.
 **Tell:** the conversational wrapper left in the pasted text — "Great question",
 "Certainly", "You're absolutely right", "I hope this helps", "Let me know if
 you'd like", "Would you like me to", "Want me to give examples", "Here is an
-overview of".
+overview of", "I'd be happy to", "Let me go ahead and", "As an AI language
+model". The opening forms include the question summarized back before the
+answer ("You asked whether...") and the enthusiasm cascade: agreement, dash,
+twist, as in "Yes — and there's a neat way to...".
 
 **Why:** it is correspondence, not content. It reaches the document because
 someone pasted a reply rather than an artifact.
@@ -600,13 +653,20 @@ uncertainty three of them do.
 **Do not overcorrect.** A hedge with content ("on the two runs that finished") is
 a caveat and stays. See the Overcorrection section of `SKILL.md`.
 
+A hypothesis gets one label. Hedging it in every sentence buries it, and
+stating it as a finding claims a test that did not run. Say once that it is a
+hypothesis, then develop it plainly, and say what it has done so far beside
+what it predicts.
+
 ---
 
 ## 33. Speculative gap-filling
 
 **Tell:** "while specific details are limited", "based on available information",
 "not publicly available", "maintains a low profile", "keeps personal details
-private", "likely grew up", "it is believed that", "as of my last update".
+private", "likely grew up", "it is believed that", "as of my last update". The
+attribution form names nobody: "experts argue", "critics note", "industry
+reports indicate".
 
 **Why:** two tells with one cause. The model cannot find a source, writes a
 sentence about not finding one, then fills the gap with the stock guess. The
@@ -672,6 +732,12 @@ slot rather than none.
 > now: *You do not need a config file. The runner writes results to `out/` when
 > the job exits.*
 
+The passive does the same in an error report, and it matters most when the
+missing actor is the writer:
+
+> was: *The tarball was reported as deleted.*
+> now: *I told him his data was gone.* (claudisms list, item 98)
+
 **Earned when** the register is genuinely clipped throughout — release notes, a
 feature table, a CLI help string.
 
@@ -720,6 +786,15 @@ always shorter and less pleased with itself.
 
 **Earned when** the metaphor is the clearest available description and no plain
 noun fits. Delete the ones doing significance work, not the ones doing work.
+
+Three variants. A literary verb on a routine fact: *neither the words nor the
+dice move the melody* for *neither the prompt nor the sampling settings change
+the melody*. A personified time span: *wider than the evening thought*. A
+borrowed frame, such as a famous quotation the piece is built around. Below
+them sits the default idea: the figure every model reaches for on a topic (asked
+for a metaphor about time, 25 models converged on "river" and "weaver"; Jiang
+et al., NeurIPS 2025). Replacing its words leaves the idea, so the fix is the
+writer's own image or none.
 
 **No regex reaches this one.** `declaude_lint.py` cannot see it, and a phrase
 list for it would be three entries long and obsolete by the next draft. It is
@@ -918,6 +993,13 @@ verdict.
 against a version that logs, "identically" against a version that differs. One
 adverb carrying a comparison is information; three in a paragraph is a register.
 
+The intensifiers "obviously", "clearly" and "it is clear that" belong here, and
+readers tend to doubt what a writer insists on (Williams and Bizup, lesson 9).
+The linter leaves them to the sentence pass, because careful human prose uses
+them too. In *so the 67% is real*, "real" pads a number that was already the
+claim, and "live" does the same. State the number's limit instead: what the
+67% is a share of, and how many runs it rests on.
+
 ---
 
 ## 44. Juridical register
@@ -1034,13 +1116,20 @@ is a universal over a set the reader can see. So is a negative that follows an
 exhaustive mechanism — "the enum has three members and the switch covers all
 three".
 
+Positive universals are padding too: "every one links to the v7 tree",
+"only" and "all" where nobody counted. Their soft form is the vague quantity
+where the count exists: *Most runs were done only once*. When the count is on
+the page or in the logs, give it as N of M runs.
+
 ---
 
 ## 48. Performative candour
 
 **Tell:** "I'll be honest", "let's be honest", "to be clear", "I won't pretend",
 sentence-initial "Honestly," / "Look," / "Frankly,", and the invitation that
-follows them — "you don't have to take my word for it".
+follows them — "you don't have to take my word for it". The adjective does it
+to a noun: "an honest test report", "the honest gap" imply that the other
+reports and gaps were not.
 
 **Why:** sincerity announced instead of shown. The reader had no reason to
 suspect the preceding sentences, so the announcement marks the next one as the
@@ -1223,6 +1312,11 @@ relation.
 constraint*, *money market fund*), or a stack the document defines once and
 then reuses as a name.
 
+A coined hyphenated adjective is a two-word stack with the relation hidden in
+the hyphen: *an alarm-shaped number* for *a number that looked like an alarm*.
+`-shaped` and `-adjacent` are the commonest suffixes, and the linter flags them
+outside the physical shapes (*L-shaped*, *bell-shaped*).
+
 ---
 
 ## 54. Verbed noun
@@ -1376,6 +1470,11 @@ for, and an empty label is deleted.
 > now: *File-upload bridge for Claude Code on the Web, which has no native file
 > mount. This skill creates a throwaway GitHub branch...*
 
+A code name offered as an explanation fails the same way: *because `cache_dir()`
+uses `common_dir()`* tells the reader nothing until it says that the cache lives
+in a directory every worktree shares, and what follows from the sharing. Give
+the property, then the name.
+
 **Earned:** the document is internal and every reader knows the term, or the
 term is introduced once and the document uses it often enough to repay the
 introduction. Entry 53 is the stacked form of the same failure; step 4a's
@@ -1387,7 +1486,8 @@ newcomer read is the most reliable way to find these.
 
 **Tell:** marketing material in a document that is not marketing: a
 promotional adjective with no fact behind it ("battle-tested",
-"production-ready", "cutting-edge", "enterprise-grade"), a sales question
+"production-ready", "cutting-edge", "enterprise-grade"), travel-brochure
+phrasing ("nestled in", "a hidden gem", "breathtaking"), a sales question
 ("Fed up with slow builds?", "Ready to get started?"), a call to star, watch,
 follow or join, and the stock outlook ending ("Despite these challenges...",
 "it remains to be seen", "only time will tell").
@@ -1497,3 +1597,6 @@ a monorepo package map.
     and tested where the reader needs how to use it? Entries 57 to 60.
 18. Did the edit leave a repeated word, a half-replaced phrase, or two spelling
     standards in one document?
+19. Does each count match the things it names, is each number marked as
+    measured or predicted, and where the text says "most" or "every", is the
+    count available to give instead?

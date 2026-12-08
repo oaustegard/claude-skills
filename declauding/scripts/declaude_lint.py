@@ -290,6 +290,30 @@ RULES: list[tuple[str, str, str]] = [
 
     # --- chat-answer debris (entry 31) ------------------------------------------
     ("chatbot", r"\b(?:contentReference|oaicite|attributableIndex)\b|\bturn\d+(?:search|news|image|view)\d+\b|[?&]utm_source=", "citation marker or tracking parameter pasted from a chat answer — strip it, keep the link (entry 31)"),
+
+    # ===== additions from the claudisms list, 2026-12-08 ======================
+    # apchat-agent/claudisms-skill, items 1-128. Each rule here was probed
+    # against tests/sample-clean.md (no hits) and 307k words of pre-2021 RFCs
+    # (one hit, on the document-talk rule). Shapes that fired on either, such as
+    # sentence-initial "Clearly," and "this section describes", stay in the
+    # register as reading checks only.
+
+    ("significance", r",\s+and\s+(?:here'?s|here\s+is)\s+why\b|,\s+and\s+(?:the\s+reason|that|this)\s+matters\b", "evaluative tail — asks the reader to care before the claim arrives; state the reason (entry 3)"),
+    ("significance", r"\b(?:that|it|this)(?:'s|\s+is)\s+not\s+nothing\b", "litotes as a significance tag — say how much it is (entry 3)"),
+    ("negation-first", r"(?:^|[.!?]\s+)(?:Don'?t|Do\s+not)\s+call\s+(?:it|this|that)\b[^.]{0,60}\.\s+Call\s+it\b", "don't call it X, call it Y — name it once (entry 2)"),
+    ("staging", r"\b(?:smoking\s+gun|moment\s+of\s+truth|tell-?tale\s+sign)\s*:", "detective label before the evidence — the log line is the evidence (entry 8)"),
+    ("staging", r"\bthe\s+(?:verdict|results?|numbers)\s+(?:is|are)\s+in\b", "announcer opening — state the result (entry 8)"),
+    ("chatbot", r"\bI'?d\s+be\s+(?:happy|glad|delighted)\s+to\b|\blet\s+me\s+go\s+ahead\s+and\b|\bas\s+an\s+AI(?:\s+language)?\s+model\b", "service-desk opener — start with the answer (entry 31)"),
+    ("chatbot", r"^\s*(?:You\s+asked\s+(?:whether|if|about|for|me|how|what|why)|You'?re\s+asking|So\s+you\s+want)\b", "the question summarized back before the answer (entry 31)"),
+    ("chatbot", r"^\s*(?:Yes|Absolutely|Exactly|Right)\s*(?:—|–|--)\s*and\b", "enthusiasm cascade — agreement, dash, twist (entry 31)"),
+    ("slop", r"\b(?:intricate|bolster(?:s|ed|ing)?|vibrant|paradigm\s+shift|underscor(?:es|ed|ing)\s+(?:the|a|an|how|that|its|their|this)\b)", "slop vocabulary (entry 20)"),
+    ("gap-fill", r"\b(?:experts?|critics|observers|analysts|commentators)\s+(?:argue|note|suggest|point\s+out|have\s+(?:noted|argued|suggested|pointed\s+out))\b|\bindustry\s+reports\s+(?:indicate|suggest|show)\b|\bsome\s+(?:critics|experts|observers)\b", "vague authority — name the source or drop the attribution (entry 33)"),
+    ("promo", r"\bnestled\s+(?:in|among|between|within|amid)\b|\bhidden\s+gem\b|\bbreathtaking\b|\bin\s+the\s+heart\s+of\s+(?:the|downtown)\b", "travel-brochure phrase — say where it is and what is there (entry 59)"),
+    ("flat-certainty", r"\b(?:the\s+[\w%.-]+|this|that|it)\s+(?:is|are|was)\s+real\s*(?:[,;.]|\s+(?:and|but)\b)", "'the X is real' — the number is already the claim; state its limit (entry 43)"),
+    ("candour", r"\b(?:an?|the|my|our)\s+honest\s+(?:\w+\s+)?(?:gap|number|test|report|answer|version|assessment|summary|read|take|reading|accounting|baseline|comparison|result|estimate|count|figure)\b", "'honest' grading a noun implies the other numbers are not (entry 48)"),
+    ("compressed", r"\b(?!(?:pear|heart|bell|diamond|star|wedge|cone|mushroom|crescent|kidney|spoon|saucer|horseshoe|cross|ring|tear|spindle|cigar|banana|dome|bowl|leaf|arrow|oval|almond|sickle|hook|wave|tube|funnel|disc|disk|ball|fork|club|flame|shield)-)[A-Za-z]{4,}-(?:shaped|adjacent)\b", "coined -shaped / -adjacent adjective — say what the thing is (entry 53)"),
+    ("exhaustive", r"(?:^|[.!?]\s+)(?:Most|Many|Several|Nearly\s+all|Almost\s+all|The\s+majority)\s+(?:of\s+(?:the|its|our|my|their|these|those)\s+)?(?:runs?|tests?|cases?|samples?|trials?|seeds?|users?|requests?|queries|questions|models?|items?|prompts?|drafts?|answers?)\s+(?:were|are|did|failed|passed|finished|ran|came|showed|stayed|had|have|got|hit)\b", "vague quantity — give N of M when the count exists (entry 47)"),
+    ("throat-clearing", r"\bthe\s+(?:table|diagram|chart|figure|graph)\s+(?:below|above)\s+(?:shows|compares|summari[sz]es|illustrates)\b|\b(?:below|above)\s+is\s+(?:a|the)\s+(?:table|summary|diagram)\b", "text about the document — state what the table shows (entry 17)"),
 ]
 
 HTML_HEADING_RE = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1>", re.S | re.I)
