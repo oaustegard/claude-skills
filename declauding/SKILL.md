@@ -121,9 +121,10 @@ because it was built for shape rather than for accuracy. Designations of the for
 draft itself often contradicts them a paragraph later. Note contradictions now;
 they are the most valuable thing this pass produces. Check two kinds of number
 while reading. A count must match what it labels: a table described as "six
-identity lines" where one of the six rows was a control with no identity line.
-A number must say whether it was measured or predicted: "~48 B slivers" where
-48 bytes was the prediction and the measurement was 327 over 19 runs.
+rows of one kind" where one of the six was a control of another kind. A number
+must say whether it was measured or predicted: a message reporting "~48 B" per
+chunk, where 48 bytes was the prediction and the measured size, over 19 runs,
+was 327 bytes.
 
 **1a. Find the point before fixing sentences.** Write, in one sentence of your
 own, the thing the draft wants the reader to come away knowing. If you cannot,
@@ -140,8 +141,9 @@ sentence and moves on. Name the reader in the same pass: who reads this, what
 they are trying to do, and what they already know. Detail that serves none of
 the three goes, however true it is (entry 60). Hand the stated point to step 4a's reader as well: the
 newcomer read checks that a reader who does not share your context can find it.
-For a long argument, ask that reader for more than the point: have them draw
-the argument's outline from the prose alone, and compare it with the outline
+For a long argument, hand the text to a reader who has not seen it (a
+subagent, as in step 4a, whether or not 4a applies) and have them draw the
+argument's outline from the prose alone, and compare it with the outline
 the author meant. A missing branch or a misplaced claim shows where the text
 reads well sentence by sentence and does not hold together as an argument.
 
@@ -282,8 +284,8 @@ register flags because each sentence can be fine on its own:
 - A sentence that opens on new information. Starting with what the reader
   already holds links it to the one before, though choosing the clearest
   subject (entry 4) can win.
-- In a procedure, runbook or report, a sentence past about 25 words, or 20 in
-  a step. It usually holds two ideas. This is a check on the longest sentences,
+- In instructions a reader follows while working, such as a runbook, a sentence
+  past about 20 words; in a report, past about 25. It usually holds two ideas. This is a check on the longest sentences,
   not a target for all of them (see Overcorrection).
 
 **4a. Newcomer read, when the draft describes something that just changed.**

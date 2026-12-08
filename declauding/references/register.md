@@ -7,9 +7,7 @@ Scan at the sentence level, not the phrase level.
 
 Several entries carry variants from the
 [claudisms list](https://github.com/apchat-agent/claudisms-skill) (128 items,
-Apache 2.0), compared against this register on 2026-12-08. They are folded into
-the entry whose mechanism they share rather than numbered on their own; a
-specimen taken from the list is marked with its item number.
+Apache 2.0). A specimen taken from the list is marked with its item number.
 
 ---
 
@@ -28,7 +26,7 @@ Generative test, per sentence: *stating or staging?*
 **Tell:** says what something is NOT before saying what it is — "It's not that X,
 it's that Y", "The problem wasn't A. It was B.", "not because P — because Q",
 "X, not Y" as a closer, "doesn't just X, it Y's", "Don't call it X. Call it
-Y.", "suggestions only, never auto-rewrite". The phantom counterfactual is the
+Y." The phantom counterfactual is the
 same move with *instead of* or *rather than*: "chased it instead of filing it",
 when nobody had proposed filing it.
 
@@ -138,7 +136,8 @@ A bare *That is* pointing back at the whole previous sentence is the same
 placeholder:
 
 > was: *That is the floor to beat.*
-> now: *So 9 of 15 is the floor to beat.* (claudisms list, item 126)
+> now: *So 9 of 15 is the floor to beat.* (claudisms list, item 126; the
+> previous sentence gave the 9 of 15)
 
 ---
 
@@ -195,9 +194,8 @@ coy rules. PR bodies, READMEs and reference docs keep flat noun-phrase labels.
 line; a sentence that withholds the noun to force a break; "1, 2, and then 3 —
 the killer"; "Then the part that almost killed it."; "But here's where it gets
 interesting." Detective labels belong here: "The smoking gun:" before a log
-line, "the moment of truth:" before a test result. So do the announcer opening
-("The verdict is in, and it did it properly.") and a reply that opens by
-quoting its own previous ending and answering it.
+line, "the moment of truth:" before a test result. So does the announcer opening:
+"The verdict is in, and it did it properly."
 
 **Why:** suspense is a fiction technique. In technical writing it costs the
 reader time to buy the writer a beat.
@@ -265,11 +263,12 @@ be quoted. It also grades your own argument.
 Where a landing is genuinely wanted, land on a fact: *"Default retries are back
 to 3."*
 
-The summary-tag closer labels the paragraph instead of compressing it: *The
-check follows; the design is a separate step.* Delete it; a reworded tag is
-still a tag. The balanced antithesis does the same work mid-paragraph — "A
+The summary-tag closer labels the paragraph instead of compressing it, as in
+the last line of a paragraph describing a check: *The check follows; the design
+is a separate step.* Delete it; a reworded tag is
+still a tag. The balanced antithesis packs a point into a quotable line mid-paragraph — "A
 beats B; C beats D", "X is mortal; Y outlives it" — and one per section is the
-budget. Past that, keep the best and state the rest plainly. A second
+budget. Past that, keep the best and write the rest as ordinary sentences. A second
 paraphrase of a point already made, with no new purpose, is a closer that did
 not wait for the end of the paragraph.
 
@@ -583,8 +582,7 @@ labels only where they are a real index (a term being defined, an option name).
 defined, an option or flag name, a case name in a table of cases.
 
 A label that does not restate its item can still be a habit. Bold-label-colon on
-every item of every list (one writer counted it in 125 of their last 273
-replies) is decoration; drop the bold, or write the list as sentences.
+every item of every list is decoration; drop the bold, or write the list as sentences.
 
 ---
 
@@ -655,8 +653,8 @@ a caveat and stays. See the Overcorrection section of `SKILL.md`.
 
 A hypothesis gets one label. Hedging it in every sentence buries it, and
 stating it as a finding claims a test that did not run. Say once that it is a
-hypothesis, then develop it plainly, and say what it has done so far beside
-what it predicts.
+hypothesis, then develop it, and give the evidence for it so far beside what
+it predicts.
 
 ---
 
@@ -736,7 +734,7 @@ The passive does the same in an error report, and it matters most when the
 missing actor is the writer:
 
 > was: *The tarball was reported as deleted.*
-> now: *I told him his data was gone.* (claudisms list, item 98)
+> now: *I reported the tarball as deleted.* (claudisms list, item 98)
 
 **Earned when** the register is genuinely clipped throughout — release notes, a
 feature table, a CLI help string.
@@ -787,19 +785,19 @@ always shorter and less pleased with itself.
 **Earned when** the metaphor is the clearest available description and no plain
 noun fits. Delete the ones doing significance work, not the ones doing work.
 
-Three variants. A literary verb on a routine fact: *neither the words nor the
-dice move the melody* for *neither the prompt nor the sampling settings change
-the melody*. A personified time span: *wider than the evening thought*. A
-borrowed frame, such as a famous quotation the piece is built around. Below
-them sits the default idea: the figure every model reaches for on a topic (asked
-for a metaphor about time, 25 models converged on "river" and "weaver"; Jiang
-et al., NeurIPS 2025). Replacing its words leaves the idea, so the fix is the
-writer's own image or none.
-
 **No regex reaches this one.** `declaude_lint.py` cannot see it, and a phrase
 list for it would be three entries long and obsolete by the next draft. It is
 caught on the sentence pass or not at all. Both specimens above shipped past a
 clean lint report.
+
+Three variants. A literary verb on a routine fact: *neither the words nor the
+dice move the melody* for *neither the prompt nor the sampling settings change
+the melody*. A personified time span: *wider than the evening thought*. A
+borrowed frame, such as a post built around a famous quotation. A deeper
+variant is the default idea: the figure every model reaches for on a topic (asked
+for a metaphor about time, 25 models converged on "river" and "weaver"; Jiang
+et al., NeurIPS 2025). Replacing its words leaves the idea, so the fix is the
+writer's own image or none.
 
 ---
 
@@ -994,10 +992,10 @@ against a version that logs, "identically" against a version that differs. One
 adverb carrying a comparison is information; three in a paragraph is a register.
 
 The intensifiers "obviously", "clearly" and "it is clear that" belong here, and
-readers tend to doubt what a writer insists on (Williams and Bizup, lesson 9).
+readers tend to doubt what a writer insists on (Williams and Bizup, *Style: Lessons in Clarity and Grace*, lesson 9).
 The linter leaves them to the sentence pass, because careful human prose uses
 them too. In *so the 67% is real*, "real" pads a number that was already the
-claim, and "live" does the same. State the number's limit instead: what the
+claim. State the number's limit instead: what the
 67% is a share of, and how many runs it rests on.
 
 ---
