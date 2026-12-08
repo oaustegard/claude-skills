@@ -72,7 +72,7 @@ most of them are fine once on a page and a tell when stacked. Invented content
   headers, paragraph breaks and closers (3, 4).
 - If the draft describes something that just changed, hand it to a subagent
   that has not seen the old version, and fix whatever it trips over (4a).
-- Run the preservation diff, and report contradictions to the author instead of
+- Run the diff script (`declaude_diff.py`), and report contradictions to the author instead of
   fixing them (5, 6).
 - On an HTML page or slide deck, run the design pass (7).
 

@@ -303,7 +303,8 @@ skill/
 ## From the claudisms list
 
 Specimens drawn from the claudisms list (apchat-agent/claudisms-skill). Most
-lines trigger a linter rule; the last three are for the sentence pass, which
+lines trigger a linter rule; the last three ("Famous in this house", "The check
+follows", "The tarball") are for the sentence pass, which
 no rule reaches.
 
 The verdict is in, and it did it properly.
@@ -348,7 +349,7 @@ Negatives that must stay silent. Each line looks like a rule's pattern but is
 legitimate: an arrow for a number changing value or inside code (arrow chain),
 plus signs in arithmetic and a language name (stack slogan), "you already know"
 as a plain condition, and hyphenated names in code spans. The lines are a list
-so that the short-sentence check, which skips lists, does not read them as
+so that the fragment-run check, which skips lists, does not read them as
 fragment cadence:
 
 - Size went from 115,717 → 60,147 bytes. Run `input → parser → output` as written.
