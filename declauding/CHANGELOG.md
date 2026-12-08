@@ -4,6 +4,12 @@ All notable changes to the `declauding` skill are documented in this file. The f
 
 ## [0.19.0] - 2026-12-08
 
+### Other
+
+- declauding 0.19.0: fold in the claudisms list
+
+## [0.19.0] - 2026-12-08
+
 ### Added
 
 - Variants from the
