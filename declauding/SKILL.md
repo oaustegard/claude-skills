@@ -64,13 +64,14 @@ ranges that are not adjacent.
 |---|---|---|
 | 1–23, 37–42 | Staging | The sentence performs a finding arriving: reveals, verdict headers, aphoristic closers, welded epigrams |
 | 24–36, 59–60 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue, brochure copy, build-and-test detail in a user's document |
-| 43–47 | Flat certainty | This skill's own output. An adverb, compound or absolute negative stands in for evidence: `plainly`, `quietly`, `refusal`, `re-derived`, `byte-identical`, `nothing` |
-| 48–52 | Confiding essayist | Staging aimed at the reader's trust: announced honesty, stranded auxiliaries, obituary headlines. From Simon Willison's [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html), updated 2026-08-27 |
-| 53–58 | Compressed syntax | Nothing is staged; a claim is packed into fewer words than a reader can parse: noun stacks, verbed nouns, dropped *that*, a subject waiting behind a list for its verb, an arrow for a verb, a coined term never introduced. The fix makes the sentence longer. From [arXiv 2610.29162](https://arxiv.org/abs/2610.29162); 57 to 60 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
+| 43–47 | Flat certainty | What a draft tends to become once its staging is removed. An adverb, compound or absolute negative stands in for evidence: `plainly`, `quietly`, `refusal`, `re-derived`, `byte-identical`, `nothing` |
+| 48–52 | Confiding essayist | Staging aimed at the reader's trust: announced honesty, stranded auxiliaries, obituary headlines. From Simon Willison's [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html) as of 2026-08-27 |
+| 53–58 | Compressed syntax | Nothing is staged; a claim is packed into fewer words than a reader can parse: noun stacks, verbed nouns, dropped *that*, a subject waiting behind a list for its verb, an arrow for a verb, a coined term never introduced. The fix makes the sentence longer. From [arXiv 2610.29162](https://arxiv.org/abs/2610.29162); 57 and 58 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
 
 A clean pass tends to land in the flat-certainty register, which is also the
-fastest-growing cluster of GitHub pull request descriptions: 0.70% of early
-2025 and 39.5% of August 2026 (`references/corpus.md`). Its version of the test
+register of a cluster of GitHub pull request descriptions that grew from 0.70%
+of those written in early 2025 to 39.5% of those written in August 2026
+(`references/corpus.md`). Its version of the test
 asks whether a sentence states the finding or performs having settled it. Fix
 it by checking that each adverb, compound or negative has evidence behind it.
 Do not put the staging back.
@@ -78,7 +79,8 @@ Do not put the staging back.
 ## Model profiles
 
 When you know which model wrote the draft, read its file in
-`references/models/` before step 2. When you know which model you are, read your
+`references/models/` (the table below gives paths within that folder) before
+running the linter. When you know which model you are, read your
 own file too. Each file has two sections: what to look for in that model's
 drafts, and what to check in your own rewrite when you are that model.
 
@@ -108,8 +110,8 @@ quirks, or apply a register rule the sample contradicts.
 The sample wins over every rule here, including the em-dash density guard in
 entry 16. If the author uses em dashes at three per hundred words, that is their
 voice, and scrubbing the tell would make the text less like them and no more
-human. The same holds for their existing published work when it is available and
-the current draft is not.
+human. Without a sample, the author's published work serves the same purpose
+when it is available.
 
 ## Workflow
 
@@ -132,17 +134,15 @@ was 327 bytes.
 own, the thing the draft wants the reader to come away knowing. If you cannot,
 or the draft spends most of its length on material that does not bear on that
 sentence, the problem is above the sentence level and the sentence pass will not
-fix it: every sentence can be locally fine while the piece says little, which is
-why readers of model drafts report reaching the end of a page and not knowing
-what it said. In that case, say so, get the point from the author when it is
+fix it: every sentence can be locally fine while the piece says little. In
+that case, say so, get the point from the author when it is
 theirs to supply, write that sentence first, and rebuild from it, keeping only
 the material that supports it. Rewriting from the point is cheaper than
-sentence-by-sentence repair on a draft like this, and is what editors of model
-prose report doing anyway. On a draft whose point is clear, this step takes one
+sentence-by-sentence repair on a draft like this. On a draft whose point is clear, this step takes one
 sentence and moves on. Name the reader in the same pass: who reads this, what
 they are trying to do, and what they already know. Detail that serves none of
-the three goes, however true it is (entry 60). When step 4a runs, add the
-stated point after its prompt, so that the newcomer read also checks that a
+the three goes, however true it is (entry 60). When you run the newcomer read
+(step 4a, below), add the stated point after the read's prompt, so that the newcomer read also checks that a
 reader who does not share your context can find it. For a long argument, hand
 the text to a reader who has not seen it (a subagent, as in step 4a, whether or
 not 4a applies), have them draw the argument's outline from the prose alone,
@@ -198,8 +198,8 @@ python3 scripts/declaude_rank.py DRAFT.md --top 15
 ```
 
 Sorts sentences by how staged they look, using a fitted direction in embedding
-space (the mean of `embed(was) - embed(now)` over the register's before/after
-pairs). It shortlists and decides nothing, and it cannot score whole
+space: the mean of `embed(was) - embed(now)` over the register's before/after
+pairs, which the register labels *was* and *now*. It shortlists and decides nothing, and it cannot score whole
 documents. It needs torch and transformers; every other stage uses the standard
 library only. `references/preservation.md` has what it was measured on.
 
@@ -218,8 +218,8 @@ is. With neither key, or with `--emit-prompt`, it prints the prompt for an
 agent to answer instead. `--slots` prints the extraction alone.
 
 The scan and the review catch different things. The scan finds a verdict header
-(entry 7) deterministically and over-flags commas, including the ones that belong
-to a citation. The review reads a comma in context and finds the aphoristic closer, which
+(entry 7) deterministically, and its comma-in-a-header rule over-flags, including
+headers whose comma belongs to a citation. The review reads a comma in context and finds the aphoristic closer, which
 no regex reaches. Run both.
 
 Run step 2b in a context that did not write the draft. A model reviewing its own
@@ -283,8 +283,8 @@ register flags because each sentence can be fine on its own:
 - A list of features in a text meant to make the reader care. One situation
   where the thing matters does more.
 - A sentence that opens on new information. Starting with what the reader
-  already holds links it to the one before, though choosing the clearest
-  subject (entry 4) can win.
+  already holds links it to the one before, though when the two conflict,
+  putting a real actor in the subject slot (entry 4) comes first.
 - In instructions a reader follows while working, such as a runbook, a sentence
   past about 20 words; in a report, past about 25. It usually holds two ideas.
   This is a check on the longest sentences, not a target for all of them (see
@@ -363,12 +363,13 @@ the rewrite for four failure modes, all of them common:
   superlative leaves the paragraph looking intact, which is why the
   read-through misses it. Every fact, number, caveat and hedge-with-content must
   survive. Keep a real qualification even when a tic wraps it.
-  See Earned exceptions for what hides inside a watched phrase. You may change
+  See Earned exceptions for what hides inside a watched phrase (a phrase the
+  register flags). You may change
   the structure: merge or split paragraphs, compress the dull parts, and dwell
   where the author would. When keeping the information and mirroring the
   original's shape pull against each other, keep the information.
 - Claims changed. Rewriting "the drop is largest where chains are longest" into
-  "long chains cause the drop" is an edit that invents a finding. Register only.
+  "long chains cause the drop" is an edit that invents a finding. Change the register, never the claim.
 - Facts invented. Ask it directly: does the rewrite state any name, number, date
   or citation that is not in the source? See "Do not invent specifics" above.
 - Mush. See Overcorrection below.
@@ -451,7 +452,8 @@ example where the phrase is being discussed rather than used. The linter's
 Every entry fires on a shape, and a shape sometimes carries a claim. Cutting it
 then removes content while looking like it removed only style, and the result
 reads fluently, so a read-through does not catch it. `references/exceptions.md`
-has a banned-when and earned-when row for each shape; check the row before
+has a banned-when and earned-when row for each shape that has an earned case;
+check the row before
 deleting. Two common cases: "X rather than Y" is earned when the reader was
 already holding Y, and a short closer is earned when it states a fact
 ("Default retries are back to 3.") rather than a moral.
