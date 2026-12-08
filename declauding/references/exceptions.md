@@ -59,7 +59,7 @@ Confiding-essayist shapes, entries 48 to 52:
 | Totalizing designation (51) | A part is claimed as the whole, or a superlative ranks an unnamed set | A real count of one over a named set — "the only one of the six runs that finished" |
 | Obituary headline (52) | A verdict borrowed from a form built to overstate | The phrase belongs to something quoted or named |
 
-Compressed-syntax shapes, entries 53 to 56:
+Compressed-syntax shapes, entries 53 to 58:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
@@ -68,3 +68,13 @@ Compressed-syntax shapes, entries 53 to 56:
 | Verbed noun (54) | An ad-hoc conversion saves *put it in a* — "footnote it" | The conversion is standard in the field: *scope*, *gate*, *shard* |
 | Dropped *that* (55) | The clause is long or its subject is a new noun phrase | A short clause after a common verb: "the book I read", "I think it's broken" |
 | Distant verb (56) | A list or aside sits between subject and verb | Two or three short items, or a quoted name as subject |
+| Arrow chain, stack slogan (57) | An arrow stands in for a verb the reader has to guess; a plus-sign list names parts without roles | Field notation, a number changing value, a list or table mapping each input to one output, a diagram |
+| Unintroduced coinage (58) | A term the writer minted is used as if the reader shares it | An internal document whose readers all know it, or a term introduced once and used often enough to repay it |
+
+Encyclopedic additions, entries 59 and 60:
+
+| Shape | Banned when | Earned when |
+|---|---|---|
+| Brochure residue (59) | A promotional adjective, sales question, call to action or outlook ending in a document that is not selling | Copy whose job is promotion; a stability warning or support channel the reader needs; the adjective's evidence sits beside it |
+| Negation chain (26) | Absences stacked for rhythm: "no accounts, no passwords, no waiting" | Each absence removes a requirement the reader would otherwise assume, and the sentence also says what the thing does need |
+| Development-context leakage (60) | Test matrices, pass counts, verification history, layout trees or the agent's reasons in a user-facing document | The document is for contributors, the evidence changes a reader's decision, or the layout is an interface the reader must reproduce |

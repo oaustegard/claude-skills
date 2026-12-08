@@ -467,7 +467,9 @@ neither the commas nor the opening, but on a skeleton reused whole: *A shopping
 cart is an object in the system. A chat room is an object in the system.* Two
 sentences sharing four or more words in sequence are a template being filled,
 and a reader who has read the first has read the second. The linter catches all
-three, and the document-level `opening repetition` count is the same tic spread
+three, and a fourth that builds the triad from absences: *no accounts, no
+passwords, no waiting* (`negation chain`). Its fix states what the thing has or
+needs, and keeps any absence a reader would otherwise assume. and the document-level `opening repetition` count is the same tic spread
 thin enough that no single passage looks wrong. Entry 27 read in the right
 direction is the guard: repetition that is the point stays.
 
@@ -546,9 +548,14 @@ in a plain-text or code context.
 (Word, a CMS, a house style). They matter as a cluster, and they matter most in
 documents where the surrounding convention is clearly different.
 
+Bold lines standing alone as headings (`**Mouse**`, `**Post objects:**`) are the
+structural form: they look like sections and give the document no outline. The
+linter flags them when a document has two or more.
+
 **Fix:** bold for terms on first use and nothing else; sentence case in headings;
 no emoji unless the document already uses them; straight quotes in anything a
-program will read.
+program will read. A bold line used as a heading becomes a real heading at the
+right level, or folds into the paragraph below it.
 
 **Not a tell on its own.** Curly quotes are the default in most editors, and one
 bolded term is normal writing.
@@ -566,6 +573,10 @@ overview of".
 someone pasted a reply rather than an artifact.
 
 **Fix:** delete. There is no rewrite; the sentence has no content.
+
+The same pasted reply leaves debris in links and citations: `contentReference
+[oaicite:7]`, `turn12search3`, `?utm_source=chatgpt.com`. Strip the marker and
+keep the link.
 
 ---
 
@@ -1292,6 +1303,165 @@ it is a quoted name.
 
 ---
 
+## Entries 57 to 60
+
+These four come from the
+[write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill)
+skill, compared against this register on 2026-12-08. Entries 57 and 58 belong
+to the compressed-syntax family: each packs a relation or a concept into a
+symbol or a name the reader has to unpack. Entries 59 and 60 belong to the
+encyclopedic and chatbot family: stock material that reaches a document because
+the writer's defaults put it there, not because the reader needs it. The
+linter flags 57, 59 and the table and tree forms of 60. Entry 58 needs a reader
+who does not share the writer's context.
+
+---
+
+## 57. Arrow chain and stack slogan
+
+**Tell:** a Unicode arrow standing in for a verb in running prose — "ladders
+gemini → claude → self", "request → router → worker" — and a technology list
+joined by plus signs: "FastAPI + Jinja2 + HTMX + Tailwind".
+
+**Why:** the arrow drops the relation. `A → B` can mean A calls B, A becomes B,
+A falls back to B or A is followed by B, and the reader has to guess which one
+from context. The plus-sign stack names components and says nothing about what
+each does. Both look precise because they borrow notation, and both are
+shorter than the sentence they replace.
+
+**Fix:** write the verb. Say what passes from each step to the next, or what
+each component is for. Where the relation really is a sequence the reader will
+follow, use a numbered list or a diagram.
+
+> was: *`adversary='auto'` ladders gemini → claude → self based on credentials.*
+> (this repo's `challenging` README)
+> now: *`adversary='auto'` tries Gemini first, then Claude, then the calling
+> model itself, depending on which credentials are present.*
+
+> was: *Built with FastAPI + Jinja2 + HTMX + Tailwind.* (write-for-humans test
+> suite)
+> now: *FastAPI serves the pages, which are Jinja2 templates; HTMX swaps
+> fragments without a page reload, and Tailwind supplies the styles.* Or cut it,
+> when the reader does not need the stack to use the thing.
+
+**Earned:** notation the field already reads (a type signature, a state
+machine, `a → b` in a math or grammar context), a change in a number
+("115,717 → 60,147 bytes"), a list or table whose every row maps one input to
+one output, and a diagram. Arrows inside code spans and fences are code.
+
+---
+
+## 58. Unintroduced coinage
+
+**Tell:** a name, abbreviation or umbrella term that the writer coined while
+working and then uses as if the reader shares it, with no first use that says
+what it is: "CCotw", "the spoke", "the boot core", "the triage layer".
+
+**Why:** the writer has used the term for days and stopped hearing it as a
+coinage. A reader meets a word that looks like an established term, cannot find
+it anywhere else, and has to reconstruct the meaning from context. A coined
+umbrella term can also make a project look more organized than it is: "the
+coordination layer" for what is two functions and a lock.
+
+**Fix:** sort each questionable term into one of four kinds. A required term
+(the reader will see it in the interface, an error message or the code) stays,
+defined at first use if needed. A field term the audience already knows stays.
+A project term the reader will need again gets introduced once, after the
+concrete thing it names. Anything else becomes the ordinary words it stands
+for, and an empty label is deleted.
+
+> was: *File-upload bridge for Claude Code on the Web. CCotw has no native file
+> mount; this skill creates a throwaway GitHub branch...* (this repo's
+> `uploading-files` README)
+> now: *File-upload bridge for Claude Code on the Web, which has no native file
+> mount. This skill creates a throwaway GitHub branch...*
+
+**Earned:** the document is internal and every reader knows the term, or the
+term is introduced once and the document uses it often enough to repay the
+introduction. Entry 53 is the stacked form of the same failure; step 4a's
+newcomer read is the most reliable way to find these.
+
+---
+
+## 59. Brochure residue
+
+**Tell:** marketing material in a document that is not marketing: a
+promotional adjective with no fact behind it ("battle-tested",
+"production-ready", "cutting-edge", "enterprise-grade"), a sales question
+("Fed up with slow builds?", "Ready to get started?"), a call to star, watch,
+follow or join, and the stock outlook ending ("Despite these challenges...",
+"it remains to be seen", "only time will tell").
+
+**Why:** a README, doc or report is read by someone who has already arrived.
+The sales question manufactures a dissatisfaction they did not bring, the
+adjective claims a property the text does not show, and the outlook ending
+gestures at the future without saying what is unresolved. Entry 20 catches the
+vocabulary one word at a time; this entry is the genre the words come from.
+
+**Fix:** replace each adjective with the fact that would justify it, or cut it.
+Turn a sales question into the statement it was setting up. Cut the call to
+action. For the outlook ending, say what is unresolved and what would settle
+it, or end on the last fact.
+
+> was: *Generates comprehensive exploratory data analysis reports using
+> ydata-profiling, a battle-tested library with 12.5k+ GitHub stars.* (this
+> repo's `exploring-data` usage notes)
+> now: *Generates exploratory data analysis reports with ydata-profiling
+> (12.5k GitHub stars).*
+
+> was: *Build production-ready MCP servers using FastMCP v2.* (this repo's
+> `creating-mcp-servers` skill)
+> now: *Build MCP servers with FastMCP v2.* Keep "production" only beside what
+> makes it so: auth, error handling, a deployment target.
+
+**Earned:** copy whose job is promotion, when the client wants it (see Scope in
+SKILL.md); a stability warning or a support channel the reader needs; an
+adjective with its evidence beside it.
+
+---
+
+## 60. Development-context leakage
+
+**Tell:** private working material in a document for users: the test matrix
+(framework, runner, coverage per platform), a count of passing tests,
+verification history ("verified end to end", "checked against the live
+API"), the reasons an agent chose a file layout or kept two files in sync, and
+a repository-layout tree.
+
+**Why:** the material answers a question the writer had while building the
+thing, not one the reader has while using it. A test matrix proves something to
+a maintainer and tells a user nothing about whether the software will run on
+their machine. A layout tree duplicates what the repository already shows and
+goes stale on the next move. Entry 34 is the history half of this failure:
+how the thing changed. This entry is the process half: how it was made and
+checked.
+
+**Fix:** keep the user-visible consequence and move the rest. A test matrix
+becomes the supported platforms and their minimum versions. Test strategy,
+internals and layout go to contributor docs, the commit message or a code
+comment. A path the reader needs appears in the step that needs it.
+
+> was:
+> | Platform | Framework | What's covered |
+> |---|---|---|
+> | Web | Jest | Stores and components |
+> | Android | JUnit | Services and downloads |
+> (write-for-humans test suite)
+> now:
+> | Platform | Minimum version |
+> |---|---|
+> | Web | current Chrome, Firefox, Safari |
+> | Android | 12 |
+> The coverage table moves to CONTRIBUTING.md. The minimum versions here are
+> placeholders: the specimen does not give them, so they come from the author.
+
+**Earned:** the document is for contributors; the evidence changes a reader's
+decision (a compatibility claim backed by the test that proves it); the layout
+is itself an interface, such as a plugin directory the reader must reproduce or
+a monorepo package map.
+
+---
+
 ## Quick self-check before shipping an edit
 
 1. Does any sentence exist to make a finding feel bigger than it is?
@@ -1322,3 +1492,8 @@ it is a quoted name.
 16. Is the rewrite shorter and harder to parse? Look for three nouns in a row,
     a noun used as a verb, a long clause with its *that* dropped, and a subject
     waiting behind a list for its verb. Entries 53 to 56.
+17. Does the text pass an arrow off as a verb, use a term it never introduced,
+    sell to a reader who has already arrived, or report how the thing was built
+    and tested where the reader needs how to use it? Entries 57 to 60.
+18. Did the edit leave a repeated word, a half-replaced phrase, or two spelling
+    standards in one document?

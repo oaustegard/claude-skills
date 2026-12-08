@@ -249,3 +249,61 @@ I acknowledge concerns about distraction, but Policy 1's class-time shutdown req
 Three fail on the old code; the others check behaviour the old code never reached.
 
 All five expression shapes — attribute access, subscript, calls, nested calls, string literals — leave current on NAME('b'), and the full template renders correctly.
+
+## Entries 57 to 60 and the write-for-humans additions (v0.18.0)
+
+A specimen followed by a skill name comes from that skill in this repo. The
+rest come from the write-for-humans test suite
+(apex.atproto.ceo/write-for-humans-skill).
+
+`adversary='auto'` ladders gemini → claude → self based on credentials. (challenging)
+
+Built with FastAPI + Jinja2 + HTMX + Tailwind.
+
+Generates comprehensive reports using ydata-profiling, a battle-tested library with 12.5k+ GitHub stars. (exploring-data)
+
+Build production-ready MCP servers using FastMCP v2. (creating-mcp-servers)
+
+Fed up with slow builds? If you like it, give this repo a star and join our community.
+
+Despite these challenges, adoption grew. Whether it lasts remains to be seen.
+
+The artifact is one file, no CDN, no build step, no server. (composing-html)
+
+See contentReference[oaicite:7]{index=7} and [the guide](https://example.com/guide?utm_source=chatgpt.com).
+
+The punchline is that the job never ran. This tension feels worth naming. Sit with that. You already know why this matters.
+
+At its core, the tool is a scheduler. Research shows that caching helps.
+
+Use the the framework. Set the button color. The window behaviour changes after selection.
+
+**Post objects:**
+
+The post fields. (browsing-bluesky)
+
+**Profile objects:**
+
+The profile fields.
+
+## Testing
+
+| Platform | Framework | What's covered |
+|---|---|---|
+| Web | Jest | Stores and components |
+| Android | JUnit | Services and downloads |
+| iOS | XCTest | Files and models |
+
+```
+skill/
+├── SKILL.md
+└── scripts/
+```
+
+Negatives that must stay silent — notation, a number changing value, CLI flags,
+arithmetic and code spans:
+
+Size went from 115,717 → 60,147 bytes. Run `input → parser → output` as written.
+Pass `--tasks tasks.jsonl` and `--schema schema.json`. The total is 2 + 2 + 4.
+The library supports C++ and C. If you already know SQL, skip to joins.
+Set `prefers-color-scheme` to dark.

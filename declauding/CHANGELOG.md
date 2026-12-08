@@ -2,6 +2,65 @@
 
 All notable changes to the `declauding` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.18.0] - 2026-12-08
+
+### Added
+
+- Register entries 57 to 60, from a comparison with the
+  [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill)
+  skill: arrow chain and stack slogan (57), unintroduced coinage (58),
+  brochure residue (59) and development-context leakage (60). 57 and 58 join
+  the compressed-syntax family, 59 and 60 the encyclopedic and chatbot family.
+  Before/after pairs come from this repo's own READMEs where one existed
+  (`challenging`, `uploading-files`, `exploring-data`, `creating-mcp-servers`)
+  and from the write-for-humans test suite otherwise.
+- Entry 26 gained the negation chain (*no accounts, no passwords, no
+  waiting*), entry 30 bold lines used as headings, entry 31 citation and
+  tracking debris pasted from chat answers.
+- Linter categories `promo` (59), `compressed` (57), `dev-context` (60) and
+  `proofread` (repeated words, mixed US and British spelling), and rules for
+  the negation chain, bold pseudo-headings, citation debris, "the punchline
+  is", "worth naming", "sit with that", "you already know why", "at its core",
+  vague authority ("research shows") and seven more slop words. The
+  Markdown-shaped checks skip code fences and inline code; a number changing
+  value ("115,717 → 60,147") and a CLI flag followed by its filename
+  (`--tasks tasks.jsonl`) stay quiet.
+- SKILL.md: step 1a names the reader; step 3 points README and doc passes at
+  57 to 60; step 4 covers tables, summary lists and one spelling standard per
+  document; step 5 proofreads what the edit produced; Overcorrection says not
+  to perform humanness. Self-check items 17 and 18.
+
+### Changed
+
+- SKILL.md steps 2, 2a, 2b and 5 are run-in heads like the other steps. They
+  were standalone bold lines, which the new pseudo-heading rule flags.
+
+### Not ported
+
+write-for-humans also bans em dashes outright, flags sentences over 35 words,
+detects accidentally joined words (`FrameworkAF`) and carries guides per
+document type (runbooks, reference docs, UI text, email). The em-dash density
+guard in entry 16 stays, because the author's sample wins over a ban; long
+sentences are often the fix for entries 53 to 56; the joined-word heuristic
+had no hit in this repo's docs; and the document-type guides are about content
+rather than register.
+
+### False-positive budget
+
+`tests/sample-clean.md` still reports zero. On 128,601 words of Python 3.13
+stdlib docstrings the new rules fire 4 times (0.031 per 1,000 words): three
+repeated words inside unfenced examples (`abcd abcd`, `root root`) and one
+mixed-spelling notice, which is correct for the stdlib. Before the CLI-flag,
+dunder and capitalised-component conditions were added they fired 35 times.
+On 92 Markdown files in this repo and claude-workspace (43,995 words) they
+fire 34 times: 26 arrows in prose, 5 bold pseudo-headings, 2 negation chains
+and 1 promotional adjective.
+
+`tests/sample-tics.md` reports 203 candidates across 47 categories (was 173
+across 42). `SKILL.md --skip-quoted` reports 11 and `README.md --skip-quoted`
+10; one of the eleven is the negation chain on "No preamble, no summary, no
+tic list", an instruction listing what to omit, which is the earned case.
+
 ## [0.17.0] - 2026-11-22
 
 ### Other
