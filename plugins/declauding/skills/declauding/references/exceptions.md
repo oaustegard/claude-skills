@@ -36,7 +36,7 @@ Encyclopedic and chatbot, entries 24 to 36, 59 and 60:
 | Filler and hedging (32) | Hedges stack and none names a condition | One hedge names a real condition: "on the two runs that finished" |
 | Diff-anchored (34) | The doc narrates the change that produced it | The document is version-scoped by design: changelogs, release notes, migration guides |
 | Subjectless fragment (35) | The actor is known and matters | The register is clipped throughout — release notes, a feature table, a CLI help string |
-| Predicate hyphenation (36) | Every pair is hyphenated in both positions | House style or a quoted source sets it |
+| Predicate hyphenation (36) | A compound such as *data-driven* keeps its hyphen after the noun as well as before it, throughout | House style or a quoted source sets it |
 | Brochure residue (59) | A promotional adjective, sales question, call to action or outlook ending in a document that is not selling | Copy whose job is promotion; a stability warning or support channel the reader needs; the adjective's evidence sits beside it |
 | Development-context leakage (60) | Test matrices, pass counts, verification history, layout trees or the agent's reasons in a user-facing document | The document is for contributors, the evidence changes a reader's decision, or the layout is an interface the reader must reproduce |
 
@@ -60,10 +60,7 @@ Confiding essayist, entries 48 to 52:
 | Totalizing designation (51) | A part is claimed as the whole, or a superlative ranks an unnamed set | A real count of one over a named set — "the only one of the six runs that finished" |
 | Obituary headline (52) | A verdict borrowed from a form built to overstate | The phrase belongs to something quoted or named |
 
-Compressed syntax, entries 53 to 58. Entry 4, abstraction agency, is a staging
-entry; its animate-verb form (an inanimate subject on a verb that needs a
-person) is one of the constructions measured with this family (arXiv
-2610.29162), so its row is here:
+Compressed syntax, entries 53 to 58, with the animate-verb form of entry 4:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
