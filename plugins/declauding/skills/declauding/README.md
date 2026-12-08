@@ -6,7 +6,11 @@ back, it checks the rewrite against the draft for any number, name, quotation,
 hedge or ranking that the edit dropped or added.
 
 Install it like any skill in [oaustegard/claude-skills](https://github.com/oaustegard/claude-skills),
-by copying this directory into the agent's skills folder. The agent then runs it
+by copying this directory into the agent's skills folder. In Claude Code it is
+also a plugin (`/plugin marketplace add oaustegard/claude-skills`, then
+`/plugin install declauding@oaustegard-claude-skills`), which adds a Stop hook:
+after a turn that changes reader-facing prose, the agent must have a subagent
+read the changed text as a newcomer before it can finish. The agent then runs it
 on a draft of prose that someone else will read, and when asked to "declaude",
 "de-slop" or "humanize" a text. It returns the rewritten text, or, if you ask for
 the annotated version, an HTML file that marks each edit with the original and
@@ -25,9 +29,9 @@ for), why it marks model prose, the fix, and a before-and-after from real text. 
 | 24–36, 59–60 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs, brochure copy, test matrices in a user's README | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
 | 43–47 | **Flat certainty:** an adverb or absolute negative stands in for evidence | *The retry is provably safe.* |
 | 48–52 | **Confiding essayist:** staging aimed at the reader's trust | *Let's be honest: I won't pretend the first run was clean.* |
-| 53–58 | **Compressed syntax:** a claim packed into fewer words than a reader can parse, including an arrow standing in for a verb and a coined term never introduced | *the others check behaviour the old code never reached* |
+| 53–58 | **Compressed syntax:** a claim packed into fewer words than a reader can parse, including an arrow standing in for a verb and a coined term never introduced | *the others check behaviour the old code never reached* (dropped *that*) |
 
-The staging entries that come up most often:
+Some of the staging entries:
 
 | # | Tic | Example |
 |---|---|---|
@@ -44,8 +48,7 @@ The staging entries that come up most often:
 ## The design register
 
 [`references/design.md`](references/design.md) catalogues the visual tells of
-model-built HTML pages, artifacts and slide decks. It catalogues 18 visual devices that mark a page as
-model-built, drawn from Mike Lacher's parody kit
+model-built HTML pages, artifacts and slide decks: 18 devices, drawn from Mike Lacher's parody kit
 [Slopstrap](https://slopstrap.mikelacher.com/agents/): purple-to-cyan
 gradients, frosted glass cards, pulsing status dots, italic serif emphasis
 words, emoji icon boxes, bento grids, logo marquees and the rest. Each entry
@@ -55,26 +58,27 @@ most of them are fine once on a page and a tell when stacked. Invented content
 
 ## Workflow
 
-[`SKILL.md`](SKILL.md) has the full procedure. In short:
+[`SKILL.md`](SKILL.md) has the full procedure. In short, with its step numbers:
 
-1. Read the whole draft first, and note where it contradicts itself.
-2. State the draft's point in one sentence. If it has none, get one from the
-   author and rebuild around it.
-3. Run the linter, then the structural review in a subagent or fresh session
-   that did not write the draft.
-4. Ask of each sentence whether it states a finding or stages one, then check
-   headers, paragraph breaks and closers.
-5. If the draft describes something that just changed, hand it to a subagent
-   that has not seen the old version, and fix whatever it trips over.
-6. Run the preservation diff, and report contradictions to the author instead of
-   fixing them.
+- Read the whole draft first, and note where it contradicts itself (step 1).
+- State the draft's point in one sentence. If it has none, get one from the
+  author and rebuild around it (1a).
+- Run the linter, then the structural review in a subagent or fresh session
+  that did not write the draft (2, 2b).
+- Ask of each sentence whether it states a finding or stages one, then check
+  headers, paragraph breaks and closers (3, 4).
+- If the draft describes something that just changed, hand it to a subagent
+  that has not seen the old version, and fix whatever it trips over (4a).
+- Run the preservation diff, and report contradictions to the author instead of
+  fixing them (5, 6).
+- On an HTML page or slide deck, run the design pass (7).
 
 ## Scripts
 
 Run these from the skill's directory.
 
 ```sh
-python3 scripts/declaude_lint.py DRAFT.md --skip-quoted    # tells, line by line
+python3 scripts/declaude_lint.py DRAFT.md                  # tells, line by line
 python3 scripts/declaude_review.py DRAFT.md                # headers, openers, closers
 python3 scripts/declaude_rank.py DRAFT.md --top 15         # most staged sentences first
 python3 scripts/declaude_diff.py SOURCE.md REWRITE.md      # what the edit lost or added
@@ -139,7 +143,7 @@ which clusters GitHub pull request descriptions by vocabulary (43–47), Simon W
 [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill)
 skill (57–60, and several linter rules). The
 [claudisms list](https://github.com/apchat-agent/claudisms-skill) supplied
-variants folded into existing entries, the checks in SKILL.md on how
+variants folded into the matching entries, the checks in SKILL.md on how
 sentences connect, and several linter rules.
 [`CHANGELOG.md`](CHANGELOG.md) has the history of each addition.
 

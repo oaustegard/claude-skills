@@ -13,8 +13,8 @@ Staging, entries 1 to 23 and 37 to 42:
 |---|---|---|
 | "X rather than Y", "X instead of Y" (2) | You invented Y so you could reject it | The reader was genuinely holding Y — the draft proposed it, or it is the field's default |
 | "Nobody noticed" (3) | Unfalsifiable claim about others' inattention | You can name the mechanism and duration: "nobody noticed for six weeks because the dashboard only alarms on nulls" |
-| Isolated one-line paragraph (9) | Gravitas beat | Real pivot: new actor, category shift, time jump |
 | Colon before the payload (8) | Withholding for a beat | The payload is a list, a definition, or a code block |
+| Isolated one-line paragraph (9) | Gravitas beat | Real pivot: new actor, category shift, time jump |
 | Short declarative closer (12) | Compresses the section into a moral | States a fact: "Default retries are back to 3." |
 | Em dash (16) | The dash stages a beat before the punch | A genuine inline aside, or the author's sample uses them at that rate |
 | Metaphor (6, 37) | It dresses a mechanism you could name | It is the clearest available description and no plain noun fits |
@@ -60,8 +60,9 @@ Confiding essayist, entries 48 to 52:
 | Totalizing designation (51) | A part is claimed as the whole, or a superlative ranks an unnamed set | A real count of one over a named set — "the only one of the six runs that finished" |
 | Obituary headline (52) | A verdict borrowed from a form built to overstate | The phrase belongs to something quoted or named |
 
-Compressed syntax, entries 53 to 58. Entry 4's animate-verb form is a staging
-entry, but it is one of the constructions measured with this family (arXiv
+Compressed syntax, entries 53 to 58. Entry 4, abstraction agency, is a staging
+entry; its animate-verb form (an inanimate subject on a verb that needs a
+person) is one of the constructions measured with this family (arXiv
 2610.29162), so its row is here:
 
 | Shape | Banned when | Earned when |
