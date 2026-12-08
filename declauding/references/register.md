@@ -1,9 +1,13 @@
 # The register
 
 Every entry: the **tell** (surface pattern to scan for), why it is a tic, the
-**fix**, and a real before/after. Entries are grouped by mechanism because the
-lexical bans always leak — new phrasings arrive faster than a phrase list grows.
-Scan at the sentence level, not the phrase level.
+**fix**, and a real before/after. Entries are grouped by mechanism, because a
+list of banned phrases always leaks: new phrasings arrive faster than the list
+grows. Scan at the sentence level, not the phrase level.
+
+Entries are numbered in the order they joined the register, so a family can
+span ranges that are not adjacent. The five families and their ranges are in
+the table under "The generative test" in `SKILL.md`.
 
 Several entries carry variants from the
 [claudisms list](https://github.com/apchat-agent/claudisms-skill) (128 items,
@@ -74,7 +78,7 @@ carry itself, the problem is the content.
 **Watch for reuse.** Emphasis is a budget. The same designation twice in one
 piece ("the part that matters" / "the part that transfers") is no longer
 emphasis, and reuse is the easiest instance to catch. `declaude_lint.py` groups
-its own hits and reports a `reuse` block for any construction used twice, so this
+its hits and reports a `reuse` block for any construction used twice, so this
 one costs nothing to check.
 
 ---
@@ -420,7 +424,8 @@ drop, "exactly" where the contrast already carries it.
 # Encyclopedic and chatbot patterns
 
 Entries 1 to 23 are staging mechanisms: a sentence built so the reader feels a
-finding arrive. Entries 24 to 36 are a different family. They come from the
+finding arrive. Entries 24 to 36 are a different family, which entries 59 and 60
+also join. They come from the
 Wikipedia AI Cleanup project's *Signs of AI writing*, by way of the
 [humanizer](https://github.com/blader/humanizer) skill, and they show up in the
 flatter registers — encyclopedic summary, product copy, README boilerplate,
@@ -761,8 +766,7 @@ both positions is a cluster member.
 
 ## 37. Dressed metaphor
 
-Back in the staging family, not the encyclopedic one, and numbered last because
-it arrived last.
+Part of the staging family.
 
 **Tell:** a figure of speech standing in for a mechanism you could have named —
 "wearing the costume of", "dressed up as", "in a new hat", "is X in Y's
@@ -951,7 +955,8 @@ need one.
 Entries 43 to 47 are the register this skill produces, once the staging is gone.
 They come from a count rather than from a draft: the cluster of GitHub pull
 request descriptions that went from 0.70% of early 2025 to 39.5% of August 2026,
-whose highest-lift words are `load-bearing`, `plainly`, `quietly`, `refusal`,
+whose highest-lift words (the words most overrepresented in it, by the ratio of
+their frequency inside the cluster to outside it) are `load-bearing`, `plainly`, `quietly`, `refusal`,
 `re-derived`, `asserted`, `nobody`, `genuinely`, `outright`, `byte-identical`.
 `references/corpus.md` carries the method, the numbers and the limits.
 
@@ -976,7 +981,7 @@ each entry has an earned column. Do not treat any of these words as a blocklist;
 the corpus cluster. The adverb asserts the reader's reaction — that this is
 obvious, that it happened without noise, that the check was real — where the
 sentence has not shown it. "Provably correct" without the proof is "correct" with
-a costume on. It is entry 23 in the flat register: the modifier pre-loads the
+a costume on. It is entry 23, the editorializing modifier, in the flat register: the modifier pre-loads the
 verdict.
 
 **Fix:** delete it, or replace it with what makes it true.
@@ -1475,8 +1480,9 @@ the property, then the name.
 
 **Earned:** the document is internal and every reader knows the term, or the
 term is introduced once and the document uses it often enough to repay the
-introduction. Entry 53 is the stacked form of the same failure; step 4a's
-newcomer read is the most reliable way to find these.
+introduction. Entry 53 is the stacked form of the same failure. A reader who does not share
+the writer's context finds these most reliably; SKILL.md step 4a describes how
+to hand a text to one, and the method works on any draft.
 
 ---
 

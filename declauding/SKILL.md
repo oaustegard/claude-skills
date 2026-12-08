@@ -56,7 +56,9 @@ a finding arrive, instead of stating the finding.
 Apply one test to each sentence: is it saying the thing, or performing having
 had the thought? Rewrite the second kind so that it says the thing.
 
-The register has five families. Read the one the draft needs first.
+The register has five families. Read the one the draft needs first. Entries
+are numbered in the order they joined the register, so a family can span
+ranges that are not adjacent.
 
 | Entries | Family | Mechanism |
 |---|---|---|
@@ -139,12 +141,12 @@ sentence-by-sentence repair on a draft like this, and is what editors of model
 prose report doing anyway. On a draft whose point is clear, this step takes one
 sentence and moves on. Name the reader in the same pass: who reads this, what
 they are trying to do, and what they already know. Detail that serves none of
-the three goes, however true it is (entry 60). Hand the stated point to step 4a's reader as well: the
-newcomer read checks that a reader who does not share your context can find it.
-For a long argument, hand the text to a reader who has not seen it (a
-subagent, as in step 4a, whether or not 4a applies) and have them draw the
-argument's outline from the prose alone, and compare it with the outline
-the author meant. A missing branch or a misplaced claim shows where the text
+the three goes, however true it is (entry 60). When step 4a runs, add the
+stated point after its prompt, so that the newcomer read also checks that a
+reader who does not share your context can find it. For a long argument, hand
+the text to a reader who has not seen it (a subagent, as in step 4a, whether or
+not 4a applies), have them draw the argument's outline from the prose alone,
+and compare it with the outline the author meant. A missing branch or a misplaced claim shows where the text
 reads well sentence by sentence and does not hold together as an argument.
 
 **2. Run the mechanical scan** on the draft:
@@ -164,16 +166,14 @@ headings, layout trees and test-matrix tables, repeated words and mixed spelling
 construction used twice is a habit and counting is free.
 
 The scan makes no judgments, so everything it flags still needs the
-sentence-level test. It finds roughly two thirds of what a careful pass finds.
-The third it misses takes the most effort to find by hand: staged paragraph
-shape, staged closers, dressed metaphor and every earned exception. Step 2b
-covers part of that third, and the rest is yours. A clean report is not evidence
-that the draft is clean. Expect a clean report on Opus 5 drafts, which stage heavily in
+sentence-level test. What it misses takes the most effort to find by hand:
+staged paragraph shape, staged closers, dressed metaphor and every earned
+exception. Step 2b covers part of that, and the rest is yours. A clean report is
+not evidence that the draft is clean. Expect a clean report on Opus 5 drafts, which stage heavily in
 shapes the scan cannot see.
 
 Use `--skip-quoted` on any draft that quotes bad prose as a specimen. Without it
-the scan reports the draft's own examples, and real passes have lost time to
-that.
+the scan reports the draft's own examples as tics.
 
 HTML input is flattened before scanning: `<h1>`–`<h6>` become headings so the
 header rules see them, and a `.subtitle`, `.eyebrow` or `.post-meta` element is
@@ -181,14 +181,15 @@ treated as a heading too, because a reader takes a subtitle as a header. Force w
 refer to the flattened view.
 
 The `corpus-register` density line locates a register and does not identify an
-author. Above roughly 1.0 per 100 words the draft sits in the cluster's register,
+author. Above roughly 1.0 per 100 words the draft sits in the flat-certainty register,
 and a person who chooses that register scores there too, so the line is a cue to
 read entries 43 to 47 and never a licence to cut `nothing` or `measured` on
 sight. `references/corpus.md` has the figures.
 
 Lint every string that reaches the reader, not only the body file. Page titles,
-subtitles and deck headers are prose, and a builder that takes them as CLI
-arguments rather than from the file will hide them from this scan.
+subtitles and deck headers are prose. When a build script takes them as
+command-line arguments, they are not in the file and this scan does not see
+them, so lint them separately.
 
 **2a. Optionally, rank the sentences** with the embedding ranker:
 
@@ -198,11 +199,9 @@ python3 scripts/declaude_rank.py DRAFT.md --top 15
 
 Sorts sentences by how staged they look, using a fitted direction in embedding
 space (the mean of `embed(was) - embed(now)` over the register's before/after
-pairs). It shortlists and decides nothing. On the one pass it was measured
-against it ranked all nine edited sentences at a median of 13 of 53, where the
-regex scan had found one of the nine. It cannot score documents. Needs torch and
-transformers; every other stage is standard library. `references/preservation.md`
-has the numbers.
+pairs). It shortlists and decides nothing, and it cannot score whole
+documents. It needs torch and transformers; every other stage uses the standard
+library only. `references/preservation.md` has what it was measured on.
 
 **2b. Run the structural review** on the same draft:
 
@@ -213,17 +212,17 @@ python3 scripts/declaude_review.py DRAFT.md
 This stage covers part of what the scan misses. It extracts the slots that regex
 cannot judge and sends only those to a model, along with the structural entries
 from `references/register.md`. The slots are every header, the opening sentence,
-each closing sentence and each isolated one-sentence paragraph. Sending slots
-instead of the whole document keeps the payload small enough to run on every
-draft. Use `--emit-prompt` where no API key is available, and `--slots` to see
-the extraction alone.
+each closing sentence and each isolated one-sentence paragraph. The script
+calls Gemini when `GEMINI_API_KEY` is set and Claude when `ANTHROPIC_API_KEY`
+is. With neither key, or with `--emit-prompt`, it prints the prompt for an
+agent to answer instead. `--slots` prints the extraction alone.
 
 The scan and the review catch different things. The scan finds a verdict header
 (entry 7) deterministically and over-flags commas, including the ones that belong
 to a citation. The review reads a comma in context and finds the aphoristic closer, which
 no regex reaches. Run both.
 
-Run stage 2 in a context that did not write the draft. A model reviewing its own
+Run step 2b in a context that did not write the draft. A model reviewing its own
 prose is the actor that chose the words. With `--emit-prompt`: if you did not
 write the draft, answer the prompt yourself; if you did, hand it to a subagent.
 If you wrote it and cannot spawn one, answer it anyway and say in your report
@@ -244,27 +243,29 @@ addressed to the reader as a confidant, read 48 to 52 first; on a chat reply or 
 coding-session report, read 53 to 58 first; on a README, user doc or release
 note, read 57 to 60 first.
 
-**4. Structure pass.** Headers (are they labels or verdicts?), paragraph breaks
-(is an isolated line a real pivot or a drum roll?), fragment runs, rhetorical
-questions, and the closer (does the last paragraph paraphrase the subtext of
-what preceded it? delete it). On a README or other doc, check that it describes
-the thing as it is now. How a section or feature came to be, what an earlier
-version did and what was measured before a change belong in the changelog, or in
-the commit message when there is no changelog. Readers come to a README for the
-current snapshot and rarely open the history (entry 34). Two quieter forms of the
-same thing: a sentence or section announcing that the thing does what any reader
-would assume (a Tesseract page "using Tesseract's own layout", "its own word
-lists", "end to end"), which only reads as news to someone who knew an
-alternative was tried; and any mention of an approach that was tried and
-dropped. Delete both; history goes in the changelog or a Log section.
-The process half goes the same way: test matrices, pass counts, verification
-history and repository-layout trees belong to contributors (entry 60). Check
-tables and lists too. Keep a table when readers look up one cell at a time,
-and move a cell that carries a qualification or a cause into prose beside the
-table. A bulleted list that restates the paragraph above it is a closer
-(entry 12) in list form. Pick one spelling standard per document: the author's
-sample or the document's existing spelling decides, and product, API and
-quoted names keep theirs.
+**4. Structure pass.** Check the shape of the piece:
+- Headers: is each a label or a verdict?
+- Paragraph breaks: is an isolated line a real pivot or a drum roll? Look for
+  fragment runs and rhetorical questions too.
+- The closer: does the last paragraph paraphrase the subtext of what preceded
+  it? Delete it.
+- On a README or other doc, the thing as it is now. Readers come to a README for
+  the current snapshot and rarely open the history (entry 34). How a section or
+  feature came to be, what an earlier version did and what was measured before a
+  change belong in the changelog. Where there is none, they go in the commit
+  message or in a section headed Log at the end of the document.
+- A sentence announcing that the thing does what any reader would assume (a
+  Tesseract page "using Tesseract's own layout", "its own word lists", "end to
+  end"). It reads as news only to someone who knew an alternative was tried.
+  Delete it, and delete any mention of an approach that was tried and dropped.
+- How the thing was built and checked: test matrices, pass counts, verification
+  history and repository-layout trees belong to contributors (entry 60).
+- Tables and lists. Keep a table when readers look up one cell at a time, and
+  move a cell that carries a qualification or a cause into prose beside the
+  table. A bulleted list that restates the paragraph above it is a closer
+  (entry 12) in list form.
+- Spelling: one standard per document. The author's sample or the document's
+  existing spelling decides, and product, API and quoted names keep theirs.
 
 Then read for the connections between sentences, which no entry in the
 register flags because each sentence can be fine on its own:
@@ -285,8 +286,9 @@ register flags because each sentence can be fine on its own:
   already holds links it to the one before, though choosing the clearest
   subject (entry 4) can win.
 - In instructions a reader follows while working, such as a runbook, a sentence
-  past about 20 words; in a report, past about 25. It usually holds two ideas. This is a check on the longest sentences,
-  not a target for all of them (see Overcorrection).
+  past about 20 words; in a report, past about 25. It usually holds two ideas.
+  This is a check on the longest sentences, not a target for all of them (see
+  Overcorrection).
 
 **4a. Newcomer read, when the draft describes something that just changed.**
 Run this step on a README, doc, page or results section written or revised right
@@ -299,8 +301,9 @@ to a reader who saw that screen; the step a newcomer needs is *lock rotation in
 portrait, then choose your options below*. The same failure shows as a README
 that explains how a bug was fixed where the reader needs to know how the
 feature behaves, or as one section updated while another still describes the
-old behaviour. Words like *now* and *no longer* are rarely present, and
-automatic judges missed it (`references/fresh-eyes.md`). A reader who never
+old behaviour. Words like *now* and *no longer* are rarely present, and when a
+phrase list and model judges were tested on real commits, neither caught it
+(`references/fresh-eyes.md`). A reader who never
 saw the old version catches it. You cannot be that reader for your own text, so
 hand the text to one:
 
@@ -310,21 +313,29 @@ python3 scripts/fresh_eyes.py packet README.md docs/setup.md
 
 Pass every reader-facing file the work touched. The script writes the packet, a
 single Markdown file holding those files' text as it stands (Markdown whole,
-visible text only for HTML), and prints its path and a prompt. Send the prompt
-verbatim to a subagent that has not seen this conversation; the subagent reads
-the packet from disk and lists what a newcomer would stumble on, section by
-section. Fix each point or say why it stands; the step is done when a read of
-the final text comes back with nothing you have not answered. Where no
+visible text only for HTML, and nothing below a Log or Changelog heading), and
+prints its path and a prompt. Send the prompt
+verbatim to a subagent that has not seen this conversation; anything you add,
+such as step 1a's stated point, goes after it. The subagent reads the packet
+from disk and lists what a newcomer would stumble on, section by section. Fix
+each point or say why it stands; the step is done when a read of the final text
+comes back with nothing you have not answered. Where no
 subagent tool exists, read the packet yourself top to bottom, with nothing else
 open, list every phrase that leans on something the packet never says, and
 report that the read was not independent.
 
-When this skill is installed as a plugin, a Stop hook enforces the step: a turn
-that changed visible prose in a `.md` or `.html` file cannot end until a
-subagent has been sent that prompt after the last edit to those files. It skips
-changelogs, Log sections, generated pages and edits under 20 characters of
-prose, and logs each run to `~/.claude/fresh-eyes-log.jsonl`, which shows
-whether the hook runs in a given environment.
+Installed as a Claude Code plugin (`/plugin marketplace add
+oaustegard/claude-skills`, then `/plugin install
+declauding@oaustegard-claude-skills`), the skill adds a Stop hook that enforces
+the step: a turn that changed visible prose in a `.md` or `.html` file cannot
+end until a subagent has been sent the prompt after the last edit to those
+files. The hook cannot tell whether an edit followed a change to the thing
+described, so it asks for a read after any such edit, and its packet holds only
+the changed sections. It skips changelogs, sections under a Log or Changelog
+heading, generated text (`_site/`, `feed.xml`, regions marked `<!--gen:NAME-->`)
+and edits under 20 characters of prose. Each run appends a line to
+`~/.claude/fresh-eyes-log.jsonl`; an empty log means the hook is not firing in
+that environment.
 
 **5. Check what the edit did** with the diff script:
 
@@ -340,13 +351,12 @@ the edit lost and what it invented. It counts constructions rather than tokens
 because rewriting "the format that most invites staged reveals" as "more than
 most formats do" keeps the word and drops the ranking.
 
-An embedding similarity does not substitute for it: on the three real cases in
-`references/preservation.md` the lossy rewrite scores *higher* cosine to the
-source than the faithful one. Paraphrase invariance is what an encoder is trained
-for, and dropping a ranking word is a paraphrase by that measure.
+`references/preservation.md` explains why the check is lexical and not an
+embedding similarity.
 
 The script guards claims and ignores voice, so treat each finding as a question
-to answer, and pass `--waive` for a rephrasing it cannot see through. Then check
+to answer. For a rephrasing it cannot see through, pass `--waive TOKEN`, once per
+token. Then check
 the rewrite for four failure modes, all of them common:
 - Content lost. Ask it as a question and answer it claim by claim, not paragraph
   by paragraph: *does the rewrite drop a claim the source made?* A dropped

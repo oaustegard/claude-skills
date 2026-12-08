@@ -4,7 +4,10 @@ Loaded from SKILL.md steps 3 and 5. Every register entry fires on a shape, and a
 shape sometimes carries a claim. Before deleting a flagged construction, find its
 row and check which column the instance sits in.
 
-Staging shapes, entries 1 to 23 and 37:
+Entries with no earned case, such as the contents-list standfirst (42), have no
+row. Entry numbers follow the register; families are the ones in SKILL.md.
+
+Staging, entries 1 to 23 and 37 to 42:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
@@ -15,31 +18,29 @@ Staging shapes, entries 1 to 23 and 37:
 | Short declarative closer (12) | Compresses the section into a moral | States a fact: "Default retries are back to 3." |
 | Em dash (16) | The dash stages a beat before the punch | A genuine inline aside, or the author's sample uses them at that rate |
 | Metaphor (6, 37) | It dresses a mechanism you could name | It is the clearest available description and no plain noun fits |
+| Welded epigram (39) | The second clause restates the first as a maxim | Both clauses carry distinct facts a reader can act on |
+| Latinate state verb (40) | Register formality for a program doing nothing | The word is the system's own documented state — a queue whose states are `waiting` and `held` |
+| Nominalized header (41) | It names a topic area instead of the content | The noun is a term this document defines, standing alone as its label — "Overcorrection", "Provenance" |
 
-Encyclopedic shapes, entries 24 to 36:
+Encyclopedic and chatbot, entries 24 to 36, 59 and 60:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
 | Participle tail (25) | The tail asserts significance the sentence has not earned | The clause carries a sourced claim — make it its own sentence rather than cutting it |
 | Forced triad (26) | The count came from rhythm | There are genuinely three things, or a superlative or ranking rides on the phrasing |
+| Negation chain, a triad built from absences (26) | Absences stacked for rhythm: "no accounts, no passwords, no waiting" | Each absence removes a requirement the reader would otherwise assume, and the sentence also says what the thing does need |
 | Elegant variation (27) | The same referent renamed for variety | The second term names a genuinely different thing |
 | False range (28) | X and Y are not endpoints of any scale | A real range with real endpoints |
 | Inline-header list (29) | The label restates the item | The label is a real index: a term being defined, an option name, a case name |
 | Typographic tells (30) | Bold, emoji or Title Case scattered mechanically | Bold on a term at first use; the document already uses emoji; a house style requires Title Case |
-
-Reference-prose shapes, entries 39 to 42:
-
-| Shape | Banned when | Earned when |
-|---|---|---|
-| Welded epigram (39) | The second clause restates the first as a maxim | Both clauses carry distinct facts a reader can act on |
-| Latinate state verb (40) | Register formality for a program doing nothing | The word is the system's own documented state — a queue whose states are `waiting` and `held` |
-| Nominalized header (41) | It names a topic area instead of the content | The noun is a term this document defines, standing alone as its label — "Overcorrection", "Provenance" |
 | Filler and hedging (32) | Hedges stack and none names a condition | One hedge names a real condition: "on the two runs that finished" |
 | Diff-anchored (34) | The doc narrates the change that produced it | The document is version-scoped by design: changelogs, release notes, migration guides |
 | Subjectless fragment (35) | The actor is known and matters | The register is clipped throughout — release notes, a feature table, a CLI help string |
 | Predicate hyphenation (36) | Every pair is hyphenated in both positions | House style or a quoted source sets it |
+| Brochure residue (59) | A promotional adjective, sales question, call to action or outlook ending in a document that is not selling | Copy whose job is promotion; a stability warning or support channel the reader needs; the adjective's evidence sits beside it |
+| Development-context leakage (60) | Test matrices, pass counts, verification history, layout trees or the agent's reasons in a user-facing document | The document is for contributors, the evidence changes a reader's decision, or the layout is an interface the reader must reproduce |
 
-Flat-certainty shapes, entries 43 to 47:
+Flat certainty, entries 43 to 47:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
@@ -49,7 +50,7 @@ Flat-certainty shapes, entries 43 to 47:
 | Privative coinage (46) | A minted adjective replaces the measurement | The field's term ("unsatisfiable"), or the absence is the finding and stated once |
 | Exhaustive negation (47) | A universal negative stands in for the search | The scope is bounded and named: "none of the 46 chunks exceeds 0.57%" |
 
-Confiding-essayist shapes, entries 48 to 52:
+Confiding essayist, entries 48 to 52:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
@@ -59,7 +60,9 @@ Confiding-essayist shapes, entries 48 to 52:
 | Totalizing designation (51) | A part is claimed as the whole, or a superlative ranks an unnamed set | A real count of one over a named set — "the only one of the six runs that finished" |
 | Obituary headline (52) | A verdict borrowed from a form built to overstate | The phrase belongs to something quoted or named |
 
-Compressed-syntax shapes, entries 53 to 58:
+Compressed syntax, entries 53 to 58. Entry 4's animate-verb form is a staging
+entry, but it is one of the constructions measured with this family (arXiv
+2610.29162), so its row is here:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
@@ -70,11 +73,3 @@ Compressed-syntax shapes, entries 53 to 58:
 | Distant verb (56) | A list or aside sits between subject and verb | Two or three short items, or a quoted name as subject |
 | Arrow chain, stack slogan (57) | An arrow stands in for a verb the reader has to guess; a plus-sign list names parts without roles | Field notation, a number changing value, a list or table mapping each input to one output, a diagram |
 | Unintroduced coinage (58) | A term the writer minted is used as if the reader shares it | An internal document whose readers all know it, or a term introduced once and used often enough to repay it |
-
-Encyclopedic additions, entries 59 and 60:
-
-| Shape | Banned when | Earned when |
-|---|---|---|
-| Brochure residue (59) | A promotional adjective, sales question, call to action or outlook ending in a document that is not selling | Copy whose job is promotion; a stability warning or support channel the reader needs; the adjective's evidence sits beside it |
-| Negation chain (26) | Absences stacked for rhythm: "no accounts, no passwords, no waiting" | Each absence removes a requirement the reader would otherwise assume, and the sentence also says what the thing does need |
-| Development-context leakage (60) | Test matrices, pass counts, verification history, layout trees or the agent's reasons in a user-facing document | The document is for contributors, the evidence changes a reader's decision, or the layout is an interface the reader must reproduce |

@@ -126,12 +126,13 @@ the pass itself.
 
 ## Sources
 
-Entries 1 to 23 come from a register pass on a published benchmark post, and 37
-to 42 from passes on drafts and a reference page in this repository. Other families draw on
+Entries 1 to 23 come from an editing pass on a published benchmark post, and 37
+to 42 from passes on drafts and a reference page in this repository. The other
+families draw on
 [blader/humanizer](https://github.com/blader/humanizer) and the Wikipedia AI
 Cleanup project's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
-(24–36), Louis Abraham's [load-bearing](https://github.com/louisabraham/load-bearing)
-clusters of pull request descriptions (43–47), Simon Willison's
+(24–36), Louis Abraham's [load-bearing](https://github.com/louisabraham/load-bearing),
+which clusters GitHub pull request descriptions by vocabulary (43–47), Simon Willison's
 [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html)
 (48–52), Clark, Martin and Mahowald,
 [arXiv 2610.29162](https://arxiv.org/abs/2610.29162) (53–56), and the

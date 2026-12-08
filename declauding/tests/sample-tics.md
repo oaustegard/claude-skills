@@ -344,10 +344,14 @@ The check follows; the design is a separate step.
 
 The tarball was reported as deleted.
 
-Negatives that must stay silent — notation, a number changing value, CLI flags,
-arithmetic and code spans:
+Negatives that must stay silent. Each line looks like a rule's pattern but is
+legitimate: an arrow for a number changing value or inside code (arrow chain),
+plus signs in arithmetic and a language name (stack slogan), "you already know"
+as a plain condition, and hyphenated names in code spans. The lines are a list
+so that the short-sentence check, which skips lists, does not read them as
+fragment cadence:
 
-Size went from 115,717 → 60,147 bytes. Run `input → parser → output` as written.
-Pass `--tasks tasks.jsonl` and `--schema schema.json`. The total is 2 + 2 + 4.
-The library supports C++ and C. If you already know SQL, skip to joins.
-Set `prefers-color-scheme` to dark.
+- Size went from 115,717 → 60,147 bytes. Run `input → parser → output` as written.
+- Pass `--tasks tasks.jsonl` and `--schema schema.json`. The total is 2 + 2 + 4.
+- The library supports C++ and C. If you already know SQL, skip to joins.
+- Set `prefers-color-scheme` to dark.
