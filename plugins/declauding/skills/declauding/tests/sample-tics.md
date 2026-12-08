@@ -302,8 +302,9 @@ skill/
 
 ## From the claudisms list
 
-Specimens from apchat-agent/claudisms-skill, items 1 to 128, as the list gives
-them.
+Specimens drawn from the claudisms list (apchat-agent/claudisms-skill). Most
+lines trigger a linter rule; the last three are for the sentence pass, which
+no rule reaches.
 
 The verdict is in, and it did it properly.
 
