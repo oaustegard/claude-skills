@@ -6,15 +6,17 @@ back, it checks the rewrite against the draft for any number, name, quotation,
 hedge or ranking that the edit dropped or added.
 
 Install it like any skill in [oaustegard/claude-skills](https://github.com/oaustegard/claude-skills),
-by copying this directory into the agent's skills folder. In Claude Code it is
-also a plugin (`/plugin marketplace add oaustegard/claude-skills`, then
-`/plugin install declauding@oaustegard-claude-skills`), which adds a Stop hook:
-after a turn that changes reader-facing prose, the agent must have a subagent
-read the changed text as a newcomer before it can finish. The agent then runs it
+by copying this directory into the agent's skills folder. The agent then runs it
 on a draft of prose that someone else will read, and when asked to "declaude",
 "de-slop" or "humanize" a text. It returns the rewritten text, or, if you ask for
 the annotated version, an HTML file that marks each edit with the original and
 the reason for it.
+
+In Claude Code the skill is also a plugin (`/plugin marketplace add
+oaustegard/claude-skills`, then `/plugin install
+declauding@oaustegard-claude-skills`). The plugin adds a Stop hook: after a
+turn that changes reader-facing prose, the agent must have a subagent read the
+changed text as a newcomer before it can finish.
 
 ## The register
 
@@ -48,8 +50,9 @@ Some of the staging entries:
 ## The design register
 
 [`references/design.md`](references/design.md) catalogues the visual tells of
-model-built HTML pages, artifacts and slide decks: 18 devices, drawn from Mike Lacher's parody kit
-[Slopstrap](https://slopstrap.mikelacher.com/agents/): purple-to-cyan
+model-built HTML pages, artifacts and slide decks. Its 18 devices are drawn from
+Mike Lacher's parody kit [Slopstrap](https://slopstrap.mikelacher.com/agents/):
+purple-to-cyan
 gradients, frosted glass cards, pulsing status dots, italic serif emphasis
 words, emoji icon boxes, bento grids, logo marquees and the rest. Each entry
 says what the device is for, when it is worth using, and a budget for it, since
@@ -82,7 +85,7 @@ python3 scripts/declaude_lint.py DRAFT.md                  # tells, line by line
 python3 scripts/declaude_review.py DRAFT.md                # headers, openers, closers
 python3 scripts/declaude_rank.py DRAFT.md --top 15         # most staged sentences first
 python3 scripts/declaude_diff.py SOURCE.md REWRITE.md      # what the edit lost or added
-python3 scripts/fresh_eyes.py packet README.md             # prompt for a newcomer read
+python3 scripts/fresh_eyes.py packet README.md             # packet and prompt for a newcomer read
 ```
 
 The linter reads Markdown, plain text and HTML, and needs only the standard

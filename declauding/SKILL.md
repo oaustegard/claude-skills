@@ -80,7 +80,7 @@ Do not put the staging back.
 
 When you know which model wrote the draft, read its file in
 `references/models/` (the table below gives paths within that folder) before
-running the linter. When you know which model you are, read your
+the mechanical scan in step 2. When you know which model you are, read your
 own file too. Each file has two sections: what to look for in that model's
 drafts, and what to check in your own rewrite when you are that model.
 
@@ -93,9 +93,9 @@ drafts, and what to check in your own rewrite when you are that model.
 | Sonnet 5.5, Haiku 5.5 | not yet profiled | Use the same tier's file as a prior and expect drift |
 | Fable 5.1 | `models/fable.md` | Bolded list leads and takeaways |
 
-When Claude is cleaning its own draft, one file covers both sections; run step
+When you are cleaning your own draft, your file covers both sections; run step
 2b in a subagent or separate context. When the author is unknown or human, skip
-the profiles.
+the author's profile; your own file still applies to your rewrite.
 
 On any model's draft, check the opening for a contents-list standfirst (entry
 42): *here's what happened, and what we should have measured*.
@@ -155,14 +155,14 @@ reads well sentence by sentence and does not hold together as an argument.
 python3 scripts/declaude_lint.py DRAFT.md
 python3 scripts/declaude_lint.py DRAFT.html               # HTML is flattened automatically
 python3 scripts/declaude_lint.py DRAFT.md --skip-quoted   # if the draft quotes bad prose
-python3 scripts/declaude_lint.py POST.md --statement-headers  # house style writes headers as findings (entry 7)
+python3 scripts/declaude_lint.py POST.md --statement-headers  # skip the verdict-header rule where house style writes headers as findings (entry 7)
 ```
 
 It flags greppable tells with line numbers and categories, plus four shapes that
 are not lexical: forced triads in both their comma-list and anaphora forms,
 one-line-paragraph beats, fragment runs, and constructions the document uses more
 than once. Outside code fences it also finds arrow chains, bold lines used as
-headings, layout trees and test-matrix tables, repeated words and mixed spelling. The `reuse` block is the cheapest signal it produces, because a
+headings, layout trees and test-matrix tables, repeated words and mixed spelling. The `reuse` block, which lists each construction the draft uses more than once, is the cheapest signal it produces, because a
 construction used twice is a habit and counting is free.
 
 The scan makes no judgments, so everything it flags still needs the
@@ -180,8 +180,9 @@ header rules see them, and a `.subtitle`, `.eyebrow` or `.post-meta` element is
 treated as a heading too, because a reader takes a subtitle as a header. Force with `--html`, disable with `--no-html`. Reported line numbers
 refer to the flattened view.
 
-The `corpus-register` density line locates a register and does not identify an
-author. Above roughly 1.0 per 100 words the draft sits in the flat-certainty register,
+The `corpus-register` density line counts words from the flat-certainty
+vocabulary (entries 43 to 47) per 100 words of the draft. It locates a register
+and does not identify an author. Above roughly 1.0 per 100 words the draft sits in the flat-certainty register,
 and a person who chooses that register scores there too, so the line is a cue to
 read entries 43 to 47 and never a licence to cut `nothing` or `measured` on
 sight. `references/corpus.md` has the figures.
@@ -213,8 +214,8 @@ This stage covers part of what the scan misses. It extracts the slots that regex
 cannot judge and sends only those to a model, along with the structural entries
 from `references/register.md`. The slots are every header, the opening sentence,
 each closing sentence and each isolated one-sentence paragraph. The script
-calls Gemini when `GEMINI_API_KEY` is set and Claude when `ANTHROPIC_API_KEY`
-is. With neither key, or with `--emit-prompt`, it prints the prompt for an
+calls Gemini when `GEMINI_API_KEY` is set, and otherwise Claude when
+`ANTHROPIC_API_KEY` is. With neither key, or with `--emit-prompt`, it prints the prompt for an
 agent to answer instead. `--slots` prints the extraction alone.
 
 The scan and the review catch different things. The scan finds a verdict header
@@ -249,13 +250,13 @@ note, read 57 to 60 first.
   fragment runs and rhetorical questions too.
 - The closer: does the last paragraph paraphrase the subtext of what preceded
   it? Delete it.
-- On a README or other doc, the thing as it is now. Readers come to a README for
+- On a README or other doc, check that it describes the thing as it is now. Readers come to a README for
   the current snapshot and rarely open the history (entry 34). How a section or
   feature came to be, what an earlier version did and what was measured before a
   change belong in the changelog. Where there is none, they go in the commit
   message or in a section headed Log at the end of the document.
 - A sentence announcing that the thing does what any reader would assume (a
-  Tesseract page "using Tesseract's own layout", "its own word lists", "end to
+  page for Tesseract, the OCR engine, "using Tesseract's own layout", "its own word lists", "end to
   end"). It reads as news only to someone who knew an alternative was tried.
   Delete it, and delete any mention of an approach that was tried and dropped.
 - How the thing was built and checked: test matrices, pass counts, verification
@@ -302,7 +303,7 @@ portrait, then choose your options below*. The same failure shows as a README
 that explains how a bug was fixed where the reader needs to know how the
 feature behaves, or as one section updated while another still describes the
 old behaviour. Words like *now* and *no longer* are rarely present, and when a
-phrase list and model judges were tested on real commits, neither caught it
+phrase list and models scoring each change were tested on real commits, neither caught it
 (`references/fresh-eyes.md`). A reader who never
 saw the old version catches it. You cannot be that reader for your own text, so
 hand the text to one:
@@ -312,8 +313,9 @@ python3 scripts/fresh_eyes.py packet README.md docs/setup.md
 ```
 
 Pass every reader-facing file the work touched. The script writes the packet, a
-single Markdown file holding those files' text as it stands (Markdown whole,
-visible text only for HTML, and nothing below a Log or Changelog heading), and
+single Markdown file holding those files' text as it stands (all of each Markdown
+file and the visible text of each HTML file, down to any Log or Changelog
+heading), and
 prints its path and a prompt. Send the prompt
 verbatim to a subagent that has not seen this conversation; anything you add,
 such as step 1a's stated point, goes after it. The subagent reads the packet
@@ -355,7 +357,7 @@ most formats do" keeps the word and drops the ranking.
 embedding similarity.
 
 The script guards claims and ignores voice, so treat each finding as a question
-to answer. For a rephrasing it cannot see through, pass `--waive TOKEN`, once per
+to answer. For a rephrasing it cannot see through, pass `--waive STRING` with the string the report flagged, once per
 token. Then check
 the rewrite for four failure modes, all of them common:
 - Content lost. Ask it as a question and answer it claim by claim, not paragraph
@@ -430,7 +432,7 @@ makes a draft worse, and each one is easier to destroy than to put back.
   still bothers me and I cannot say why.* Clean takes are the model default.
 - **Genuine self-interruption.** A parenthesis that corrects the sentence it sits
   in, an aside that goes nowhere. Models rarely interrupt themselves.
-- **Repetition of a word** where a synonym would be worse. That is entry 27 read
+- **Repetition of a word** where a synonym would be worse. That is entry 27, elegant variation, read
   in the right direction.
 - **Uneven depth.** Three paragraphs on the part the author cares about and one
   line on the part they do not is how people write.
