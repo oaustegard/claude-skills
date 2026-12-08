@@ -99,6 +99,7 @@ RULES: list[tuple[str, str, str]] = [
     # --- throat-clearing / process narration ---------------------------------
     ("throat-clearing", r"\b(?:in this (?:post|article|piece),?\s*(?:I|we)'?ll|I want to talk about|let me explain|first,? some background|before I get into)\b", "preamble"),
     ("throat-clearing", r"\b(?:let me|I'?ll)\s+(?:consult|check|search|pull up|recall)\s+my\b", "AI self-narration"),
+    ("throat-clearing", r"(?:^|[.!?]\s+)At\s+its\s+(?:core|heart),", "at its core — the sentence after the comma is the claim"),
 
     # --- RTFM ----------------------------------------------------------------
     ("rtfm", r"\b(?:it turns out|I finally (?:discovered|realized|found)|hidden in the|buried in the (?:docs|api))\b", "RTFM as revelation"),
@@ -109,7 +110,7 @@ RULES: list[tuple[str, str, str]] = [
     ("dev-cliche", r"\b(?:hold|holds|held|fit|fits)\s+(?:it\s+)?in\s+your\s+head\b", "dev-blog boilerplate for simplicity — say how big it is"),
 
     # --- slop ----------------------------------------------------------------
-    ("slop", r"\b(?:delve|tapestry|testament to|navigate the complexities|in today'?s fast[- ]paced|realm of|robust|seamless|leverage|utilize|crucial|pivotal|myriad|plethora|elevate|unlock the|harness the|embark|dive deep|at the end of the day)\b", "slop vocabulary"),
+    ("slop", r"\b(?:delve|tapestry|testament to|navigate the complexities|in today'?s fast[- ]paced|realm of|robust|seamless|leverage|utilize|crucial|pivotal|myriad|plethora|elevate|unlock the|harness the|embark|dive deep|at the end of the day|meticulous(?:ly)?|multifaceted|bustling|commendable|ever-evolving|interplay|garner(?:s|ed|ing)?)\b", "slop vocabulary"),
 
     # --- editorializing ------------------------------------------------------
     ("editorializing", r"\b(?:collapse[sd]?|catastrophic|dramatic(?:ally)?|brutal|staggering|remarkable|impressive)\b", "check the number justifies the adjective"),
@@ -185,6 +186,7 @@ RULES: list[tuple[str, str, str]] = [
     ("gap-fill", r"\bdetails\s+(?:about|are)[^.]{0,50}\b(?:limited|scarce|not\s+extensively)\b", "meta-sentence about the search"),
     ("gap-fill", r"\bit\s+is\s+believed\s+that\b", "unsourced guess"),
     ("gap-fill", r"\blikely\s+(?:grew\s+up|studied|began|started|attended)\b", "unsourced guess about a person"),
+    ("gap-fill", r"\b(?:experts\s+(?:say|agree|believe|warn)|research\s+(?:shows|suggests|has\s+shown)|studies\s+(?:show|suggest|have\s+shown)|industry\s+best\s+practices?)\b", "vague authority — name the source or drop the attribution (see Do not invent specifics)"),
 
     # --- diff-anchored documentation -----------------------------------------
     ("diff-anchored", r"\b(?:was|were)\s+added\s+to\s+(?:replace|fix|handle|support)\b", "documents the change, not the thing"),
@@ -266,6 +268,28 @@ RULES: list[tuple[str, str, str]] = [
     ("totalizing", r"\bthe\s+only\s+[\w'-]+\s+that\s+(?:matters|counts|works|survives)\b", "narrowing superlative — name the set or drop the only"),
 
     ("obituary", r"\blong\s+live\s+\w+", "obituary headline — name what changed"),
+
+    # ===== additions ported from write-for-humans, 2026-12-08 ================
+    # apex.atproto.ceo/write-for-humans-skill (scripts/style_check.py), which
+    # in turn adapts several of Simon Willison's later llm-cliche-highlighter
+    # patterns. The fence-aware shapes (arrows, stack slogans, pseudo-headings,
+    # repeated words, layout trees, test matrices) live in _markup_runs; the
+    # spelling-variant check is document-level and lives in scan_density.
+
+    ("significance", r"\bthe\s+punchline(?:\s+(?:is|was|being)\b|\s*[:?])", "the punchline is — staged reveal; state it (entry 1)"),
+    ("self-grading", r"(?:\b(?:is|are|was|were|feels?|felt|seems?|seemed)|'s)\s+(?:\w+\s+){0,2}?worth\s+naming\b(?!\s+names\b)|\bworth\s+naming\s*:", "worth naming — name it (entry 13)"),
+    ("candour", r"\bsit(?:s|ting)?\s+with\s+(?:that|this|it|(?:the|your)\s+(?:discomfort|feelings?|tension|weight|uncertainty|ambiguity|grief|silence|unease))\b", "instruction to sit with a feeling — say what the reader should take from it (entry 48)"),
+    ("candour", r"(?<!\bif )\byou\s+already\s+knows?\s+(?:the\s+answer|what|how|why|this|that|it)\b", "presumed shared knowledge — say the thing you assume they know (entry 48)"),
+    ("triad", r"\bno[-\s][^,.;:!?\n—]{1,30}?(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)no[-\s][^,.;:!?\n—]{1,30}?(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)no[-\s]\w+", "negation chain — 'no X, no Y, no Z' is a triad built from absences; list what it does have (entry 26)"),
+
+    # --- brochure residue (entry 59) -------------------------------------------
+    ("promo", r"\b(?:game[- ]chang\w*|cutting[- ]edge|best[- ]in[- ]class|battle[- ]tested|enterprise[- ](?:grade|ready)|production[- ]ready|future[- ]proof\w*|revolutionary|world[- ]class|next[- ]generation)\b", "promotional adjective — state the behaviour that would justify it (entry 59)"),
+    ("promo", r"\bgive\s+(?:it|this|the|us)\s+(?:repo\s+|project\s+)?a\s+star\b|\bstar\s+(?:and|&)\s+watch\b|\bstar\s+(?:this|the)\s+(?:repo|project)\b|\bfollow\s+us\b|\bjoin\s+(?:our|the)\s+(?:community|discord|slack)\b", "call to promote the project — cut unless promotion is the document's job (entry 59)"),
+    ("promo", r"(?:^|[.!?]\s+)(?:fed\s+up\s+with|tired\s+of|ready\s+to|looking\s+for)\b[^?\n]{0,80}\?", "sales question — state the difference or the next step (entry 59)"),
+    ("promo", r"\bdespite\s+(?:these|those|such|its|their|the|numerous|significant|ongoing)\s+(?:\w+\s+)?challenges\b|\b(?:faces?|faced|facing)\s+(?:several|numerous|significant|various|a\s+number\s+of)\s+challenges\b|\bchallenges\s+remain\b|\bremains\s+to\s+be\s+seen\b|\b(?:only\s+)?time\s+will\s+tell\b", "stock challenges-and-outlook ending — say what is unresolved and what would settle it (entry 59)"),
+
+    # --- chat-answer debris (entry 31) ------------------------------------------
+    ("chatbot", r"\b(?:contentReference|oaicite|attributableIndex)\b|\bturn\d+(?:search|news|image|view)\d+\b|[?&]utm_source=", "citation marker or tracking parameter pasted from a chat answer — strip it, keep the link (entry 31)"),
 ]
 
 HTML_HEADING_RE = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1>", re.S | re.I)
@@ -341,12 +365,39 @@ CATEGORY_ORDER = [
     "negation-first", "significance", "agency", "deferred-noun", "announce", "locator",
     "staging", "triad", "em-dash", "aphorism", "rhetorical-q", "self-grading", "humility", "throat-clearing",
     "rtfm", "dev-cliche", "slop", "editorializing", "time-inflation",
-    "copula", "participle", "false-range", "list-shape", "chatbot", "filler",
-    "gap-fill", "diff-anchored", "subjectless", "hyphenation", "spec-ese",
+    "copula", "participle", "false-range", "list-shape", "chatbot", "promo", "filler",
+    "gap-fill", "diff-anchored", "dev-context", "subjectless", "hyphenation", "spec-ese",
     "flat-certainty", "juridical", "verification", "privative", "exhaustive",
-    "candour", "reversal", "retroactive", "totalizing", "obituary",
-    "header", "typography", "cadence", "reuse", "density",
+    "candour", "reversal", "retroactive", "totalizing", "obituary", "compressed",
+    "header", "typography", "proofread", "cadence", "reuse", "density",
 ]
+
+# Mixed spelling standards (scan_density). Only words whose spelling differs
+# between US and British English in every house style: -ize/-ise is left out
+# because Oxford spelling uses -ize with -our. Hyphen-joined tokens and inline
+# code are skipped, so `prefers-color-scheme` and `background-color` stay quiet.
+US_SPELLINGS = frozenset("""
+analyze analyzed analyzes analyzing behavior behaviors canceled canceling center
+centered centers color colored colors defense favor favorite favors flavor gray
+honor labeled labeling modeled modeling neighbor traveled traveling
+""".split())
+UK_SPELLINGS = frozenset("""
+analyse analysed analyses analysing behaviour behaviours cancelled cancelling
+centre centred centres colour coloured colours defence favour favourite favours
+flavour grey honour labelled labelling modelled modelling neighbour travelled
+travelling
+""".split())
+SPELLING_WORD_RE = re.compile(r"(?<![\w-])[A-Za-z]+(?![\w-])")
+
+UNICODE_ARROW_RE = re.compile(r"[\w*_)\]]\S*\s*[→⇒⟶↦]\s*\S+(?:\s*[→⇒⟶↦]\s*\S+)*")
+STACK_SLOGAN_RE = re.compile(r"\b[A-Za-z][\w.-]*(?:\s+\+\s+[A-Za-z][\w.-]*){2,}")
+PSEUDO_HEADING_RE = re.compile(r"^\s*(?:\*\*[^*\n]{1,50}\*\*|<strong>[^<\n]{1,50}</strong>|<b>[^<\n]{1,50}</b>)\s*:?\s*$", re.I)
+REPEATED_WORD_RE = re.compile(r"(?<![-\w])([A-Za-z][A-Za-z'-]+) \1(?![.\w/])", re.I)
+REPEATED_WORD_OK = frozenset({"that", "had", "is", "bye", "ha", "no", "very", "so", "far"})
+TREE_GLYPH_RE = re.compile(r"[├└]──")
+TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$")
+TEST_SECTION_RE = re.compile(r"\b(?:tests?|testing|qa|quality assurance|verification)\b", re.I)
+TEST_COLUMN_RE = re.compile(r"\b(?:framework|coverage|covered|suite|runner|tests?|passing|status)\b", re.I)
 
 # A one-line paragraph that is a line of dialogue is a line of dialogue.
 DIALOGUE_RE = re.compile("^[\"\u201c\u2018']|[\"\u201d'](\\s*,)?\\s*(\\w+\\s+)?(said|asked|replied|answered)\\b")
@@ -470,7 +521,101 @@ def scan_lines(text: str, statement_headers: bool = False) -> list[dict]:
     hits.extend(_anaphora_runs(text))
     hits.extend(_echo_runs(text))
     hits.extend(_question_runs(text))
+    hits.extend(_markup_runs(text))
     return hits
+
+
+def _markup_runs(text: str) -> list[dict]:
+    """Shapes that depend on Markdown structure, so they track code fences.
+
+    Prose rules: Unicode arrow chains and `A + B + C` stack slogans (entry 57),
+    bold lines standing in for headings (entry 30) and accidental repeated
+    words. Document rules: a repository-layout tree, which sits inside a fence,
+    and a test matrix table under a testing heading (entry 60). Inline code is
+    blanked first, so `input → output` in backticks is notation and stays quiet.
+    """
+    out: list[dict] = []
+    lines = text.splitlines()
+    in_fence = False
+    section = ""
+    pseudo: list[tuple[int, str]] = []
+    tree_line = 0
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        n = i + 1
+        if raw.lstrip().startswith(("```", "~~~")):
+            in_fence = not in_fence
+            i += 1
+            continue
+        if in_fence:
+            if not tree_line and TREE_GLYPH_RE.search(raw):
+                tree_line = n
+            i += 1
+            continue
+        h = HEADER_RE.match(raw)
+        if h:
+            section = h.group(2)
+            i += 1
+            continue
+        if raw.lstrip().startswith("|"):
+            if i + 1 < len(lines) and TABLE_SEP_RE.match(lines[i + 1]):
+                header = raw
+                rows = 0
+                j = i + 2
+                while j < len(lines) and lines[j].lstrip().startswith("|"):
+                    rows += 1
+                    j += 1
+                if (rows >= 3 and TEST_SECTION_RE.search(section)
+                        and TEST_COLUMN_RE.search(header)):
+                    out.append({"line": n, "category": "dev-context",
+                                "note": f"test matrix ({rows} rows) under '{section.strip()}' — framework "
+                                        "and coverage tables are contributor detail; a user needs "
+                                        "platforms, requirements and limits (entry 60)",
+                                "match": header.strip()[:90]})
+                i = j
+                continue
+            i += 1
+            continue
+        line = re.sub(r"`[^`\n]+`", lambda m: " " * len(m.group(0)), raw)
+        line = re.sub(r"!?\[[^\]\n]*\]\([^)\n]*\)", lambda m: " " * len(m.group(0)), line)
+
+        m = UNICODE_ARROW_RE.search(line)
+        # a number-to-number arrow ("115,717 → 60,147") is a read-at-a-glance
+        # convention for a change in value, so it stays quiet
+        if m and not all(re.match(r"[−+-]?[\d.,]", part)
+                         for part in re.split(r"\s*[→⇒⟶↦]\s*", m.group(0))):
+            out.append({"line": n, "category": "compressed", "col": m.start(),
+                        "note": "arrow in prose — say what passes from one step to the next, "
+                                "or draw the diagram (entry 57)",
+                        "match": m.group(0).strip()[:90]})
+        m = STACK_SLOGAN_RE.search(line)
+        if m and sum(part.strip()[:1].isupper() for part in m.group(0).split("+")) >= 2:
+            out.append({"line": n, "category": "compressed", "col": m.start(),
+                        "note": "stack slogan — say what each part does, or drop the list (entry 57)",
+                        "match": m.group(0).strip()[:90]})
+        if PSEUDO_HEADING_RE.match(line):
+            pseudo.append((n, line.strip()))
+        for m in REPEATED_WORD_RE.finditer(line):
+            a, b = m.group(0).split(" ")
+            if a[1:] == b[1:] and m.group(1).lower() not in REPEATED_WORD_OK:
+                out.append({"line": n, "category": "proofread", "col": m.start(),
+                            "note": "repeated word — usually an edit that left both halves",
+                            "match": m.group(0)[:90]})
+        i += 1
+
+    if len(pseudo) >= 2:
+        for n, label in pseudo:
+            out.append({"line": n, "category": "typography",
+                        "note": "bold line used as a heading — make it a real heading or "
+                                "fold it into the paragraph (entry 30)",
+                        "match": label[:90]})
+    if tree_line:
+        out.append({"line": tree_line, "category": "dev-context",
+                    "note": "repository-layout tree — it goes stale on the next move; name a path "
+                            "where a step needs it, unless the layout is itself an interface (entry 60)",
+                    "match": "layout tree"})
+    return out
 
 
 def _anaphora_runs(text: str) -> list[dict]:
@@ -688,6 +833,16 @@ def scan_density(text: str) -> list[dict]:
                     "note": f"{curly} curly quote characters — straight quotes in anything a program reads. "
                             "Not a tell on its own: most editors curl by default",
                     "match": "curly quotes"})
+
+    plain = re.sub(r"`[^`\n]+`", " ", re.sub(r"```.*?```", "", text, flags=re.S))
+    words_seen = {w.lower() for w in SPELLING_WORD_RE.findall(plain)}
+    us, uk = sorted(words_seen & US_SPELLINGS), sorted(words_seen & UK_SPELLINGS)
+    if us and uk:
+        out.append({"line": 0, "category": "proofread",
+                    "note": f"mixed spelling standards — US: {', '.join(us[:4])}; British: "
+                            f"{', '.join(uk[:4])}. Pick the one the document or author already "
+                            "uses; leave product, API and quoted names as they are",
+                    "match": "mixed English variants"})
 
     emoji = EMOJI_RE.findall(text)
     if emoji:

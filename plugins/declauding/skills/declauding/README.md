@@ -15,17 +15,17 @@ the reason for it.
 ## The register
 
 "Register" means the style a piece of prose is written in.
-[`references/register.md`](references/register.md) catalogues 56 tics that mark
+[`references/register.md`](references/register.md) catalogues 60 tics that mark
 prose as model-written. Each entry gives the tell (the surface pattern to look
 for), why it marks model prose, the fix, and a before-and-after from real text. They fall into five families:
 
 | Entries | Family | Example |
 |---|---|---|
 | 1–23, 37–42 | **Staging:** the sentence is built so the reader feels a finding arrive instead of being told it | *It is not a wrong answer. It is a non-answer.* |
-| 24–36 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
+| 24–36, 59–60 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs, brochure copy, test matrices in a user's README | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
 | 43–47 | **Flat certainty:** an adverb or absolute negative stands in for evidence | *The retry is provably safe.* |
 | 48–52 | **Confiding essayist:** staging aimed at the reader's trust | *Let's be honest: I won't pretend the first run was clean.* |
-| 53–56 | **Compressed syntax:** a claim packed into fewer words than a reader can parse | *the others check behaviour the old code never reached* |
+| 53–58 | **Compressed syntax:** a claim packed into fewer words than a reader can parse, including an arrow standing in for a verb and a coined term never introduced | *the others check behaviour the old code never reached* |
 
 The staging entries that come up most often:
 
@@ -133,8 +133,10 @@ Cleanup project's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:
 (24–36), Louis Abraham's [load-bearing](https://github.com/louisabraham/load-bearing)
 clusters of pull request descriptions (43–47), Simon Willison's
 [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html)
-(48–52), and Clark, Martin and Mahowald,
-[arXiv 2610.29162](https://arxiv.org/abs/2610.29162) (53–56).
+(48–52), Clark, Martin and Mahowald,
+[arXiv 2610.29162](https://arxiv.org/abs/2610.29162) (53–56), and the
+[write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill)
+skill (57–60, and several linter rules).
 [`CHANGELOG.md`](CHANGELOG.md) has the history of each addition.
 
 Related skills: [challenging](../challenging) runs an adversarial review of a

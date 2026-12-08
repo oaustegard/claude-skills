@@ -2,7 +2,7 @@
 name: declauding
 description: Load it unasked at the start of any task whose deliverable is prose another person will read (PR description, commit message, README, doc, postmortem, blog post, issue or review comment, report, release note, essay), and run it on the draft before it is pushed, posted, published or saved. Draft first without this skill in context, from a positive writing brief if one exists. Also use it for "de-claude", "de-slop", "humanize this", "this reads like AI", "make it sound human", or a voice, tone or register edit. It rewrites model-written constructions (staged reveals, verdict headers, aphoristic closers, "it's not X, it's Y", em-dash drama, forced triads, flat-certainty adverbs, noun stacks, dropped 'that') into plain technical prose and checks the rewrite kept the draft's claims. On an HTML page, artifact or slide deck it also budgets the visual clichés of model-built pages (gradients, glass cards, pulsing dots, fake logos). Not for fiction, poetry, code or quoted text; for adversarial review, use challenging.
 metadata:
-  version: 0.17.0
+  version: 0.18.0
 ---
 
 # Declauding
@@ -56,10 +56,10 @@ The register has five families. Read the one the draft needs first.
 | Entries | Family | Mechanism |
 |---|---|---|
 | 1–23, 37–42 | Staging | The sentence performs a finding arriving: reveals, verdict headers, aphoristic closers, welded epigrams |
-| 24–36 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue |
+| 24–36, 59–60 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue, brochure copy, build-and-test detail in a user's document |
 | 43–47 | Flat certainty | This skill's own output. An adverb, compound or absolute negative stands in for evidence: `plainly`, `quietly`, `refusal`, `re-derived`, `byte-identical`, `nothing` |
 | 48–52 | Confiding essayist | Staging aimed at the reader's trust: announced honesty, stranded auxiliaries, obituary headlines. From Simon Willison's [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html), updated 2026-08-27 |
-| 53–56 | Compressed syntax | Nothing is staged; a claim is packed into fewer words than a reader can parse: noun stacks, verbed nouns, dropped *that*, a subject waiting behind a list for its verb. The fix makes the sentence longer. From [arXiv 2610.29162](https://arxiv.org/abs/2610.29162) |
+| 53–58 | Compressed syntax | Nothing is staged; a claim is packed into fewer words than a reader can parse: noun stacks, verbed nouns, dropped *that*, a subject waiting behind a list for its verb, an arrow for a verb, a coined term never introduced. The fix makes the sentence longer. From [arXiv 2610.29162](https://arxiv.org/abs/2610.29162); 57 to 60 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
 
 A clean pass tends to land in the flat-certainty register, which is also the
 fastest-growing cluster of GitHub pull request descriptions: 0.70% of early
@@ -127,10 +127,12 @@ theirs to supply, write that sentence first, and rebuild from it, keeping only
 the material that supports it. Rewriting from the point is cheaper than
 sentence-by-sentence repair on a draft like this, and is what editors of model
 prose report doing anyway. On a draft whose point is clear, this step takes one
-sentence and moves on. Hand the stated point to step 4a's reader as well: the
+sentence and moves on. Name the reader in the same pass: who reads this, what
+they are trying to do, and what they already know. Detail that serves none of
+the three goes, however true it is (entry 60). Hand the stated point to step 4a's reader as well: the
 newcomer read checks that a reader who does not share your context can find it.
 
-**2. Run the mechanical scan.**
+**2. Run the mechanical scan** on the draft:
 
 ```
 python3 scripts/declaude_lint.py DRAFT.md
@@ -142,7 +144,8 @@ python3 scripts/declaude_lint.py POST.md --statement-headers  # house style writ
 It flags greppable tells with line numbers and categories, plus four shapes that
 are not lexical: forced triads in both their comma-list and anaphora forms,
 one-line-paragraph beats, fragment runs, and constructions the document uses more
-than once. The `reuse` block is the cheapest signal it produces, because a
+than once. Outside code fences it also finds arrow chains, bold lines used as
+headings, layout trees and test-matrix tables, repeated words and mixed spelling. The `reuse` block is the cheapest signal it produces, because a
 construction used twice is a habit and counting is free.
 
 The scan makes no judgments, so everything it flags still needs the
@@ -172,7 +175,7 @@ Lint every string that reaches the reader, not only the body file. Page titles,
 subtitles and deck headers are prose, and a builder that takes them as CLI
 arguments rather than from the file will hide them from this scan.
 
-**2a. Optionally, rank the sentences.**
+**2a. Optionally, rank the sentences** with the embedding ranker:
 
 ```
 python3 scripts/declaude_rank.py DRAFT.md --top 15
@@ -186,7 +189,7 @@ regex scan had found one of the nine. It cannot score documents. Needs torch and
 transformers; every other stage is standard library. `references/preservation.md`
 has the numbers.
 
-**2b. Run the structural review.**
+**2b. Run the structural review** on the same draft:
 
 ```
 python3 scripts/declaude_review.py DRAFT.md
@@ -223,7 +226,8 @@ each shape carries a claim. Start with the family the draft needs: the author
 model's profile in `references/models/` names it; on a draft this skill or another model already
 cleaned, read 43 to 47 first; on a personal essay, a launch post, or anything
 addressed to the reader as a confidant, read 48 to 52 first; on a chat reply or a
-coding-session report, read 53 to 56 first.
+coding-session report, read 53 to 58 first; on a README, user doc or release
+note, read 57 to 60 first.
 
 **4. Structure pass.** Headers (are they labels or verdicts?), paragraph breaks
 (is an isolated line a real pivot or a drum roll?), fragment runs, rhetorical
@@ -238,6 +242,14 @@ would assume (a Tesseract page "using Tesseract's own layout", "its own word
 lists", "end to end"), which only reads as news to someone who knew an
 alternative was tried; and any mention of an approach that was tried and
 dropped. Delete both; history goes in the changelog or a Log section.
+The process half goes the same way: test matrices, pass counts, verification
+history and repository-layout trees belong to contributors (entry 60). Check
+tables and lists too. Keep a table when readers look up one cell at a time,
+and move a cell that carries a qualification or a cause into prose beside the
+table. A bulleted list that restates the paragraph above it is a closer
+(entry 12) in list form. Pick one spelling standard per document: the author's
+sample or the document's existing spelling decides, and product, API and
+quoted names keep theirs.
 
 **4a. Newcomer read, when the draft describes something that just changed.**
 Run this step on a README, doc, page or results section written or revised right
@@ -277,7 +289,7 @@ changelogs, Log sections, generated pages and edits under 20 characters of
 prose, and logs each run to `~/.claude/fresh-eyes-log.jsonl`, which shows
 whether the hook runs in a given environment.
 
-**5. Check what the edit did.**
+**5. Check what the edit did** with the diff script:
 
 ```
 python3 scripts/declaude_diff.py SOURCE.md REWRITE.md
@@ -314,6 +326,11 @@ the rewrite for four failure modes, all of them common:
   or citation that is not in the source? See "Do not invent specifics" above.
 - Mush. See Overcorrection below.
 
+Then proofread what the editing itself produced: a repeated word where a
+replacement kept both halves, a phrase half-rewritten, a sentence joined to the
+next without its full stop, two spelling standards. The linter's `proofread`
+category finds the repeated word and the mixed spelling; read for the rest.
+
 **6. Report factual problems separately.** Never silently fix a contradiction
 found while editing. The author needs to know their draft disagreed with
 itself, and only they can say which version is true.
@@ -345,6 +362,10 @@ opinions. That is worse than the tics.
   stays.
 - Keep digression, asides and mild informality. Cut symmetry, antithesis and
   balanced parallel clauses.
+- Do not perform humanness. "Humanize this" asks for prose a reader can use,
+  not prose that evades a detector. Adding slang, fragments, typos, jokes or
+  irregular punctuation that the author's voice does not have is a tic of its
+  own.
 
 ## Signs of a person writing
 
