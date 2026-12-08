@@ -2,7 +2,7 @@
 name: declauding
 description: Load it unasked at the start of any task whose deliverable is prose another person will read (PR description, commit message, README, doc, postmortem, blog post, issue or review comment, report, release note, essay), and run it on the draft before it is pushed, posted, published or saved. Draft first without this skill in context, from a positive writing brief if one exists. Also use it for "de-claude", "de-slop", "humanize this", "this reads like AI", "make it sound human", or a voice, tone or register edit. It rewrites model-written constructions (staged reveals, verdict headers, aphoristic closers, "it's not X, it's Y", em-dash drama, forced triads, flat-certainty adverbs, noun stacks, dropped 'that') into plain technical prose and checks the rewrite kept the draft's claims. On an HTML page, artifact or slide deck it also budgets the visual clichés of model-built pages (gradients, glass cards, pulsing dots, fake logos). Not for fiction, poetry, code or quoted text; for adversarial review, use challenging.
 metadata:
-  version: 0.18.0
+  version: 0.19.0
 ---
 
 # Declauding
@@ -41,6 +41,11 @@ to work, ask for it or write the plain version without it.
 Opinions and stance count as voice rather than fact. Keeping the author's
 judgment is required (see Overcorrection); adding a factual claim they did not
 make is a defect even when the result reads more human.
+
+A limit is a claim too. "I have not tested this", added for modesty when the
+author said nothing about testing, is invented. So is a change in certainty:
+"might fail" does not become "fails", and a predicted number does not become a
+measured one.
 
 ## The generative test
 
@@ -114,7 +119,11 @@ A sentence written to sound important is disproportionately likely to be wrong,
 because it was built for shape rather than for accuracy. Designations of the form
 *the X that answers the real question* frequently designate the wrong X, and the
 draft itself often contradicts them a paragraph later. Note contradictions now;
-they are the most valuable thing this pass produces.
+they are the most valuable thing this pass produces. Check two kinds of number
+while reading. A count must match what it labels: a table described as "six
+identity lines" where one of the six rows was a control with no identity line.
+A number must say whether it was measured or predicted: "~48 B slivers" where
+48 bytes was the prediction and the measurement was 327 over 19 runs.
 
 **1a. Find the point before fixing sentences.** Write, in one sentence of your
 own, the thing the draft wants the reader to come away knowing. If you cannot,
@@ -131,6 +140,10 @@ sentence and moves on. Name the reader in the same pass: who reads this, what
 they are trying to do, and what they already know. Detail that serves none of
 the three goes, however true it is (entry 60). Hand the stated point to step 4a's reader as well: the
 newcomer read checks that a reader who does not share your context can find it.
+For a long argument, ask that reader for more than the point: have them draw
+the argument's outline from the prose alone, and compare it with the outline
+the author meant. A missing branch or a misplaced claim shows where the text
+reads well sentence by sentence and does not hold together as an argument.
 
 **2. Run the mechanical scan** on the draft:
 
@@ -251,6 +264,28 @@ table. A bulleted list that restates the paragraph above it is a closer
 sample or the document's existing spelling decides, and product, API and
 quoted names keep theirs.
 
+Then read for the connections between sentences, which no entry in the
+register flags because each sentence can be fine on its own:
+- Two true statements next to each other with the causal link missing. Write
+  the link ("so", "because", "even if"). Numbered steps and "then" give the
+  order without the reason.
+- A known exception in a flat sentence after the claim. Concede in the same
+  sentence, with "although" or "even if".
+- Several paragraphs that split one topic, with nothing announcing the split.
+  One sentence giving their shape lets the reader see a structure and not a
+  list. Start a new paragraph where the speaker or the claim changes.
+- "First... Second..." with no noun the items belong to. Name it.
+- A mechanism described by what it would do, with no word on what it has done
+  so far. Put the track record in the same paragraph.
+- A list of features in a text meant to make the reader care. One situation
+  where the thing matters does more.
+- A sentence that opens on new information. Starting with what the reader
+  already holds links it to the one before, though choosing the clearest
+  subject (entry 4) can win.
+- In a procedure, runbook or report, a sentence past about 25 words, or 20 in
+  a step. It usually holds two ideas. This is a check on the longest sentences,
+  not a target for all of them (see Overcorrection).
+
 **4a. Newcomer read, when the draft describes something that just changed.**
 Run this step on a README, doc, page or results section written or revised right
 after a change to the thing it describes. The failure it catches: text that
@@ -328,7 +363,10 @@ the rewrite for four failure modes, all of them common:
 
 Then proofread what the editing itself produced: a repeated word where a
 replacement kept both halves, a phrase half-rewritten, a sentence joined to the
-next without its full stop, two spelling standards. The linter's `proofread`
+next without its full stop, two spelling standards, and a later sentence whose
+antecedent the smoothing removed ("that run" with no run left to point at). A
+paraphrased question keeps the asker's lean: "Is this not just X?" and "Is
+this just X?" expect different answers. The linter's `proofread`
 category finds the repeated word and the mixed spelling; read for the rest.
 
 **6. Report factual problems separately.** Never silently fix a contradiction

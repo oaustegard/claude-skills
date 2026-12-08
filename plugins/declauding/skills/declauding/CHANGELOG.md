@@ -2,6 +2,47 @@
 
 All notable changes to the `declauding` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.0] - 2026-12-08
+
+### Other
+
+- declauding 0.19.0: fold in the claudisms list
+
+## [0.19.0] - 2026-12-08
+
+### Added
+
+- Variants from the
+  [claudisms list](https://github.com/apchat-agent/claudisms-skill) (items 1
+  to 128, Apache 2.0), folded into the entries whose mechanism they share
+  instead of numbered as new entries. Most of the list was already covered,
+  since it draws on this skill, Simon Willison's highlighter and
+  write-for-humans. The additions: the phantom counterfactual and "Don't call
+  it X" (2), the evaluative tail and litotes (3), the bare "That is" (5),
+  detective labels and the announcer opening (8), the summary-tag closer,
+  antithesis density and the second paraphrase (12), text about the document
+  and links without a reason (17), grand framing (24), the drifting referent
+  (27), bold labels on every item (29), service-desk openers, the question
+  summarized back and the enthusiasm cascade (31), one label per hypothesis
+  (32), unnamed experts (33), the missing doer in an error report (35),
+  literary verbs, personified time and default ideas (37), intensifiers and
+  "the X is real" (43), positive universals and vague quantities (47),
+  "honest" as an adjective (48), coined `-shaped` adjectives (53), code names
+  offered as explanations (58) and travel-brochure phrasing (59).
+- SKILL.md: invented limits and changed certainty under "Do not invent
+  specifics"; count and prediction checks in step 1; an outline-recovery read
+  for long arguments in step 1a; checks on how sentences connect in step 4
+  (causal links, concessions, signposts, list nouns, track records, old before
+  new, sentence length in procedures); antecedent and question-lean checks in
+  step 5. Self-check item 19.
+- Linter: sixteen rules, one per shape, across the significance,
+  negation-first, staging, chatbot, slop, gap-fill, promo, flat-certainty,
+  candour, compressed, exhaustive and throat-clearing categories. Each fires on
+  its specimen in `tests/sample-tics.md`, stays silent on
+  `tests/sample-clean.md`, and together they add one hit over 307k words of
+  pre-2021 RFCs. Sentence-initial "Clearly," and "this section describes"
+  fired on that human prose and stay reading checks.
+
 ## [0.18.0] - 2026-12-08
 
 ### Other

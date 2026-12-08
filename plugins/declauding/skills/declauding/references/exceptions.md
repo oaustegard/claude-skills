@@ -8,7 +8,7 @@ Staging shapes, entries 1 to 23 and 37:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
-| "X rather than Y" (2) | You invented Y so you could reject it | The reader was genuinely holding Y — the draft proposed it, or it is the field's default |
+| "X rather than Y", "X instead of Y" (2) | You invented Y so you could reject it | The reader was genuinely holding Y — the draft proposed it, or it is the field's default |
 | "Nobody noticed" (3) | Unfalsifiable claim about others' inattention | You can name the mechanism and duration: "nobody noticed for six weeks because the dashboard only alarms on nulls" |
 | Isolated one-line paragraph (9) | Gravitas beat | Real pivot: new actor, category shift, time jump |
 | Colon before the payload (8) | Withholding for a beat | The payload is a list, a definition, or a code block |
