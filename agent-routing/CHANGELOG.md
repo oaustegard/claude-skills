@@ -2,6 +2,12 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.11.0] - 2026-12-10
+
+### Other
+
+- agent-routing 2.11.0: Fable 5.2 pricing, coordinator routing
+
 ## [2.10.0] - 2026-11-30
 
 ### Other
