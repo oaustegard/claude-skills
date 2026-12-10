@@ -4,7 +4,7 @@ description: Decide which model, effort level, and cascade shape each subagent g
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.10.0"
+  version: "2.11.0"
 ---
 
 # Agent Routing — model, effort, and cascade selection
@@ -16,7 +16,9 @@ metadata:
 | Haiku 5.5 | $0.10 | $0.50 | $0.01 | **$0.005–0.011** | **$0.024–0.037** |
 | Sonnet 5.5 | $2 | $10 | $0.20 | **$0.17** | **$0.23–0.35** |
 | Opus 5.5 | $4 | $20 | $0.20 | ~$0.34 (2× Sonnet, not measured) | — |
-| Fable 5.1 | $10 | $50 | $0.25 | — | — |
+| Fable 5.2 | $8 | $40 | $0.20 | — | — |
+
+Fable 5.2 succeeds Fable 5.1 (still served at $10/$50) at a lower price; route `fable` to 5.2.
 
 Haiku 5.5 is **20× under Sonnet 5.5 on every token class** (Haiku 4.5 was 2–5×), and its
 prices hold for prompts up to 100K tokens ($0.50/$2.50 beyond). On the 14-repo
@@ -101,6 +103,14 @@ audit-and-update goal, it listed findings, raised doubts and stopped to ask, and
 moved that session to Opus 5.5 mid-task (2026-10-07; one session, an observation, not a
 measurement).
 
+**For coordination, do not treat Opus as the step up from Sonnet.** The Prime Radiant
+capability guide (primeradiant.com/model-capabilities, 2026-12-09; pooled public benchmarks,
+not our tasks) rates Sonnet 5.5 S on orchestration and A* on long-horizon work, Opus 5.5
+A and B*, and Fable 5.2 top on both. Oskar finds Fable hard to interact with in a live
+session, so start an orchestrator on Sonnet and move to Fable only when Sonnet's
+coordination fails. Opus stays the pick for discovery work, per the observation above.
+This is an external prior, not a measurement here; replace it when one exists.
+
 ## Routing table
 
 | Task shape | Model | Effort | Verify with |
@@ -114,6 +124,7 @@ measurement).
 | Judging / scoring another model's output | `sonnet`+ | `medium` | — (judge ≠ worker) |
 | Ambiguity resolution, novel synthesis, architecture, taste | `sonnet`/`opus` | `high` | human or panel |
 | Long-horizon multi-step agentic work, cross-file reasoning | `sonnet`/`opus` | `high`/`xhigh` | milestone checks |
+| Coordinating subagents (the orchestrator loop itself) | `sonnet`; `fable` when depth matters more than cost | `high` | milestone checks |
 | **Improving a program against an automatic scorer, small budget** | **`haiku` swarm: proposers + writer** (`evolving-with-swarms`) | proposers `low`, writer `medium` | the scorer, plus a bound it cannot exceed |
 | Same, when the last 0.1% matters and $3+ and wall-clock time are both on the table | `sonnet` loop | per problem: measure `medium` and `high` | the scorer |
 
@@ -368,7 +379,7 @@ across a level change (Low→Medium, High→Extra, Extra→Max) all read their f
 cache, and the parent read 97,839 tokens from cache on its first request after a change.
 On the API the per-message effort message (`{"role": "system", "content": [],
 "output_config": {"effort": …}}`, beta `mid-conversation-output-config-2026-07-01`) keeps
-the cache on Fable 5.1, Mythos 5.1, Opus 5, Opus 5.5 and Sonnet 5.5 with thinking on; a
+the cache on Fable 5.2 and 5.1, Mythos 5.2 and 5.1, Opus 5, Opus 5.5 and Sonnet 5.5 with thinking on; a
 change to the top-level `effort` still invalidates the messages cache.
 
 **The TTL is what misses.** Every miss in that experiment followed a gap longer than five
