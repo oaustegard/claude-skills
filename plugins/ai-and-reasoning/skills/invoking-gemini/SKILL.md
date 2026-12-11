@@ -68,7 +68,8 @@ from gemini_client import generate_image
 # Returns {"path", "paths", "caption", "interaction_id"} or None
 result = generate_image("A watercolor painting of a mountain lake at sunset",
                         aspect_ratio="16:9")
-print(result["path"])  # extension follows the returned type: .jpg unless PNG was asked for
+print(result["path"])  # the file written. Its extension follows the returned type, so
+                       # without mime_type="image/png" a ".png" output_path is saved as ".jpg"
 ```
 
 ### Function Signature
@@ -78,39 +79,38 @@ generate_image(
     prompt: str,                        # what to draw, or what to change
     output_path: str = None,            # auto-generated if omitted; extra outputs saved as <stem>_1, _2 ...
     model: str = "nano-banana-3",       # default; see Model Selection
-    temperature: float = None,          # generateContent models only (2, 2-lite, pro)
+    temperature: float = None,          # nano-banana-2, 2-lite and pro only
     *,
     images: list[str] = None,           # input images, referred to as "Image 1", "Image 2" ... (up to 14)
     aspect_ratio: str = None,           # 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 1:4 4:1 1:8 8:1
     image_size: str = None,             # "1K" (default) "2K" "4K" "8K", uppercase K
     background: str = None,             # "auto" | "opaque" | "transparent" (forces PNG)
-    mime_type: str = None,              # "image/png" | "image/jpeg" (default JPEG when opaque)
+    mime_type: str = None,              # "image/png" | "image/jpeg" (default JPEG unless transparent)
     thinking_level: str = None,         # "minimal" | "medium" (default) | "high"
-    task: str = None,                   # "svg_layering" | "upscale"
+    task: str = None,                   # "svg_layering" | "upscale" (1-14 images, no prompt text, no aspect_ratio)
     previous_interaction_id: str = None,  # continue a multi-turn edit
 ) -> dict | None
 ```
 
-Nano Banana 3 and 2.1 go through the Interactions API, which carries every
-keyword argument above. The older models take a text prompt only; passing an
-editing argument to them raises `ValueError`.
+Google serves image models through two endpoints. Nano Banana 3 and 2.1 go
+through the newer one, the Interactions API, which takes input images and every
+keyword argument above except `temperature`. nano-banana-2, nano-banana-2-lite
+and nano-banana-pro go through generateContent, which here takes a text prompt
+only; passing them an editing argument raises `ValueError`. The client calls
+v1beta, so 8K is available.
 
 ### Model Selection
 
 | Alias | Model | Use for | Cost/image |
 |-------|-------|---------|------------|
-| `"nano-banana-3"` or `"image"` | gemini-nano-banana-3 | Everything: generation, text in images, editing, transparency, layers (default) | $0.034 (1K) / $0.050 (2K) / $0.113 (4K) / $0.340 (8K) |
-| `"nano-banana-2.1"` | gemini-nano-banana-2.1 | Reproducing earlier results | $0.034 (1K) |
-| `"nano-banana-2-lite"` | gemini-3.1-flash-lite-image | Lowest latency, cheapest reference-image input | $0.034 (1K) |
-| `"nano-banana-2"` | gemini-3.1-flash-image | Reproducing earlier results | $0.067 (1K) |
-| `"image-pro"` or `"nano-banana-pro"` | gemini-3-pro-image | Reproducing earlier results. Costs 4x NB3 and was not compared against it here | $0.134 (1K/2K) |
+| `"nano-banana-3"` or `"image"` | gemini-nano-banana-3 (NB3) | Everything: generation, text in images, editing, transparency, layers (default) | $0.034 (1K) / $0.050 (2K) / $0.113 (4K) / $0.340 (8K) |
+| `"nano-banana-2.1"` | gemini-nano-banana-2.1 | Matching images made with this model before | $0.034 (1K) |
+| `"nano-banana-2-lite"` | gemini-3.1-flash-lite-image | Lowest latency; text prompt only through this client | $0.034 (1K) |
+| `"nano-banana-2"` | gemini-3.1-flash-image | Matching images made with this model before | $0.067 (1K) |
+| `"image-pro"` or `"nano-banana-pro"` | gemini-3-pro-image | Matching images made with this model before. Costs 4x NB3; no side-by-side test against NB3 exists yet | $0.134 (1K/2K) |
 
-Nano Banana 3 (released 2026-12-08) is adapted from Gemini 3.6 Flash. Tested
-here on 2026-12-11: it rendered a 60-word, five-box infographic with no text
-errors where 2.1 duplicated a word, changed one line of text and the colour of a
-sign while leaving the rest of the photo unchanged (mean pixel difference 3.5
-of 765 outside the edit), returned real alpha for a transparent sticker, and
-split a photo into three aligned layers.
+NB3 was released on 2026-12-08. Test images and measurements for each feature
+below: oaustegard/experiments, `nano-banana-3/`.
 
 ### Editing
 
@@ -145,7 +145,7 @@ generate_image("A die-cut sticker of a raven holding a fountain pen, isolated "
 
 # Layer decomposition: 3 to 6 full-canvas PNG layers. Layer 0 is the inpainted
 # background (regenerated, so it drifts slightly); the rest keep position and
-# scale. Name each layer.
+# scale. Name each layer. The layers come back in result["paths"], Layer 0 first.
 generate_image("Decompose this image into 3 full-canvas layers: Layer 0 the "
                "brick wall with the sign and raven removed; Layer 1 the sign "
                "alone; Layer 2 the raven alone. Do not re-center, enlarge or crop.",
@@ -170,19 +170,19 @@ less it invents.
 - **Text in the image**: quote every string exactly, say where each goes and
   describe the type ("bold geometric sans-serif", "cream serif capitals").
   Number the items in a list. Use 2K or larger for small type: 1K blurs it.
-  Long paragraphs and full pages are still weak; keep body copy to a sentence
+  Long paragraphs and full pages render poorly; keep body copy to a sentence
   per element.
 - **Infographics and posters**: give the layout ("five numbered boxes, left to
   right, connected by arrows") and the exact text, and the model lays it out.
-  Exact numbers in a chart still come from code: a picture of a chart is not
-  data.
+  Charts whose numbers must be exact come from code: a picture of a chart is
+  not data.
 - **Edits**: "Change only X to Y. Keep everything else exactly the same." Name
   what must survive (faces, logos, text) and describe it.
 - **Say what you want, not what you don't**: "an empty street at dawn" rather
   than "no cars".
 - **Thinking**: the default (`medium`) handles most prompts; use `"high"` for
   dense layouts, many text elements and layer decomposition.
-- **Style prefix + subject** still works for a house style:
+- **Style prefix + subject** keeps a house style consistent across images:
 
 ```python
 style_prefix = (
@@ -453,4 +453,4 @@ See [references/advanced.md](references/advanced.md) for more patterns.
 
 **Import errors:** `uv pip install requests pydantic`
 
-**Image generation returns None:** Check credentials. If persistent, try `model="nano-banana-2.1"`. An HTTP 400 from the Interactions API names the bad field. Check for content policy blocks in error output.
+**Image generation returns None:** Check credentials. A malformed request on NB3 or 2.1 raises an error carrying Google's HTTP 400 body, which names the bad field; `None` means the request succeeded but no image came back, or the network failed. Check for content policy blocks in error output.
