@@ -2,7 +2,7 @@
 name: invoking-gemini
 description: Invokes Google Gemini models for structured outputs, image generation and editing, text-to-speech narration, multi-modal tasks, and Google-specific features. Use when users request Gemini, image generation or image editing, Gemini TTS or a synthesized voice, structured JSON output, Google API integration, or cost-effective parallel processing.
 metadata:
-  version: 0.12.0
+  version: 0.12.1
 ---
 
 # Invoking Gemini
