@@ -12,11 +12,13 @@ sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
 from gemini_client import generate_image
 
 result = generate_image("Your detailed prompt here", model="image",
-                        output_path="/mnt/user-data/outputs/image.png")
+                        output_path="/mnt/user-data/outputs/image.png",
+                        mime_type="image/png")
+print(result["path"])  # the file actually written
 ```
 
 - **image** / **nano-banana-3** (`gemini-nano-banana-3`) — default for generation and editing, ~$0.034 per 1K image. Takes `images=[...]` to edit, plus `aspect_ratio`, `image_size`, `background="transparent"` and `task="svg_layering"`
-- **nano-banana-2.1**, **image-pro** / **nano-banana-pro** — reproducing earlier results only
+- **nano-banana-2.1**, **image-pro** / **nano-banana-pro** — only to match images made with those models before
 - **nano-banana-2-lite** (`gemini-3.1-flash-lite-image`) — lowest latency, high volume
 
 Gemini produces actual pixel images. SVG stick figures are not a substitute.
