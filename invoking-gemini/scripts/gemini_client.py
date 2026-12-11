@@ -88,6 +88,7 @@ RETIRED_MODELS = {
 # them for shutdown. An earlier note here said the GA IDs 404 on this surface;
 # that was true in May 2026 and is no longer.
 IMAGE_MODELS = {
+    "nano-banana-3": "gemini-nano-banana-3",
     "nano-banana-2.1": "gemini-nano-banana-2.1",
     "nano-banana-2": "gemini-3.1-flash-image",
     "nano-banana-2-lite": "gemini-3.1-flash-lite-image",
@@ -96,7 +97,12 @@ IMAGE_MODELS = {
 
 # Retired image models. gemini-2.5-flash-image (`nano-banana`) shut down
 # 2026-10-02.
-RETIRED_IMAGE_MODELS = {"nano-banana": "nano-banana-2.1"}
+RETIRED_IMAGE_MODELS = {"nano-banana": "nano-banana-3"}
+
+# Models whose editing features (reference images, image_size, transparent
+# background, layer decomposition, SVG layering) go through the Interactions
+# API. Verified live 2026-12-11 through the CF gateway.
+INTERACTIONS_IMAGE_MODELS = {"gemini-nano-banana-3", "gemini-nano-banana-2.1"}
 
 # Convenience aliases. `flash` and `pro` both point at Gemini 4 Hydrogen: the
 # Pro tier stays off routing (Oskar, 2026-09-03: Pareto efficiency), so
@@ -111,7 +117,7 @@ MODEL_ALIASES = {
     "argon": "gemini-4-argon",
     "flash-3.8": "gemini-3.8-flash",
     "lite": "gemini-3.5-flash-lite",
-    "image": "nano-banana-2.1",
+    "image": "nano-banana-3",
     "image-pro": "nano-banana-pro",
 }
 
@@ -708,30 +714,54 @@ def invoke_gemini(
 def generate_image(
     prompt: str,
     output_path: str | None = None,
-    model: str = "nano-banana-2.1",
-    temperature: float = 0.7,
+    model: str = "nano-banana-3",
+    temperature: float | None = None,
+    *,
+    images: list[str] | None = None,
+    aspect_ratio: str | None = None,
+    image_size: str | None = None,
+    background: str | None = None,
+    mime_type: str | None = None,
+    thinking_level: str | None = None,
+    task: str | None = None,
+    previous_interaction_id: str | None = None,
 ) -> dict | None:
     """
-    Generate an image using a Gemini image model.
+    Generate or edit an image with a Gemini image model.
 
-    Sends a prompt with responseModalities ["IMAGE", "TEXT"] and saves the
-    resulting image to disk.
+    Nano Banana 3 and 2.1 go through the Interactions API, which takes
+    reference images and the response options below. Older models go through
+    generateContent with a text prompt only.
 
     Args:
-        prompt: Text prompt describing the desired image
-        output_path: Where to save the PNG. If None, auto-generates under
-            /mnt/user-data/outputs/ (or /tmp/ if that doesn't exist)
-        model: Image model name or alias (default: nano-banana-2.1).
-            Aliases: image, image-pro
-        temperature: Sampling temperature (0.0–1.0)
+        prompt: What to draw, or what to change in the input images.
+        output_path: Where to save. With several output images (layers,
+            segmentation, SVG plus preview) the rest are saved beside it as
+            <stem>_1, <stem>_2, ... If None, auto-generates under
+            /mnt/user-data/outputs/ (or /tmp/ if that doesn't exist).
+        model: Image model name or alias (default nano-banana-3).
+        temperature: generateContent models only. Deprecated on the
+            Interactions API, so it is not sent there.
+        images: Paths of input images, in order ("Image 1", "Image 2", ...).
+            Up to 14 on Nano Banana 3 (10 objects + 4 characters).
+        aspect_ratio: "1:1", "16:9", "4:3", "3:2", "21:9", "1:4", "8:1", ...
+        image_size: "1K" (default), "2K", "4K", "8K". Uppercase K.
+        background: "auto" (default), "opaque" or "transparent" (PNG only).
+        mime_type: "image/png" or "image/jpeg". Default: PNG when
+            transparent, else JPEG. Ask for PNG for layers and segmentation.
+        thinking_level: "minimal", "medium" (default) or "high". Use high
+            for dense layouts and layer decomposition.
+        task: "svg_layering" (one input image -> SVG with live <text> plus a
+            PNG preview, single turn) or "upscale" (no prompt text needed).
+        previous_interaction_id: Continue a multi-turn edit without
+            re-uploading the image (from a prior result's interaction_id).
 
     Returns:
-        dict with keys 'path' (str) and 'caption' (str|None) on success,
-        None on failure
+        dict with 'path' (first image), 'paths' (all outputs), 'caption'
+        (str|None) and 'interaction_id' (str|None) on success; None on failure.
     """
     import base64
 
-    # Resolve model — must land in IMAGE_MODELS
     resolved = MODEL_ALIASES.get(model, model)
     if resolved in RETIRED_IMAGE_MODELS:
         new = RETIRED_IMAGE_MODELS[resolved]
@@ -744,13 +774,35 @@ def generate_image(
         )
     model_id = IMAGE_MODELS[resolved]
 
-    # Determine output path
     if output_path is None:
         ts = int(time.time())
         out_dir = Path("/mnt/user-data/outputs")
         if not out_dir.exists():
             out_dir = Path("/tmp")
         output_path = str(out_dir / f"gemini_image_{ts}.png")
+
+    if model_id in INTERACTIONS_IMAGE_MODELS:
+        return _generate_image_interactions(
+            model_id, prompt, output_path, images=images,
+            aspect_ratio=aspect_ratio, image_size=image_size,
+            background=background, mime_type=mime_type,
+            thinking_level=thinking_level, task=task,
+            previous_interaction_id=previous_interaction_id,
+        )
+
+    extras = [k for k, v in {
+        "images": images, "aspect_ratio": aspect_ratio, "image_size": image_size,
+        "background": background, "mime_type": mime_type,
+        "thinking_level": thinking_level, "task": task,
+        "previous_interaction_id": previous_interaction_id,
+    }.items() if v]
+    if extras:
+        raise ValueError(
+            f"{model_id} takes a text prompt only here; {extras} need "
+            f"nano-banana-3 or nano-banana-2.1."
+        )
+    if temperature is None:
+        temperature = 0.7
 
     cf_creds = get_cf_credentials()
 
@@ -810,7 +862,8 @@ def generate_image(
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             Path(output_path).write_bytes(base64.b64decode(image_data))
             print(f"Image saved to {output_path}")
-            return {"path": output_path, "caption": caption}
+            return {"path": output_path, "paths": [output_path],
+                    "caption": caption, "interaction_id": None}
 
         except (MediaInputError, _NonRetriableAPIError):
             raise  # deterministic error — retrying cannot help
@@ -824,6 +877,105 @@ def generate_image(
                 return None
 
     return None
+
+
+_IMAGE_EXT = {"image/png": ".png", "image/jpeg": ".jpg", "image/svg+xml": ".svg",
+              "image/webp": ".webp"}
+
+
+def _interaction_outputs(response: dict) -> tuple[list[tuple[str, str]], list[str]]:
+    """Collect (mime_type, base64) image blocks and text blocks from an
+    Interactions API response, in order. Thought images are skipped."""
+    images: list[tuple[str, str]] = []
+    texts: list[str] = []
+    steps = response.get("steps")
+    if steps is None:
+        steps = [{"type": "model_output", "content": response.get("outputs", [])}]
+    for step in steps:
+        if step.get("type") not in (None, "model_output"):
+            continue
+        content = step.get("content") or step.get("outputs") or []
+        for block in content if isinstance(content, list) else [content]:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "image" and block.get("data"):
+                images.append((block.get("mime_type", "image/png"), block["data"]))
+            elif block.get("type") == "text" and block.get("text"):
+                texts.append(block["text"])
+    return images, texts
+
+
+def _generate_image_interactions(
+    model_id: str, prompt: str, output_path: str, *, images, aspect_ratio,
+    image_size, background, mime_type, thinking_level, task,
+    previous_interaction_id,
+) -> dict | None:
+    """Interactions API path for Nano Banana 3 / 2.1. Request shapes verified
+    live 2026-12-11: input images as {"type": "image", "data", "mime_type"};
+    task goes in generation_config.image_config (response_format rejects it,
+    and rejects image/svg+xml as a mime_type)."""
+    import base64
+
+    inputs: list = []
+    for path in images or []:
+        size = Path(path).stat().st_size
+        if size > _INLINE_MEDIA_MAX_BYTES:
+            raise MediaInputError(
+                f"{path} is {size/1e6:.1f}MB; inline images are capped at "
+                f"{_INLINE_MEDIA_MAX_BYTES/1e6:.0f}MB."
+            )
+        inputs.append({
+            "type": "image",
+            "data": base64.b64encode(Path(path).read_bytes()).decode(),
+            "mime_type": _guess_media_mime(path),
+        })
+    if prompt:
+        inputs.append({"type": "text", "text": prompt})
+
+    body: dict = {"model": model_id, "input": inputs}
+    if task:
+        body["generation_config"] = {"image_config": {"task": task}}
+    else:
+        fmt = {"type": "image"}
+        for key, val in (("aspect_ratio", aspect_ratio), ("image_size", image_size),
+                         ("background", background), ("mime_type", mime_type)):
+            if val:
+                fmt[key] = val
+        if background == "transparent" and not mime_type:
+            fmt["mime_type"] = "image/png"
+        body["response_format"] = fmt
+    if thinking_level:
+        body.setdefault("generation_config", {})["thinking_level"] = thinking_level
+    if previous_interaction_id:
+        body["previous_interaction_id"] = previous_interaction_id
+
+    try:
+        # 4K/8K, layers and SVG can take minutes; Google advises >= 300 s.
+        response = _rest_request("POST", "interactions", body, timeout=400)
+    except _NonRetriableAPIError:
+        raise
+    except Exception as e:
+        print(f"Error generating image: {e}")
+        return None
+
+    blocks, texts = _interaction_outputs(response)
+    if not blocks:
+        print("Error: no image data in response")
+        return None
+
+    base = Path(output_path)
+    base.parent.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for i, (mime, data) in enumerate(blocks):
+        ext = _IMAGE_EXT.get(mime, base.suffix or ".png")
+        stem = base.stem if i == 0 else f"{base.stem}_{i}"
+        path = base.with_name(stem + ext)
+        path.write_bytes(base64.b64decode(data))
+        paths.append(str(path))
+    print(f"Image saved to {paths[0]}" + (f" (+{len(paths) - 1} more)" if len(paths) > 1 else ""))
+    return {"path": paths[0], "paths": paths,
+            "caption": "\n".join(texts) or None,
+            "interaction_id": response.get("id")}
 
 
 def _rest_request(method: str, path: str, body: dict | None = None,

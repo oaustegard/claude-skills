@@ -1,5 +1,23 @@
 # invoking-gemini - Changelog
 
+## 2026-12-11 (0.12.0)
+
+### Nano Banana 3 becomes the image default; image editing added
+- `IMAGE_MODELS` gains `nano-banana-3` (`gemini-nano-banana-3`, released
+  2026-12-08). `generate_image()`'s default and the `image` alias now point at
+  it; `RETIRED_IMAGE_MODELS` maps `nano-banana` to it.
+- `generate_image()` sends Nano Banana 3 and 2.1 through the Interactions API
+  and takes new keyword arguments: `images` (reference/edit inputs),
+  `aspect_ratio`, `image_size`, `background`, `mime_type`, `thinking_level`,
+  `task` (`svg_layering`, `upscale`) and `previous_interaction_id`. The result
+  dict adds `paths` (every output image, for layers and SVG) and
+  `interaction_id`. Older models keep the generateContent path and raise
+  `ValueError` if given an editing argument.
+- `temperature` now defaults to `None`; generateContent models still use 0.7.
+- Request shapes verified live on 2026-12-11: text-to-image, edit with an input
+  image, multi-turn edit, transparent PNG, three-layer decomposition and SVG
+  layering.
+
 ## 2026-11-20
 
 ### ⚠️ BREAKING — Gemini 4 becomes the default; older text models retired

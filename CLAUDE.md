@@ -15,8 +15,8 @@ result = generate_image("Your detailed prompt here", model="image",
                         output_path="/mnt/user-data/outputs/image.png")
 ```
 
-- **image** / **nano-banana-2.1** (`gemini-nano-banana-2.1`) — default, fast, ~$0.034 per 1K image
-- **image-pro** / **nano-banana-pro** (`gemini-3-pro-image`) — highest fidelity, ~$0.134 per image
+- **image** / **nano-banana-3** (`gemini-nano-banana-3`) — default for generation and editing, ~$0.034 per 1K image. Takes `images=[...]` to edit, plus `aspect_ratio`, `image_size`, `background="transparent"` and `task="svg_layering"`
+- **nano-banana-2.1**, **image-pro** / **nano-banana-pro** — reproducing earlier results only
 - **nano-banana-2-lite** (`gemini-3.1-flash-lite-image`) — lowest latency, high volume
 
 Gemini produces actual pixel images. SVG stick figures are not a substitute.

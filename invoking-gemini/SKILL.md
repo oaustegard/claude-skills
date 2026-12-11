@@ -1,8 +1,8 @@
 ---
 name: invoking-gemini
-description: Invokes Google Gemini models for structured outputs, image generation, text-to-speech narration, multi-modal tasks, and Google-specific features. Use when users request Gemini, image generation, Gemini TTS or a synthesized voice, structured JSON output, Google API integration, or cost-effective parallel processing.
+description: Invokes Google Gemini models for structured outputs, image generation and editing, text-to-speech narration, multi-modal tasks, and Google-specific features. Use when users request Gemini, image generation or image editing, Gemini TTS or a synthesized voice, structured JSON output, Google API integration, or cost-effective parallel processing.
 metadata:
-  version: 0.11.0
+  version: 0.12.0
 ---
 
 # Invoking Gemini
@@ -11,10 +11,12 @@ Delegate tasks to Google's Gemini models when they offer advantages over Claude.
 
 ## When to Use Gemini
 
-**Image generation:**
-- Blog header images, illustrations, diagrams
+**Image generation and editing:**
+- Blog header images, illustrations, posters, infographics
 - Style-guided image creation (risograph, editorial, etc.)
-- Text rendering in images
+- Text rendering in images, including multi-line layouts
+- Editing an existing image: change one element, its text or colour, and keep the rest
+- Transparent assets, layer decomposition, SVG with editable text
 
 **Speech (TTS):**
 - Narration, voice-over, read-aloud with style direction per line
@@ -52,7 +54,9 @@ If no `proxy.env`, falls back to direct: `GOOGLE_API_KEY.txt` or `API_CREDENTIAL
 
 ## Image Generation
 
-Generate images using Gemini's native image models. This is the primary way to create illustrations, blog headers, diagrams, and visual content.
+Generate and edit images with Gemini's native image models. This is the primary
+way to make illustrations, blog headers, posters, infographics and other visual
+content.
 
 ### Quick Start
 
@@ -61,77 +65,139 @@ import sys
 sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
 from gemini_client import generate_image
 
-# One call — returns {"path": "...", "caption": "..."} or None
-result = generate_image("A watercolor painting of a mountain lake at sunset")
-print(result["path"])  # /mnt/user-data/outputs/gemini_image_1740000000.png
+# Returns {"path", "paths", "caption", "interaction_id"} or None
+result = generate_image("A watercolor painting of a mountain lake at sunset",
+                        aspect_ratio="16:9")
+print(result["path"])  # extension follows the returned type: .jpg unless PNG was asked for
 ```
 
 ### Function Signature
 
 ```python
 generate_image(
-    prompt: str,                    # The image description
-    output_path: str = None,        # Auto-generates if omitted
-    model: str = "nano-banana-2.1",  # Default: fast. Use "image-pro" for quality
-    temperature: float = 0.7,       # 0.5-0.7 for diagrams, 0.7-0.8 for illustrations
+    prompt: str,                        # what to draw, or what to change
+    output_path: str = None,            # auto-generated if omitted; extra outputs saved as <stem>_1, _2 ...
+    model: str = "nano-banana-3",       # default; see Model Selection
+    temperature: float = None,          # generateContent models only (2, 2-lite, pro)
+    *,
+    images: list[str] = None,           # input images, referred to as "Image 1", "Image 2" ... (up to 14)
+    aspect_ratio: str = None,           # 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 1:4 4:1 1:8 8:1
+    image_size: str = None,             # "1K" (default) "2K" "4K" "8K", uppercase K
+    background: str = None,             # "auto" | "opaque" | "transparent" (forces PNG)
+    mime_type: str = None,              # "image/png" | "image/jpeg" (default JPEG when opaque)
+    thinking_level: str = None,         # "minimal" | "medium" (default) | "high"
+    task: str = None,                   # "svg_layering" | "upscale"
+    previous_interaction_id: str = None,  # continue a multi-turn edit
 ) -> dict | None
-# Returns: {"path": "/mnt/user-data/outputs/gemini_image_*.png", "caption": str|None}
-# Returns None on failure
 ```
+
+Nano Banana 3 and 2.1 go through the Interactions API, which carries every
+keyword argument above. The older models take a text prompt only; passing an
+editing argument to them raises `ValueError`.
 
 ### Model Selection
 
-| Alias | Model | Best For | Cost/image |
-|-------|-------|----------|------------|
-| `"nano-banana-2.1"` or `"image"` | gemini-nano-banana-2.1 | Fast iteration, drafts, text rendering (default) | $0.034 (1K) – $0.113 (4K) |
-| `"nano-banana-2"` | gemini-3.1-flash-image | Previous version of the default; use only to reproduce earlier results | $0.067 (1K) |
-| `"nano-banana-2-lite"` | gemini-3.1-flash-lite-image | Lowest latency, and 6x cheaper than the default on text and reference-image input; same 1K image price | $0.034 (1K) |
-| `"image-pro"` or `"nano-banana-pro"` | gemini-3-pro-image | Highest fidelity, published content | $0.134 (1K/2K) |
+| Alias | Model | Use for | Cost/image |
+|-------|-------|---------|------------|
+| `"nano-banana-3"` or `"image"` | gemini-nano-banana-3 | Everything: generation, text in images, editing, transparency, layers (default) | $0.034 (1K) / $0.050 (2K) / $0.113 (4K) / $0.340 (8K) |
+| `"nano-banana-2.1"` | gemini-nano-banana-2.1 | Reproducing earlier results | $0.034 (1K) |
+| `"nano-banana-2-lite"` | gemini-3.1-flash-lite-image | Lowest latency, cheapest reference-image input | $0.034 (1K) |
+| `"nano-banana-2"` | gemini-3.1-flash-image | Reproducing earlier results | $0.067 (1K) |
+| `"image-pro"` or `"nano-banana-pro"` | gemini-3-pro-image | Reproducing earlier results. Costs 4x NB3 and was not compared against it here | $0.134 (1K/2K) |
 
-### Complete Blog Header Example
+Nano Banana 3 (released 2026-12-08) is adapted from Gemini 3.6 Flash. Tested
+here on 2026-12-11: it rendered a 60-word, five-box infographic with no text
+errors where 2.1 duplicated a word, changed one line of text and the colour of a
+sign while leaving the rest of the photo unchanged (mean pixel difference 3.5
+of 765 outside the edit), returned real alpha for a transparent sticker, and
+split a photo into three aligned layers.
+
+### Editing
+
+Pass the image in `images` and say what changes and what stays:
 
 ```python
-import sys
-sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
-from gemini_client import generate_image
-
-# 1. Compose prompt with style prefix + subject
-style_prefix = (
-    "Style: Risograph-inspired editorial illustration. "
-    "Visible halftone dot texture and slight color misregistration between layers. "
-    "Limited ink palette: deep indigo, warm coral, and sage green on off-white paper. "
-    "Layered transparency where colors overlap creates rich secondary tones. "
-    "Modern and professional — the aesthetic of an indie design studio, not a fantasy novel. "
-    "Generous whitespace. No photorealism, no glow effects, no cyberpunk. No text or labels."
-)
-subject = "A raven perched on a stack of books, observing a network graph"
-prompt = f"{style_prefix}\n\nSubject: {subject}. Wide landscape format, suitable as a blog header."
-
-# 2. Generate (use image-pro for published content)
-result = generate_image(prompt, model="image-pro", temperature=0.75)
-
-if result:
-    print(f"Saved: {result['path']}")
-    # 3. Present to user
-    # present_files([result["path"]])
+generate_image(
+    "Change only the departure time on the sign from 07:42 to 08:15 and recolor "
+    "the enamel to deep oxblood (#5A1A1A). Keep the lettering, the raven, the "
+    "bricks, the lighting and the framing exactly the same.",
+    images=["sign.jpg"], mime_type="image/png")
 ```
+
+- **Multi-turn**: pass the previous result's `interaction_id` as
+  `previous_interaction_id`, without re-sending the image. Each turn keeps the
+  earlier edits.
+- **Pointing at an object**: name it, or send the clean original as Image 1 and
+  a copy with a bold red box or arrow drawn on it as Image 2, then refer to "the
+  object marked in Image 2" and edit Image 1.
+- **Several references**: up to 10 object images and 4 character images.
+  Number them in the prompt: "Put the jacket from Image 2 on the person in
+  Image 1."
+
+### Transparency, layers, SVG
+
+```python
+# Transparent asset. Describe the subject only; never write "white background"
+# or "checkerboard".
+generate_image("A die-cut sticker of a raven holding a fountain pen, isolated "
+               "on a transparent background.", background="transparent",
+               aspect_ratio="1:1")
+
+# Layer decomposition: 3 to 6 full-canvas PNG layers. Layer 0 is the inpainted
+# background (regenerated, so it drifts slightly); the rest keep position and
+# scale. Name each layer.
+generate_image("Decompose this image into 3 full-canvas layers: Layer 0 the "
+               "brick wall with the sign and raven removed; Layer 1 the sign "
+               "alone; Layer 2 the raven alone. Do not re-center, enlarge or crop.",
+               images=["sign.jpg"], mime_type="image/png", thinking_level="high")
+
+# SVG with live <text> elements over an embedded raster of the graphics,
+# plus a PNG preview (result["paths"]). Single turn only.
+generate_image("Convert this infographic into a layered SVG with editable text.",
+               images=["poster.png"], task="svg_layering")
+```
+
+The SVG output loads its font from Google Fonts through `@import`; offline
+viewers fall back to Helvetica or Arial.
 
 ### Prompt Patterns
 
-- **Style prefix + subject**: Prepend a style description, then describe the subject
-- **Be specific about style**: "Risograph-inspired editorial illustration" not "a nice picture"
-- **Include composition**: "Wide landscape format" / "centered, high contrast"
-- **Text rendering**: "A poster with the text 'SALE' in bold red letters" (works well with image-pro)
-- **Negative constraints**: "No photorealism, no glow effects" to avoid defaults
+Write the prompt as a description of the finished picture, in sentences:
+subject, setting, light, camera or medium, composition, and the purpose of the
+image. Nano Banana 3 follows long, specific prompts; the more it is told, the
+less it invents.
 
-### Custom Output Path
+- **Text in the image**: quote every string exactly, say where each goes and
+  describe the type ("bold geometric sans-serif", "cream serif capitals").
+  Number the items in a list. Use 2K or larger for small type: 1K blurs it.
+  Long paragraphs and full pages are still weak; keep body copy to a sentence
+  per element.
+- **Infographics and posters**: give the layout ("five numbered boxes, left to
+  right, connected by arrows") and the exact text, and the model lays it out.
+  Exact numbers in a chart still come from code: a picture of a chart is not
+  data.
+- **Edits**: "Change only X to Y. Keep everything else exactly the same." Name
+  what must survive (faces, logos, text) and describe it.
+- **Say what you want, not what you don't**: "an empty street at dawn" rather
+  than "no cars".
+- **Thinking**: the default (`medium`) handles most prompts; use `"high"` for
+  dense layouts, many text elements and layer decomposition.
+- **Style prefix + subject** still works for a house style:
 
 ```python
-result = generate_image(
-    "A logo for a coffee shop called 'Bean There'",
-    output_path="/mnt/user-data/outputs/coffee_logo.png"
+style_prefix = (
+    "Style: Risograph-inspired editorial illustration. Visible halftone dot "
+    "texture and slight color misregistration. Limited ink palette: deep indigo, "
+    "warm coral and sage green on off-white paper. Generous whitespace."
 )
+result = generate_image(f"{style_prefix}\n\nSubject: A raven perched on a stack "
+                        "of books, observing a network graph.",
+                        aspect_ratio="16:9", image_size="2K")
 ```
+
+Known weaknesses (Google's model card): left/right confusion, character
+likeness across edits is not always exact, and doodle or mask edits can leave
+traces of the marks.
 
 ## Speech Generation (TTS)
 
@@ -280,13 +346,14 @@ extends output to 1M tokens; this client exposes neither.
 
 | Model | Alias | Input/1M | Per Image |
 |-------|-------|----------|-----------|
-| gemini-nano-banana-2.1 | `image`, `nano-banana-2.1` | $1.50 (text/image input) | $0.034 (1K) / $0.050 (2K) / $0.113 (4K) |
+| gemini-nano-banana-3 | `image`, `nano-banana-3` | $1.50 (text/image input) | $0.034 (1K) / $0.050 (2K) / $0.113 (4K) / $0.340 (8K) |
+| gemini-nano-banana-2.1 | `nano-banana-2.1` | $1.50 (text/image input) | $0.034 (1K) / $0.050 (2K) / $0.113 (4K) |
 | gemini-3.1-flash-image | `nano-banana-2` | $0.50 | $0.067 (1K) |
 | gemini-3.1-flash-lite-image | `nano-banana-2-lite` | $0.25 | $0.034 (1K) |
 | gemini-3-pro-image | `image-pro`, `nano-banana-pro` | $2.00 | $0.134 (1K/2K) |
 
 "Input/1M" is the price of the prompt and any reference images. The per-image
-price is set by image output tokens ($30/M on the 2.1 and Lite models), so a
+price is set by image output tokens ($30/M on the 3, 2.1 and Lite models), so a
 model with a higher input price can still cost less per image. Both tables
 describe the same models; the first is for choosing, this one for pricing.
 
@@ -386,4 +453,4 @@ See [references/advanced.md](references/advanced.md) for more patterns.
 
 **Import errors:** `uv pip install requests pydantic`
 
-**Image generation returns None:** Check credentials. If persistent, try `model="nano-banana-2"` (more reliable than image-pro). Check for content policy blocks in error output.
+**Image generation returns None:** Check credentials. If persistent, try `model="nano-banana-2.1"`. An HTTP 400 from the Interactions API names the bad field. Check for content policy blocks in error output.
