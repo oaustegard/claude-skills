@@ -112,9 +112,45 @@ appears to redirect rather than fail), so nothing is broken either way — but
 Also available and not yet wired into this client: `gemini-3.1-flash-lite-image`
 (Nano Banana 2 Lite, GA) — the cheapest image tier, ~$0.034/image.
 
+#### nano-banana-3
+
+**Status:** Stable, released 2026-12-08. Verified live through the CF gateway on 2026-12-11.
+**API Model ID:** `gemini-nano-banana-3` (aliases: `image`, `nano-banana-3`, default)
+
+Google's newest image model, adapted from Gemini 3.6 Flash (knowledge cutoff
+March 2026). Model-card scores against Nano Banana 2.1 (vendor-reported):
+text rendering 0.716 vs 0.592, precise edit 0.824 vs 0.701, transparency 0.93
+vs 0.429, world knowledge 0.776 vs 0.600.
+
+- Output: 1K (default), 2K, 4K, 8K; native 1K/2K, upscaled above. 8K needs
+  v1beta. Aspect ratios 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9,
+  1:4, 4:1, 1:8, 8:1.
+- Input: text, images (up to 14: 10 objects + 4 characters) and video.
+- Thinking: `minimal`, `medium` (default), `high`; cannot be disabled.
+- `response_format.background`: `auto`, `opaque`, `transparent` (PNG only;
+  JPEG returns 400).
+- Tasks in `generation_config.image_config.task`: `svg_layering` (SVG with
+  live `<text>` over an embedded raster, plus a PNG preview; single turn) and
+  `upscale`. Putting `task` in `response_format` returns 400 "Unknown
+  parameter", and `image/svg+xml` is not an accepted `response_format.mime_type`.
+- Layer decomposition (3 to 6 full-canvas PNGs) and segmentation are asked for
+  in the prompt; hard masks (lossless PNG, white = editable) are supported by
+  the API but not wired into this client.
+- Multi-turn editing with `previous_interaction_id`.
+- `temperature` and `top_p` are deprecated on the Interactions API, and
+  `max_output_tokens` is not supported; the client sends none of them.
+
+**Pricing:** $1.50 / 1M input, $7.50 / 1M text output, $30 / 1M image output.
+About $0.034 per 1K image, $0.050 per 2K, $0.113 per 4K, $0.340 per 8K. Batch
+is half price. Thinking tokens are billed as text output (1-3K per image seen).
+
+**Weaknesses (model card):** small text blurs at 1K; long paragraphs and full
+pages; left/right confusion; character likeness across edits; marks left behind
+by doodle or mask edits.
+
 #### nano-banana-2.1
 
-**API Model ID:** `gemini-nano-banana-2.1` (alias: `image`, default)
+**API Model ID:** `gemini-nano-banana-2.1` (alias: `nano-banana-2.1`; was the default until 2026-12-11)
 
 Fast, low-cost image generation and conversational editing, released with the
 Gemini 4 line as the update to Nano Banana 2. Better visual quality, text rendering and infographic layout,
@@ -178,8 +214,8 @@ Reasoning close to Carbon, fewer tokens?  → gemini-4-argon (alias: argon)
 Routine / bulk / cheap / fastest?          → gemini-3.5-flash-lite (alias: lite)
 True no-thinking pass (minimal)?           → gemini-3.5-flash-lite
 Stay on the previous-generation Flash?    → gemini-3.8-flash (alias: flash-3.8)
-Image generation?                          → nano-banana-2.1 (alias: image)
-Image generation (high-fidelity)?          → nano-banana-pro (alias: image-pro)
+Image generation or editing?               → nano-banana-3 (alias: image)
+Reproduce earlier 2.1 / Pro results?       → nano-banana-2.1 / nano-banana-pro
 Image generation (lowest latency, cheapest input)? → nano-banana-2-lite
 Reproduce earlier nano-banana-2 results?   → nano-banana-2
 Speech?                                    → gemini-3.8-flash-tts (alias: tts)
