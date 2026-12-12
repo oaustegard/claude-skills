@@ -4,6 +4,17 @@ All notable changes to the `declauding` skill are documented in this file. The f
 
 ## [0.20.0] - 2026-12-12
 
+### Other
+
+- declauding 0.20.0: entry 61, sentence relatives
+- declauding: fourth newcomer-read pass
+- declauding: third newcomer-read pass
+- declauding: second newcomer-read pass on SKILL.md, README, exceptions
+- declauding: newcomer-read cleanup of the older sections
+- declauding: newcomer-read fixes to the 0.19.0 additions
+
+## [0.20.0] - 2026-12-12
+
 ### Added
 
 - Entry 61, sentence relative: a consequence attached to a whole clause with
