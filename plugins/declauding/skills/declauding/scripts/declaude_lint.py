@@ -851,6 +851,15 @@ def scan_density(text: str) -> list[dict]:
                     "note": f"{len(frags)} of {len(sentences)} sentences are <=5 words — check for fragment cadence",
                     "match": "fragment density"})
 
+    # Entry 61. Biber's human reference has about 0.1 per 1,000 words, so one
+    # is ordinary and two in a short document is the Claude rate.
+    serel = re.findall(r",\s*which\s+(?:means|meant|is\s+why|was\s+why)\b", body, flags=re.I)
+    if len(serel) >= 2:
+        out.append({"line": 0, "category": "density",
+                    "note": f"{len(serel)} sentence-relative tails (', which means', ', which is why') — "
+                            "give each consequence its own sentence (entry 61)",
+                    "match": "sentence-relative density"})
+
     curly = len(re.findall(r"[“”‘’]", body))
     if curly:
         out.append({"line": 0, "category": "typography",

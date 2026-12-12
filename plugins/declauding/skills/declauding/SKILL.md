@@ -2,7 +2,7 @@
 name: declauding
 description: Load it unasked at the start of any task whose deliverable is prose another person will read (PR description, commit message, README, doc, postmortem, blog post, issue or review comment, report, release note, essay), and run it on the draft before it is pushed, posted, published or saved. Draft first without this skill in context, from a positive writing brief if one exists. Also use it for "de-claude", "de-slop", "humanize this", "this reads like AI", "make it sound human", or a voice, tone or register edit. It rewrites model-written constructions (staged reveals, verdict headers, aphoristic closers, "it's not X, it's Y", em-dash drama, forced triads, flat-certainty adverbs, noun stacks, dropped 'that') into plain technical prose and checks the rewrite kept the draft's claims. On an HTML page, artifact or slide deck it also budgets the visual clichés of model-built pages (gradients, glass cards, pulsing dots, fake logos). Not for fiction, poetry, code or quoted text; for adversarial review, use challenging.
 metadata:
-  version: 0.19.0
+  version: 0.20.0
 ---
 
 # Declauding
@@ -63,7 +63,7 @@ ranges that are not adjacent.
 | Entries | Family | Mechanism |
 |---|---|---|
 | 1–23, 37–42 | Staging | The sentence performs a finding arriving: reveals, verdict headers, aphoristic closers, welded epigrams |
-| 24–36, 59–60 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue, brochure copy, build-and-test detail in a user's document. 59 and 60 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
+| 24–36, 59–61 | Encyclopedic and chatbot | Nothing is staged; the writing runs on defaults: copula avoidance, participle tails, forced triads, chatbot residue, brochure copy, build-and-test detail in a user's document, a consequence tacked on with ", which means". 59 and 60 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill); 61 from Tauber's [Model Register](https://jtauber.github.io/model-register/) |
 | 43–47 | Flat certainty | What a draft tends to become once its staging is removed. An adverb, compound or absolute negative stands in for evidence: `plainly`, `quietly`, `refusal`, `re-derived`, `byte-identical`, `nothing` |
 | 48–52 | Confiding essayist | Staging aimed at the reader's trust: announced honesty, stranded auxiliaries, obituary headlines. From Simon Willison's [llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html) as of 2026-08-27 |
 | 53–58 | Compressed syntax | Nothing is staged; a claim is packed into fewer words than a reader can parse: noun stacks, verbed nouns, dropped *that*, a subject waiting behind a list for its verb, an arrow for a verb, a coined term never introduced. The fix makes the sentence longer. From [arXiv 2610.29162](https://arxiv.org/abs/2610.29162); 57 and 58 from [write-for-humans](https://tangled.org/apex.atproto.ceo/write-for-humans-skill) |
@@ -90,7 +90,7 @@ drafts, and what to check in your own rewrite when you are that model.
 | Opus 4.6, 4.8 | `models/opus-4.md` | Closers, em dashes, one metaphor reused across paragraphs |
 | Sonnet 4.6, 5 | `models/sonnet.md` | Em dashes and negation-first reversals |
 | Haiku 4.5 | `models/haiku.md` | The encyclopedic family; the linter catches most of it |
-| Sonnet 5.5, Haiku 5.5 | not yet profiled | Use the same tier's file as a prior and expect drift |
+| Sonnet 5.5, Haiku 5.5 | not yet profiled | Use the same tier's file as a prior and expect drift. Sonnet 5.5 shares the family's sentence relatives (entry 61) |
 | Fable 5.1 | `models/fable.md` | Bolded list leads and takeaways |
 
 When you are cleaning your own draft, your file covers both sections; run step

@@ -10,10 +10,13 @@ Expect a light pass, mostly headers and typography.
 3. Search for "the one that stung" and "the part that stung" and cut the
    designation (entry 3). The linter catches "the part that" but not "the one
    that".
+4. Search for ", which means" and ", which is why" (entry 61). Fable 5.1 and
+   5.2 both wrote them at four to five times Biber's human reference rate.
 
 ## Running the pass as Fable
 
 Not observed. Use the general workflow.
 
 Evidence: `oaustegard/experiments` `model-register-drift/FABLE-ADDENDUM.md` (two
-samples, reconstructed prompt).
+samples, reconstructed prompt); entry 61 rate from Tauber's Model Register
+(2026-12), Fable 5.1 and 5.2 at 0.52 and 0.44 per 1,000 words.

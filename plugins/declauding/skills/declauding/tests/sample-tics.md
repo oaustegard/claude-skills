@@ -250,6 +250,12 @@ Three fail on the old code; the others check behaviour the old code never reache
 
 All five expression shapes — attribute access, subscript, calls, nested calls, string literals — leave current on NAME('b'), and the full template renders correctly.
 
+## Entry 61 specimens (Opus 5.5 session replies)
+
+When the full model checks several draft tokens at once, those tokens route to more distinct experts, which means more reads from disk.
+
+It measured about 29 docs/s, so all 523k documents should take about 5 hours, which means no subsample is needed.
+
 ## Entries 57 to 60 and the write-for-humans additions (v0.18.0)
 
 A specimen followed by a skill name comes from that skill in this repo. The
