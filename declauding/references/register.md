@@ -1567,22 +1567,23 @@ a monorepo package map.
 
 ---
 
-## Entry 61
+## Measured features: entry 61
 
-Measured rather than spotted. James Tauber's
-[Model Register](https://jtauber.github.io/model-register/) (December 2026)
-scored replies from eleven models to the same 40 prompts on the 67 features of
-Biber's *Variation across Speech and Writing* (1988), using his
-[CLEF](https://github.com/jtauber/clef) feature catalogue. Six features put all
-six Claude releases sampled on one side and all five Gemini and GPT releases on
-the other. Four of them leave Claude nearer Biber's human reference corpus than
-the other models: present tense, demonstrative pronouns, synthetic negation
-(*no*, *neither*, *nor*) and fewer infinitives. Do not edit those toward the
-other models. The other two are Claude habits against the human reference.
-Emphatics (*just*, *really*, *so* + adjective, *a lot*) are the first; CLEF's
-rule also counts every *more* and *most*, so the measured gap does not say how
-much of it is comparatives, and entry 43 already covers the intensifiers. The
-second is entry 61.
+Entry 61 comes from a frequency count rather than from specimens. James
+Tauber's [Model Register](https://jtauber.github.io/model-register/) (December
+2026) scored replies from eleven models to the same 40 prompts on the 67
+grammatical features of Biber's *Variation across Speech and Writing* (1988),
+using his [CLEF](https://github.com/jtauber/clef) feature catalogue. Biber's
+human reference corpus supplies the baseline rate for each feature. On six
+features the rates of all six Claude releases sampled lie above, or all below,
+the rates of all five Gemini and GPT releases.
+
+On four of the six, Claude is closer to the human baseline than the other
+models are: present tense, demonstrative pronouns as subjects (*this is*),
+negation with *no*, *neither* and *nor*, and infinitives, which Claude uses
+less. Leave these alone in a pass. On the other two, Claude is further from the
+human baseline. Emphatics (*just*, *really*, *so* + adjective) are entry 43's
+intensifiers. The other is entry 61.
 
 ---
 
@@ -1590,20 +1591,22 @@ second is entry 61.
 
 **Tell:** a comma and *which* whose antecedent is the whole preceding clause,
 not a noun: ", which means", ", which is why", ", which meant", ", which
-usually hurts quality", ", which caused". The linter's density check fires at
-two in one document.
+usually hurts quality", ", which caused". The linter's density check matches
+", which means", ", which meant", ", which is why" and ", which was why", and
+fires at two in one document.
 
 **Why:** the clause carries a consequence, often the point of the sentence, in
 a tail where it reads as an afterthought. The reader has to work out what
 *which* refers to, and a noun just before the comma offers itself as the
 antecedent: in "those tokens route to more distinct experts, which means more
-reads from disk", the experts can be read as what means something. In the Model
+reads from disk", a reader can take *experts* as the subject of *means*. In the Model
 Register samples every Claude release (Fable 5.1 and 5.2, Opus 5 and 5.5,
 Sonnet 5 and 5.5) wrote 0.30 to 0.73 per 1,000 words, every Gemini and GPT
-release 0.00 to 0.19. Biber edited his counts for this feature by hand, and his
-human reference has 0.10. Those ranges are pooled over two rounds. Within a
-single round or prompt set they overlap, but the Claude average stayed at least
-twice the others' in every split.
+release 0.00 to 0.19, and the human baseline is 0.10. Biber checked this
+feature by hand, so the baseline is not a tagger's estimate. Tauber generated
+replies to the prompts twice; the ranges pool both runs. In one run alone, or
+in one group of prompts alone, the ranges overlap, but the Claude average
+stayed at least twice the others'.
 
 Entry 25 is the same tail built from a participle, and entry 39 is the tail
 that states a general truth. Here the tail states a specific consequence, and
@@ -1668,4 +1671,5 @@ non-restrictive relative and not this entry: "the 4-bit pack, which is 1.9 GB".
     measured or predicted, and where the text says "most" or "every", is the
     count available to give instead?
 20. Does a ", which means" or ", which is why" tail carry the point of its
-    sentence? Give the consequence a sentence of its own. Entry 61.
+    sentence? Give the consequence a sentence of its own, or join it with
+    *so*. Entry 61.

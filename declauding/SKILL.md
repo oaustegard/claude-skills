@@ -90,7 +90,7 @@ drafts, and what to check in your own rewrite when you are that model.
 | Opus 4.6, 4.8 | `models/opus-4.md` | Closers, em dashes, one metaphor reused across paragraphs |
 | Sonnet 4.6, 5 | `models/sonnet.md` | Em dashes and negation-first reversals |
 | Haiku 4.5 | `models/haiku.md` | The encyclopedic family; the linter catches most of it |
-| Sonnet 5.5, Haiku 5.5 | not yet profiled | Use the same tier's file as a prior and expect drift. Sonnet 5.5 shares the family's sentence relatives (entry 61) |
+| Sonnet 5.5, Haiku 5.5 | not yet profiled | Use the same tier's file as a prior and expect drift. Sonnet 5.5 writes ", which means" tails at the rate of the other Claude models (entry 61) |
 | Fable 5.1 | `models/fable.md` | Bolded list leads and takeaways |
 
 When you are cleaning your own draft, your file covers both sections; run step

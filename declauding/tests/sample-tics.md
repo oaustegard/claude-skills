@@ -250,7 +250,9 @@ Three fail on the old code; the others check behaviour the old code never reache
 
 All five expression shapes — attribute access, subscript, calls, nested calls, string literals — leave current on NAME('b'), and the full template renders correctly.
 
-## Entry 61 specimens (Opus 5.5 session replies)
+## Entry 61 specimens (Opus 5.5 chat replies)
+
+Together these two trip the linter's sentence-relative density check.
 
 When the full model checks several draft tokens at once, those tokens route to more distinct experts, which means more reads from disk.
 
