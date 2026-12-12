@@ -25,6 +25,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const HAS_OWN = Object.prototype.hasOwnProperty;
 
 // --------------------------------------------------------------------------- //
 // Tokenizer — single source of truth (builder imports this).
@@ -68,11 +69,17 @@ class Index {
   idf(term) {
     let v = this._idf.get(term);
     if (v === undefined) {
-      const df = (this.postings[term] || []).length;
+      const df = this.postingsFor(term).length;
       v = Math.log(1.0 + (this.N - df + 0.5) / (df + 0.5));
       this._idf.set(term, v);
     }
     return v;
+  }
+
+  // Own-property lookup: a bare `this.postings[term]` returns Object.prototype
+  // members for terms like "constructor" or "__proto__" and crashed the scorer.
+  postingsFor(term) {
+    return HAS_OWN.call(this.postings, term) ? this.postings[term] : [];
   }
 
   termDocScore(term, docIdx, tf) {
@@ -85,8 +92,8 @@ class Index {
   score(weightedTerms) {
     const scores = new Map();
     for (const [term, weight] of weightedTerms) {
-      const plist = this.postings[term];
-      if (!plist) continue;
+      const plist = this.postingsFor(term);
+      if (!plist.length) continue;
       for (const [docIdx, tf] of plist) {
         scores.set(docIdx, (scores.get(docIdx) || 0) + weight * this.termDocScore(term, docIdx, tf));
       }
@@ -196,7 +203,7 @@ function parseFilter(expr) {
 }
 
 function matchFilter(meta, key, op, val) {
-  const actual = meta[key];
+  const actual = HAS_OWN.call(meta, key) ? meta[key] : undefined;
   if (actual === undefined || actual === null) return false;
   const a = String(actual);
   if (op === "=") return a === val;
