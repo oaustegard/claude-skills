@@ -1,6 +1,6 @@
 ---
 name: creating-kb
-description: Builds a portable, embedding-free knowledgebase from a set of files and delivers it as a self-contained `.skill` bundle (BM25 index + bundled searcher + query protocol). Use when a user wants to turn uploaded files, a folder, or a corpus into a searchable knowledgebase they can hand to any agent — phrased as "make a knowledgebase", "build a KB skill", "package these docs for retrieval", "create a searchable bundle", or references to a `.skill` KB. Also adds files to an existing KB bundle without rebuilding it. The output runs anywhere with Node or Python — no model, no install, no network. Distinct from `bm25` (ephemeral in-session search) and `building-github-index` (markdown project-knowledge index).
+description: Builds a portable, embedding-free knowledgebase from a set of files and delivers it as a self-contained `.skill` bundle (BM25 index + bundled searcher + query protocol). Use when a user wants to turn uploaded files, a folder, or a corpus into a searchable knowledgebase they can hand to any agent — phrased as "make a knowledgebase", "build a KB skill", "package these docs for retrieval", "create a searchable bundle", or references to a `.skill` KB. Also adds files to a delivered KB from the `.skill` alone, without the original source files. The output runs anywhere with Node or Python — no model, no install, no network. Distinct from `bm25` (ephemeral in-session search) and `building-github-index` (markdown project-knowledge index).
 metadata:
   version: 0.3.0
 ---
@@ -104,35 +104,39 @@ inspect a full chunk.
 
 ## Adding files to an existing bundle
 
-BM25 stores no per-document weights. The index holds raw term-frequency
-postings, document lengths and N, and the searcher derives idf and avgdl at
-query time. Adding files therefore tokenizes only the new files, and nothing
-already indexed is recomputed.
+A delivered KB can take more files without the original corpus: the `.skill`
+and the new files are all you need. The builder indexes the new files and
+leaves existing entries alone, because the searcher computes term statistics
+when it runs a query.
 
 ```bash
 SCRIPTS=/mnt/skills/user/creating-kb/scripts
-# a delivered .skill is a zip: unpack it first
+# a .skill is a zip holding one folder named after the KB
 unzip /mnt/user-data/uploads/my-kb.skill -d /tmp/kb-src
 node $SCRIPTS/build_lexkb.js /mnt/user-data/uploads/new-files \
-  --append /tmp/kb-src/my-kb --zip
+  --append /tmp/kb-src/my-kb --zip        # repacks to /tmp/kb-src/my-kb.skill
+node /tmp/kb-src/my-kb/search.js --index /tmp/kb-src/my-kb \
+  --core "a term from the new files" --k 3
 ```
 
-- The bundle is updated in place unless `--out DIR` is given. `--zip` writes
-  `<name>.skill` next to the bundle directory; the name defaults to the
-  directory's name.
-- New files are chunked with the parameters the bundle was built with, which
-  `index.json` stores as `build`. Bundles built before v0.3.0 lack them: pass the
-  original `--target-chars`, `--min-chars` and `--ext` if they were not the
-  defaults.
-- New chunks are tokenized with the bundle's own `search.js`, and the bundle's
-  searchers are left as they are, so old and new text tokenize identically.
-- A file whose relative path is already in the bundle is an error. `--replace`
-  supersedes it: its old chunks are dropped and the remaining chunks renumbered.
-- The result is byte-identical to a fresh build over the same chunk sequence
-  (`test_append.js` pins this). `index.json` is still rewritten whole, because it
-  is one JSON object; the saving is that no existing text is re-tokenized.
+Then deliver `/tmp/kb-src/my-kb.skill` as in step 3.
 
-Verify the updated bundle with a query on a term from the new files, as above.
+- The bundle directory is updated in place unless `--out DIR` is given.
+  `--zip` writes `<name>.skill` beside that directory; `--name` defaults to
+  the directory's name.
+- New files are chunked with the settings stored in `index.json` under
+  `build`. If that key is missing, pass the original `--target-chars`,
+  `--min-chars` and `--ext` (defaults `0`, `40`, `txt,md,html,htm`). If you
+  don't know them, use the defaults; chunks of different sizes can share one
+  index.
+- New text is tokenized by the `search.js` inside the bundle, which keeps it
+  consistent with the text already indexed. The bundle's searchers are not
+  replaced, so to get a newer searcher, rebuild from the source files.
+- Paths are relative to the directory you pass, and chunk ids are
+  `<path>#chunk-<n>`. If a path is already in the bundle, the append fails.
+  `--replace` swaps the old file's chunks for the new ones, so to update
+  `notes/a.md`, pass a directory containing `notes/a.md`. Other files keep
+  their chunk ids. Removing a file without replacing it is not supported.
 
 ## What ships in the bundle
 
@@ -140,7 +144,7 @@ Verify the updated bundle with a query on a term from the new files, as above.
 |---|---|
 | `SKILL.md` | the query protocol the consuming agent follows (expand → search → cite) |
 | `search.js` / `search.py` | equivalent BM25 + RM3 + metadata-filter searchers; return query-focused passages (matched sentences kept in neighbour context, merged); the agent runs whichever runtime it has |
-| `index.json` | inverted index: tf postings, doc lengths, BM25 params, chunking params (df and idf are derived at query time) |
+| `index.json` | inverted index: per-chunk term counts, chunk lengths, BM25 parameters, chunking settings |
 | `chunks.jsonl` | chunk text + structured metadata |
 
 Both searchers are thin readers of the same neutral JSON index, so the bundle
@@ -153,11 +157,11 @@ folded into the indexed text), which lets the consuming agent filter on it
 - `scripts/build_lexkb.js` — chunker + BM25 index builder + `.skill` writer;
   `--append` adds files to an unpacked bundle.
 - `scripts/search.js` — the JS runtime searcher, copied verbatim into every
-  bundle. It owns the tokenizer; the builder imports it so index and queries
-  tokenize identically.
+  bundle. It owns the tokenizer: a fresh build tokenizes with it, and `--append`
+  uses the copy inside the bundle being extended.
 - `scripts/search.py` — the Python runtime searcher, copied verbatim into every
-  bundle; a thin reader of the same neutral JSON index, parity-pinned to
-  `search.js` (identical results on a shared index).
+  bundle; a thin reader of the same neutral JSON index. `test_parity.py` checks
+  that it returns the same results as `search.js`.
 - `scripts/zipstore.js` — pure-JS ZIP-STORED writer (used by the builder; shared
   with the in-browser packer).
 - `scripts/bundle_SKILL.md` — the query-side SKILL.md template written into each
