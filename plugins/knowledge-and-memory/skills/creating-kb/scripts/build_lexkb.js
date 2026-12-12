@@ -12,6 +12,10 @@
  * Usage:
  *   node build_lexkb.js CORPUS_DIR --out out/kb --name mykb \
  *     [--target-chars 0] [--zip] [--ext txt,md,html]
+ *   node build_lexkb.js NEW_FILES_DIR --append out/kb [--replace] [--zip]
+ * (--append adds files to an unpacked bundle in place, or to --out; it reuses
+ *  the bundle's chunking params and tokenizer. --replace supersedes files whose
+ *  relative path is already in the bundle; without it a clash is an error.)
  * (--target-chars 0 = whole-document chunks, the default; the searcher returns a
  *  query-focused passage per hit, so big chunks don't flood reasoning context.)
  */
@@ -103,11 +107,12 @@ function collectChunks(corpus, exts, targetChars, minChars) {
 // BM25 inverted index
 // --------------------------------------------------------------------------- //
 
-function buildIndex(chunks, k1, b) {
-  const postings = new Map(); // term -> [[docIdx, tf], ...]
-  const doclen = [];
-  chunks.forEach((ch, i) => {
-    const toks = tokenize(ch.text);
+// Add chunks as docs doclen.length .. doclen.length+n-1. Shared by build and
+// append so both produce byte-identical postings for the same chunk sequence.
+function indexChunks(postings, doclen, chunks, tokenizeFn) {
+  for (const ch of chunks) {
+    const i = doclen.length;
+    const toks = tokenizeFn(ch.text);
     doclen.push(toks.length);
     const tf = new Map();
     for (const t of toks) tf.set(t, (tf.get(t) || 0) + 1);
@@ -115,14 +120,114 @@ function buildIndex(chunks, k1, b) {
       if (!postings.has(term)) postings.set(term, []);
       postings.get(term).push([i, c]);
     }
-  });
-  const N = chunks.length;
+  }
+}
+
+function finishIndex(postings, doclen, params, build) {
+  const N = doclen.length;
   const avgdl = N ? doclen.reduce((s, x) => s + x, 0) / N : 0;
   // df is derivable from postings[t].length, so it is not emitted; idf()
   // computes it on demand. Drops a vocab-sized map from every .skill index.
-  const postingsObj = {};
-  for (const [t, pl] of postings) postingsObj[t] = pl;
-  return { params: { k1, b }, N, avgdl, doclen, postings: postingsObj };
+  // Object.fromEntries defines own properties, so a "__proto__" term survives
+  // (plain assignment would set the prototype and drop the term).
+  const index = { params };
+  if (build) index.build = build;
+  Object.assign(index, { N, avgdl, doclen, postings: Object.fromEntries(postings) });
+  return index;
+}
+
+// build: optional chunking params recorded in the index so a later --append
+// chunks new files the same way ({target_chars, min_chars, ext}).
+function buildIndex(chunks, k1, b, build = null, tokenizeFn = tokenize) {
+  const postings = new Map(); // term -> [[docIdx, tf], ...]
+  const doclen = [];
+  indexChunks(postings, doclen, chunks, tokenizeFn);
+  return finishIndex(postings, doclen, { k1, b }, build);
+}
+
+// --------------------------------------------------------------------------- //
+// Incremental append
+// --------------------------------------------------------------------------- //
+// BM25 keeps no per-document weights: the index holds raw tf postings, doc
+// lengths and N, and idf/avgdl are derived at query time. Appending therefore
+// tokenizes only the new chunks; existing postings are extended, never
+// recomputed. Replacing a file drops its docs and renumbers the rest, which
+// walks the postings once but still re-tokenizes nothing.
+
+function sourceOf(ch) {
+  if (ch.meta && ch.meta.source_path) return ch.meta.source_path;
+  const i = ch.id.lastIndexOf("#chunk-");
+  return i === -1 ? ch.id : ch.id.slice(0, i);
+}
+
+function appendIndex(index, chunks, newChunks, { replace = false, tokenizeFn = tokenize } = {}) {
+  if (chunks.length !== index.N || index.doclen.length !== index.N) {
+    throw new Error(`bundle is inconsistent: ${chunks.length} chunks, N=${index.N}, ` +
+      `${index.doclen.length} doc lengths`);
+  }
+  const incoming = new Set(newChunks.map(sourceOf));
+  const drop = new Set();
+  chunks.forEach((ch, i) => { if (incoming.has(sourceOf(ch))) drop.add(i); });
+  const clashing = [...new Set([...drop].map((i) => sourceOf(chunks[i])))];
+  if (clashing.length && !replace) {
+    const shown = clashing.slice(0, 5).join(", ") + (clashing.length > 5 ? ", ..." : "");
+    throw new Error(`${clashing.length} file(s) already in the bundle: ${shown}. ` +
+      "Pass --replace to supersede them, or rename the new files.");
+  }
+
+  const postings = new Map();
+  let doclen, kept;
+  if (drop.size) {
+    const remap = new Array(chunks.length);
+    let j = 0;
+    for (let i = 0; i < chunks.length; i++) remap[i] = drop.has(i) ? -1 : j++;
+    kept = chunks.filter((_, i) => !drop.has(i));
+    doclen = index.doclen.filter((_, i) => !drop.has(i));
+    for (const [t, pl] of Object.entries(index.postings)) {
+      const out = [];
+      for (const [d, c] of pl) if (remap[d] >= 0) out.push([remap[d], c]);
+      if (out.length) postings.set(t, out);
+    }
+  } else {
+    kept = chunks.slice();
+    doclen = index.doclen.slice();
+    for (const [t, pl] of Object.entries(index.postings)) postings.set(t, pl.slice());
+  }
+
+  indexChunks(postings, doclen, newChunks, tokenizeFn);
+  const merged = kept.concat(newChunks);
+  const ids = new Set();
+  for (const ch of merged) {
+    if (ids.has(ch.id)) throw new Error(`duplicate chunk id after append: ${ch.id}`);
+    ids.add(ch.id);
+  }
+  return {
+    index: finishIndex(postings, doclen, index.params, index.build || null),
+    chunks: merged,
+    added: newChunks.length,
+    removed: drop.size,
+    replacedFiles: clashing,
+  };
+}
+
+function readBundle(dir) {
+  const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+  const raw = fs.readFileSync(path.join(dir, "chunks.jsonl"), "utf8");
+  const chunks = raw.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+  return { index, chunks };
+}
+
+// Index new chunks with the bundle's own tokenizer, so they match the existing
+// postings and the searcher that ships with the bundle, even if this builder's
+// search.js has changed since the bundle was made.
+function bundleTokenizer(dir) {
+  const p = path.resolve(dir, "search.js");
+  if (fs.existsSync(p)) {
+    const mod = require(p);
+    if (typeof mod.tokenize === "function") return mod.tokenize;
+  }
+  console.error(`warning: no tokenizer in ${p}; using this builder's tokenizer`);
+  return tokenize;
 }
 
 // --------------------------------------------------------------------------- //
@@ -150,8 +255,19 @@ function bundleFiles(chunks, index, sourceDesc) {
 function writeBundle(outDir, files) {
   fs.mkdirSync(outDir, { recursive: true });
   for (const [name, content] of Object.entries(files)) {
-    fs.writeFileSync(path.join(outDir, name), content);
+    // write-then-rename, so an append that dies midway leaves each file whole
+    const dest = path.join(outDir, name);
+    fs.writeFileSync(dest + ".tmp", content);
+    fs.renameSync(dest + ".tmp", dest);
   }
+}
+
+function readBundleFiles(dir) {
+  const files = {};
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isFile() && !e.name.endsWith(".tmp")) files[e.name] = fs.readFileSync(path.join(dir, e.name));
+  }
+  return files;
 }
 
 function zipSkill(files, skillPath) {
@@ -167,12 +283,15 @@ function zipSkill(files, skillPath) {
 
 function parseArgs(argv) {
   const a = { corpus: null, out: "out/kb", name: "lexical-kb", ext: "txt,md,html,htm",
-    targetChars: 0, minChars: 40, k1: 1.5, b: 0.75, source: "", zip: false };
+    targetChars: 0, minChars: 40, k1: 1.5, b: 0.75, source: "", zip: false,
+    append: null, replace: false, given: new Set() };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
     if (t === "--zip") { a.zip = true; continue; }
+    if (t === "--replace") { a.replace = true; continue; }
     if (!t.startsWith("--")) { a.corpus = t; continue; }
     const val = argv[++i];
+    a.given.add(t);
     if (t === "--out") a.out = val;
     else if (t === "--name") a.name = val;
     else if (t === "--ext") a.ext = val;
@@ -181,33 +300,99 @@ function parseArgs(argv) {
     else if (t === "--k1") a.k1 = Number(val);
     else if (t === "--b") a.b = Number(val);
     else if (t === "--source") a.source = val;
+    else if (t === "--append") a.append = val;
   }
   return a;
 }
 
-function main(argv) {
-  const a = parseArgs(argv);
-  if (!a.corpus) { console.error("usage: node build_lexkb.js CORPUS_DIR [--out ...] [--zip]"); return 1; }
-  const exts = new Set(a.ext.split(",").map((e) => e.trim().replace(/^\./, "").toLowerCase()).filter(Boolean));
+function parseExts(ext) {
+  return new Set(ext.split(",").map((e) => e.trim().replace(/^\./, "").toLowerCase()).filter(Boolean));
+}
+
+function maybeZip(a, files) {
+  if (!a.zip) return;
+  const skillPath = path.join(path.dirname(path.resolve(a.out)), `${a.name}.skill`);
+  zipSkill(files, skillPath);
+  console.log(`zipped -> ${skillPath} (${(fs.statSync(skillPath).size / 1024).toFixed(1)} KB)`);
+}
+
+function mainBuild(a) {
+  const exts = parseExts(a.ext);
   const chunks = collectChunks(a.corpus, exts, a.targetChars, a.minChars);
   if (!chunks.length) { console.error(`no chunks produced from ${a.corpus} (exts=${[...exts]})`); return 1; }
-  const index = buildIndex(chunks, a.k1, a.b);
+  const build = { target_chars: a.targetChars, min_chars: a.minChars, ext: [...exts].join(",") };
+  const index = buildIndex(chunks, a.k1, a.b, build);
   const files = bundleFiles(chunks, index, a.source || `${path.basename(a.corpus)} corpus`);
 
   writeBundle(a.out, files);
   const nFiles = new Set(chunks.map((c) => c.meta.source_path)).size;
   console.log(`built ${chunks.length} chunks from ${nFiles} files (target_chars=${a.targetChars}, ` +
     `avgdl=${index.avgdl.toFixed(0)} tokens, vocab=${Object.keys(index.postings).length}) -> ${a.out}`);
-
-  if (a.zip) {
-    const skillPath = path.join(path.dirname(a.out), `${a.name}.skill`);
-    zipSkill(files, skillPath);
-    console.log(`zipped -> ${skillPath} (${(fs.statSync(skillPath).size / 1024).toFixed(1)} KB)`);
-  }
+  maybeZip(a, files);
   return 0;
 }
 
-module.exports = { extractText, chunkText, collectChunks, buildIndex, bundleFiles };
+function mainAppend(a) {
+  const src = a.append;
+  if (/\.(skill|zip)$/i.test(src) || !fs.existsSync(path.join(src, "index.json"))) {
+    console.error(`--append needs an unpacked bundle directory holding index.json; ` +
+      `for a .skill file run: unzip ${src} -d DIR, then --append DIR/<bundle-name>`);
+    return 1;
+  }
+  if (!a.given.has("--out")) a.out = src;
+  if (!a.given.has("--name")) a.name = path.basename(path.resolve(a.out));
+
+  const { index, chunks } = readBundle(src);
+  // Chunk new files the way the bundle was built, unless a flag overrides it.
+  const build = index.build || {};
+  const targetChars = a.given.has("--target-chars") || build.target_chars === undefined ? a.targetChars : build.target_chars;
+  const minChars = a.given.has("--min-chars") || build.min_chars === undefined ? a.minChars : build.min_chars;
+  const ext = a.given.has("--ext") || build.ext === undefined ? a.ext : build.ext;
+  // k1 and b are query-time parameters, so overriding them needs no reindexing.
+  if (a.given.has("--k1")) index.params.k1 = a.k1;
+  if (a.given.has("--b")) index.params.b = a.b;
+
+  const exts = parseExts(ext);
+  const newChunks = collectChunks(a.corpus, exts, targetChars, minChars);
+  if (!newChunks.length) { console.error(`no chunks produced from ${a.corpus} (exts=${[...exts]})`); return 1; }
+
+  let res;
+  try {
+    res = appendIndex(index, chunks, newChunks, { replace: a.replace, tokenizeFn: bundleTokenizer(src) });
+  } catch (e) {
+    console.error(`append failed: ${e.message}`);
+    return 1;
+  }
+
+  const files = readBundleFiles(src);
+  files["chunks.jsonl"] = res.chunks.map((ch) => JSON.stringify(ch)).join("\n") + "\n";
+  files["index.json"] = JSON.stringify(res.index);
+  if (files["SKILL.md"]) {
+    const md = files["SKILL.md"].toString("utf8");
+    const re = /(Corpus: [^\n]*\()\d+( chunks\)\.)/;
+    if (re.test(md)) files["SKILL.md"] = md.replace(re, `$1${res.chunks.length}$2`);
+    else console.error("warning: chunk count line not found in SKILL.md; left unchanged");
+  }
+  writeBundle(a.out, files);
+  const nFiles = new Set(newChunks.map(sourceOf)).size;
+  const repl = res.replacedFiles.length ? `, replaced ${res.replacedFiles.length} file(s) (${res.removed} old chunks)` : "";
+  console.log(`appended ${res.added} chunks from ${nFiles} files${repl} -> ${res.index.N} chunks, ` +
+    `avgdl=${res.index.avgdl.toFixed(0)} tokens, vocab=${Object.keys(res.index.postings).length} -> ${a.out}`);
+  maybeZip(a, files);
+  return 0;
+}
+
+function main(argv) {
+  const a = parseArgs(argv);
+  if (!a.corpus) {
+    console.error("usage: node build_lexkb.js CORPUS_DIR [--out DIR] [--zip]\n" +
+      "       node build_lexkb.js NEW_FILES_DIR --append BUNDLE_DIR [--replace] [--out DIR] [--zip]");
+    return 1;
+  }
+  return a.append ? mainAppend(a) : mainBuild(a);
+}
+
+module.exports = { extractText, chunkText, collectChunks, buildIndex, appendIndex, readBundle, bundleFiles };
 
 if (require.main === module) {
   process.exit(main(process.argv.slice(2)));

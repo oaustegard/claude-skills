@@ -13,13 +13,14 @@ morphological variants, acronym expansions, adjacent concepts) before calling.
 When no expansion is supplied, `--rm3` runs corpus-driven pseudo-relevance
 feedback as a weaker, model-free fallback.
 
-Index format (see build_lexkb.py for the writer):
-  index.json   {params:{k1,b}, N, avgdl, doclen:[...], df:{term:df},
-                postings:{term:[[doc_idx, tf], ...]}}
+Index format (see build_lexkb.js for the writer):
+  index.json   {params:{k1,b}, build?:{target_chars,min_chars,ext}, N, avgdl,
+                doclen:[...], postings:{term:[[doc_idx, tf], ...]}}
+               df is len(postings[term]); idf is computed at query time.
   chunks.jsonl one JSON object per line: {id, text, meta}; line number == doc_idx
 
-The tokenizer defined here is the single source of truth: build_lexkb.py imports
-it so the index and the query are tokenized identically.
+The tokenizer here mirrors the one in search.js, which the builder imports, so
+the index and the query are tokenized identically; test_parity.py pins the two.
 """
 from __future__ import annotations
 
