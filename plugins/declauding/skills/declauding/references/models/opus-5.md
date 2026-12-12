@@ -24,9 +24,9 @@ shorten the pass: spend it on steps 2b, 3 and 4.
    real fix*, *the actual heuristic*, *that was the trap*.
 5. Keep every technical claim. The argument under the staging is usually sound;
    run `declaude_diff.py` to confirm the cuts removed none of it.
-6. Search for ", which means" and ", which is why" (entry 61). Both Opus 5.5
-   specimens in the register came from session replies: *…route to more
-   distinct experts, which means more reads from disk.*
+6. Search for ", which means" and ", which is why" (entry 61) and give each
+   consequence its own sentence: *…route to more distinct experts, which means
+   more reads from disk.*
 
 ## Running the pass as this model
 
@@ -47,8 +47,8 @@ shorten the pass: spend it on steps 2b, 3 and 4.
   tends to drop *that* (*the others check behaviour the old code never
   reached*) or stack nouns in a parenthesis (*long error-message string
   literals*). Lengthen it.
-- Check that your rewrite did not move a consequence into a ", which means"
-  tail (entry 61). Splitting a welded epigram tends to land there.
+- When you split a fact from its maxim (entry 39), check that the rewrite did
+  not move the consequence into a ", which means" tail (entry 61).
 - Lint the finished artifact, including your own annotations, summary and
   change list, not only the text you edited.
 - If you also wrote the draft, run step 2b in a subagent or separate context.
@@ -57,4 +57,5 @@ shorten the pass: spend it on steps 2b, 3 and 4.
 
 Evidence: `oaustegard/experiments` `model-register-drift/` (two samples, one
 prompt) and claude-skills PRs #769, #771, #779. Entry 61 rate: Tauber's Model
-Register (2026-12), Opus 5 and 5.5 at 0.73 and 0.45 per 1,000 words.
+Register (2026-12), Opus 5 and 5.5 at 0.73 and 0.45 per 1,000 words against 0.10 for human
+writing.
