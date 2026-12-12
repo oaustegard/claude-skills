@@ -1567,6 +1567,68 @@ a monorepo package map.
 
 ---
 
+## Entry 61
+
+Measured rather than spotted. James Tauber's
+[Model Register](https://jtauber.github.io/model-register/) (December 2026)
+scored replies from eleven models to the same 40 prompts on the 67 features of
+Biber's *Variation across Speech and Writing* (1988), using his
+[CLEF](https://github.com/jtauber/clef) feature catalogue. Six features put all
+six Claude releases sampled on one side and all five Gemini and GPT releases on
+the other. Four of them leave Claude nearer Biber's human reference corpus than
+the other models: present tense, demonstrative pronouns, synthetic negation
+(*no*, *neither*, *nor*) and fewer infinitives. Do not edit those toward the
+other models. The other two are Claude habits against the human reference.
+Emphatics (*just*, *really*, *so* + adjective, *a lot*) are the first; CLEF's
+rule also counts every *more* and *most*, so the measured gap does not say how
+much of it is comparatives, and entry 43 already covers the intensifiers. The
+second is entry 61.
+
+---
+
+## 61. Sentence relative
+
+**Tell:** a comma and *which* whose antecedent is the whole preceding clause,
+not a noun: ", which means", ", which is why", ", which meant", ", which
+usually hurts quality", ", which caused". The linter's density check fires at
+two in one document.
+
+**Why:** the clause carries a consequence, often the point of the sentence, in
+a tail where it reads as an afterthought. The reader has to work out what
+*which* refers to, and a noun just before the comma offers itself as the
+antecedent: in "those tokens route to more distinct experts, which means more
+reads from disk", the experts can be read as what means something. In the Model
+Register samples every Claude release (Fable 5.1 and 5.2, Opus 5 and 5.5,
+Sonnet 5 and 5.5) wrote 0.30 to 0.73 per 1,000 words, every Gemini and GPT
+release 0.00 to 0.19. Biber edited his counts for this feature by hand, and his
+human reference has 0.10. Those ranges are pooled over two rounds. Within a
+single round or prompt set they overlap, but the Claude average stayed at least
+twice the others' in every split.
+
+Entry 25 is the same tail built from a participle, and entry 39 is the tail
+that states a general truth. Here the tail states a specific consequence, and
+the consequence is usually worth keeping.
+
+**Fix:** end the sentence at the comma. State the consequence as a sentence of
+its own whose subject names the cause, or join the two facts with *so* when the
+second follows from the first.
+
+> was: *When the full model checks several draft tokens at once, those tokens
+> route to more distinct experts, which means more reads from disk.* (Opus 5.5)
+> now: *When the full model checks several draft tokens at once, those tokens
+> route to more distinct experts. More experts mean more reads from disk.*
+
+> was: *It measured about 29 docs/s, so all 523k documents should take about 5
+> hours, which means no subsample is needed.* (Opus 5.5)
+> now: *It measured about 29 docs/s. At that rate all 523k documents should
+> take about 5 hours, so no subsample is needed.*
+
+**Earned:** one in a document with a short tail and no noun before the comma
+to mislead the reader. A *which* that modifies a noun is an ordinary
+non-restrictive relative and not this entry: "the 4-bit pack, which is 1.9 GB".
+
+---
+
 ## Quick self-check before shipping an edit
 
 1. Does any sentence exist to make a finding feel bigger than it is?
@@ -1605,3 +1667,5 @@ a monorepo package map.
 19. Does each count match the things it names, is each number marked as
     measured or predicted, and where the text says "most" or "every", is the
     count available to give instead?
+20. Does a ", which means" or ", which is why" tail carry the point of its
+    sentence? Give the consequence a sentence of its own. Entry 61.

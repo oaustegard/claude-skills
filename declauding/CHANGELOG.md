@@ -2,6 +2,22 @@
 
 All notable changes to the `declauding` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.20.0] - 2026-12-12
+
+### Added
+
+- Entry 61, sentence relative: a consequence attached to a whole clause with
+  ", which means" or ", which is why". From James Tauber's
+  [Model Register](https://jtauber.github.io/model-register/), which scored 11
+  models on Biber's 67 features: pooled over two rounds, every Claude release
+  sampled wrote 0.30 to 0.73 per 1,000 words, every Gemini and GPT release 0.00
+  to 0.19, against 0.10 in Biber's human reference. Two Opus 5.5 specimens from
+  session replies. The register gains a note on the four features where Claude
+  sits nearer human prose than the other models, so a pass leaves them alone.
+- Linter density check: two or more ", which means / which is why" tails in one
+  document. Silent on `tests/sample-clean.md`.
+- Entry 61 step and evidence line in the Opus 5, Sonnet and Fable profiles.
+
 ## [0.19.0] - 2026-12-08
 
 ### Other

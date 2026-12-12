@@ -11,6 +11,8 @@
    improved. The p99 got demolished.* Cut subjectless asides (entry 35):
    *Straightforward stuff.*
 3. Read the closers; both versions end some paragraphs on a verdict (entry 12).
+4. Search for ", which means" and ", which is why" (entry 61). Sonnet 5 wrote
+   them at three times Biber's human reference rate, and Sonnet 5.5 at six.
 
 ## Running the pass as Sonnet, or delegating it to Sonnet
 
@@ -24,4 +26,5 @@ Sonnet cuts the evidence along with the framing: "5,697-line gather cut at line
 - Review every edit that is mostly deletion before accepting it.
 
 Evidence: `oaustegard/experiments` `model-register-drift/` (three samples, one
-prompt) and claude-skills PR #791.
+prompt) and claude-skills PR #791. Entry 61 rate: Tauber's Model Register
+(2026-12), Sonnet 5 and 5.5 at 0.30 and 0.60 per 1,000 words.
