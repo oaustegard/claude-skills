@@ -1,3 +1,13 @@
+## 0.1.1 — 2026-12-14
+
+- `validate` warns when two checks or findings quote the same span. First live
+  publish (circular-differences review, 2026-12-14): the reader marked the span
+  once and showed the second note, F03, as "not placed" although its quote
+  occurs in the source; the 0.1.0 validator saw nothing wrong. Read back with
+  Playwright on rxiv.mino.mobi: 6 of 7 notes placed.
+- Published review: at://did:plc:tc43adcqjhjmtnncm723ztvv/com.minomobi.rxiv.review/3n4lnhrpwsl2u
+  (listed by `reviews` within 20 s of the write).
+
 ## 0.1.0 — 2026-12-14
 
 - First version. Reviews on rxiv (rxiv.mino.mobi, papers as `com.minomobi.rxiv.*`

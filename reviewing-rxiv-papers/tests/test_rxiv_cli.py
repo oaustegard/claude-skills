@@ -95,6 +95,13 @@ def test_repeated_quote_needs_prefix_or_suffix(work):
     assert not any("occurs" in w for w in warns) and errs == []
 
 
+def test_two_notes_on_one_span_warn(work):
+    r = good()
+    r["findings"][0]["target"] = copy.deepcopy(r["checks"][0]["target"])
+    errs, warns, _ = run(work, r)
+    assert errs == [] and any("same quote as checks[0]" in w for w in warns)
+
+
 def test_todo_placeholder_blocks(work):
     r = good()
     r["body"] = "TODO"

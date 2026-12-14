@@ -3,7 +3,7 @@ name: reviewing-rxiv-papers
 description: >-
   Reviews a paper published on rxiv (papers as AT Protocol records) and writes the review as a com.minomobi.rxiv.review record: fetches the pinned version, checks claims one by one, grounds every quote in the source, publishes on go-ahead. Use for "review this rxiv paper", "audit the paper at rxiv.mino.mobi", "what reviews does this rxiv paper have", "write a review record".
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Reviewing rxiv papers
@@ -46,7 +46,7 @@ TARGET below is an rxiv URL, `HANDLE/SLUG[/vN]`, or an `at://` URI. Without `vN`
    - `--model`: the model id as the session reports it, not recalled from memory.
    - `verdict`: one word. Kind `review`: accept, minor-revision, major-revision, reject. Kind `reproduction` or `audit`: reproduced, reproduced-in-part, not-reproduced.
    - `scope.covered` and `scope.notCovered` from: prose, math, derivations, numerics, code, rerun, data, figures, citations, novelty, reproducibility. Every area appears in one list; `method` says what was run and against what.
-   - Each finding gets a `severity` (error, major, minor, question, note) and a `target`: `exact` copied from the source file (`grep -F` it first), Markdown marks dropped, a formula alone as its TeX; add `prefix` and `suffix` when the quote repeats; `suggestion` holds replacement text only when the fix is a rewording.
+   - Each finding gets a `severity` (error, major, minor, question, note) and a `target`: `exact` copied from the source file (`grep -F` it first), Markdown marks dropped, a formula alone as its TeX; add `prefix` and `suffix` when the quote repeats; give each note its own span, since the reader marks one note per span and shows a second as "not placed"; `suggestion` holds replacement text only when the fix is a rewording.
    - `body`: the verdict and the reasons in a few paragraphs; `checks` and `findings` carry the detail.
 6. **Validate.** `python3 scripts/rxiv.py validate DIR` until 0 errors; read each warning. Add `--online` to confirm the version's CID on its PDS.
 7. **Ask Oskar before publishing.** Give the verdict, the check tally, the findings, the path to `review.json`, and the repository it would be written to. Publishing is permanent; wait for the go-ahead.
@@ -72,6 +72,7 @@ Other kinds: `reproduction` (results recomputed independently), `audit` (claims 
 | `fetch` prints a `MISMATCH` row | Stop; the copy is unreliable. Report it to Oskar |
 | `validate`: quote "not found" (would show as "not placed") | Re-copy from the source file; quote the text as the source reads, not as the rendered page shows it |
 | `validate`: "occurs N times" | Add `prefix` or `suffix` of a few words |
+| `validate`: "same quote as" | Move one note to a neighbouring span of the source, or use `section` |
 | `validate`: placeholder TODO | Fill or delete the entry |
 | `validate`: subject does not match | You edited the version, or fetched a different one; re-run `template --force` after `fetch` |
 | `reviews` finds nothing right after publish | Index lag; read the record by URI, retry in a few minutes |

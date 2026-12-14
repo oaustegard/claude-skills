@@ -447,7 +447,7 @@ def place(text, tgt):
 def check_quotes(rec, d, ver, errs, warns):
     entry = ver["value"]["source"]["entry"]
     files = {f["path"]: f for f in ver["value"]["source"]["files"]}
-    cache = {}
+    cache, claimed = {}, {}
     items = [(f"checks[{i}]", c) for i, c in enumerate(rec.get("checks", []))] + \
             [(f"findings[{i}]", c) for i, c in enumerate(rec.get("findings", []))]
     for where, it in items:
@@ -468,6 +468,12 @@ def check_quotes(rec, d, ver, errs, warns):
         if fp not in cache:
             with open(safe_path(d, fp), encoding="utf-8") as f:
                 cache[fp] = f.read()
+        key = (fp, ws(tgt["exact"]), ws(tgt.get("prefix", "")), ws(tgt.get("suffix", "")))
+        if key in claimed:
+            warns.append(f"{where}.target: same quote as {claimed[key]}; the reader marks one note per "
+                         f"span and shows this one as 'not placed'. Quote a different span")
+        else:
+            claimed[key] = where
         n = place(cache[fp], tgt)
         if n == 0:
             errs.append(f"{where}.target.exact: not found in {fp} (would show as 'not placed'): "
