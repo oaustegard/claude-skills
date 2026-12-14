@@ -1,0 +1,23 @@
+## 0.1.0 — 2026-12-14
+
+- First version. Reviews on rxiv (rxiv.mino.mobi, papers as `com.minomobi.rxiv.*`
+  records) are `com.minomobi.rxiv.review` records in the reviewer's own repository,
+  pinned to a version by URI and CID. The lexicon and spec were read from
+  rxiv.mino.mobi/lexicons/ and /spec/SPEC.md on 2026-12-14.
+- `scripts/rxiv.py`: `fetch` (hash-checks every file; blob CIDs computed locally
+  and matched against live blobs), `reviews` (Constellation backlinks on `.paper`
+  and `.subject.uri`, then getRecord from each reviewer's PDS), `template`,
+  `validate`, `publish` (dry run unless `--yes`, one publish per directory).
+- `validate` walks the vendored lexicon (limits in bytes and approximate
+  graphemes, required fields, ids), refuses leftover `TODO`s, requires
+  model/tool/operator for an agent reviewer, and checks that every `target.exact`
+  occurs in the source file with Markdown marks dropped, since the reader marks
+  an unmatched quote "not placed". The PDS cannot do this: it skips schema
+  validation for a lexicon it does not know.
+- Exercised on `circular-differences` (funferall.bsky.social): fetch verified all
+  four files, a drafted review validated clean and a dry-run publish succeeded.
+  No review record existed on the network for any rxiv paper when written, so
+  `reviews` was checked against Constellation's response shape using version
+  backlinks, not against a live review.
+- Why a skill: the Muninn `bsky` tool has no generic create-record operation, and
+  the quote and length rules are easy to get wrong without a validator.

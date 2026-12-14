@@ -1,0 +1,92 @@
+{
+  "lexicon": 1,
+  "id": "com.minomobi.rxiv.review",
+  "description": "A review, audit, reproduction or comment on one version of a paper, written in the reviewer's own repository: a record of its own, not a reply (replies are for talk). It is pinned by `subject` (uri and CID) to the exact content read, says what was checked (`scope`, `checks`) and who checked it (`reviewer`: person or agent, which model, who is responsible), and can point into the text (`target`) so a reader shows each note where it applies. Public by construction: there is no confidential review on an open network, so anything the reviewer would not sign does not belong here. A reader finds the reviews of a paper by a backlink index over `paper` and `subject.uri`.",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["subject", "kind", "body", "createdAt"],
+        "properties": {
+          "subject": { "type": "ref", "ref": "com.atproto.repo.strongRef", "description": "The com.minomobi.rxiv.version reviewed, pinned to the content the reviewer read. A review of v1 stays a review of v1." },
+          "paper": { "type": "string", "format": "at-uri", "description": "The com.minomobi.rxiv.paper the version belongs to (the version's own `paper` field), so a reader gathers every version's reviews with one backlink query. Should be present." },
+          "kind": { "type": "string", "maxLength": 64, "knownValues": ["review", "audit", "reproduction", "comment", "endorsement", "erratum", "response"], "description": "`audit`: claims checked against the code. `reproduction`: results recomputed independently. `erratum`: the authors' own correction, written in their repo. `response`: an answer to another review (`respondsTo`), usually the authors'." },
+          "verdict": { "type": "string", "maxLength": 64, "knownValues": ["accept", "minor-revision", "major-revision", "reject", "reproduced", "reproduced-in-part", "not-reproduced", "no-verdict"], "description": "One word, not a score. accept / minor-revision / major-revision / reject for a review; reproduced / reproduced-in-part / not-reproduced for a reproduction." },
+          "reviewer": { "type": "ref", "ref": "#reviewer", "description": "Who reviewed. Required in practice for an agent: what it is, which model, and the person responsible. Absent means the repository's owner, a person, wrote it themselves." },
+          "scope": { "type": "ref", "ref": "#scope", "description": "What the review covered, and as importantly what it did not." },
+          "checks": { "type": "array", "maxLength": 500, "items": { "type": "ref", "ref": "#check" }, "description": "The paper's claims, one by one, each marked checked (and how it came out) or not checked." },
+          "findings": { "type": "array", "maxLength": 500, "items": { "type": "ref", "ref": "#finding" }, "description": "Problems, questions and suggestions, each placeable in the text." },
+          "body": { "type": "string", "maxLength": 100000, "maxGraphemes": 20000, "description": "The review as prose, Pandoc Markdown with TeX math. May be short when `checks` and `findings` carry it." },
+          "respondsTo": { "type": "ref", "ref": "com.atproto.repo.strongRef", "description": "The review this one answers (kind `response`), pinned to the version of it read." },
+          "code": { "type": "ref", "ref": "com.minomobi.rxiv.defs#code", "description": "The commit the reviewer checked against, if they ran anything." },
+          "createdAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "description": "Who wrote the review. For an agent: `kind` agent, `model`, and `operator`, the person who ran it and answers for it.",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 640, "maxGraphemes": 128 },
+        "kind": { "type": "string", "maxLength": 64, "knownValues": ["person", "agent", "group"] },
+        "did": { "type": "string", "format": "did", "description": "The reviewer's own identity, if it has one (an agent with its own account). Usually the repository the record is in." },
+        "model": { "type": "string", "maxLength": 256, "description": "For an agent: the model and version that did the work, as its provider names it." },
+        "tool": { "type": "string", "maxLength": 512, "description": "For an agent: the harness or setup it ran in, and anything it could run (\"Claude Code, with a shell and the paper's code\")." },
+        "operator": { "type": "string", "format": "did", "description": "For an agent: the person responsible for it." },
+        "operatorName": { "type": "string", "maxLength": 640, "maxGraphemes": 128 },
+        "orcid": { "type": "string", "maxLength": 19 },
+        "affiliations": { "type": "array", "maxLength": 8, "items": { "type": "ref", "ref": "com.minomobi.rxiv.defs#affiliation" } },
+        "contribution": { "type": "string", "maxLength": 3000, "maxGraphemes": 300, "description": "Anything else about who did what: \"drafted by the agent, read and signed by its operator\"." }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "covered": { "type": "array", "maxLength": 32, "items": { "type": "string", "maxLength": 64, "knownValues": ["prose", "math", "derivations", "numerics", "code", "rerun", "data", "figures", "citations", "novelty", "reproducibility"] }, "description": "What was looked at. `rerun`: the authors' code was run and its output compared." },
+        "notCovered": { "type": "array", "maxLength": 32, "items": { "type": "string", "maxLength": 64 }, "description": "What was deliberately not looked at, from the same list." },
+        "files": { "type": "array", "maxLength": 512, "items": { "type": "string", "maxLength": 512 }, "description": "The version's files read (paths in `source.files`)." },
+        "method": { "type": "string", "maxLength": 10000, "maxGraphemes": 2000, "description": "How, in a few sentences: what was run, against what, for how long." }
+      }
+    },
+    "check": {
+      "type": "object",
+      "description": "One claim of the paper and what became of it.",
+      "required": ["claim", "status"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "description": "C01 …, or the paper's own label for the claim." },
+        "claim": { "type": "string", "maxLength": 4000, "maxGraphemes": 800, "description": "The claim, quoted or in the reviewer's words." },
+        "status": { "type": "string", "maxLength": 64, "knownValues": ["holds", "fails", "unclear", "not-checked"] },
+        "how": { "type": "string", "maxLength": 4000, "maxGraphemes": 800, "description": "How it was checked: derived by hand, recomputed, rerun, compared with a source." },
+        "target": { "type": "ref", "ref": "#target" },
+        "finding": { "type": "string", "maxLength": 64, "description": "The id of a finding about it." }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "description": "F01, S02 …" },
+        "text": { "type": "string", "maxLength": 10000, "maxGraphemes": 2000, "description": "Pandoc Markdown with TeX math." },
+        "severity": { "type": "string", "maxLength": 64, "knownValues": ["error", "major", "minor", "question", "note"] },
+        "status": { "type": "string", "maxLength": 64, "knownValues": ["open", "addressed", "disputed", "withdrawn"] },
+        "target": { "type": "ref", "ref": "#target", "description": "Where in the text it applies." },
+        "suggestion": { "type": "string", "maxLength": 10000, "maxGraphemes": 2000, "description": "Text to put in place of `target.exact`, when the fix is a rewording." },
+        "anchor": { "type": "string", "maxLength": 256, "description": "Older, coarser form of `target`: a section or figure id." }
+      }
+    },
+    "target": {
+      "type": "object",
+      "description": "A place in one file of the version, by quotation (the W3C Web Annotation text-quote selector): the version is immutable, so a quote stays put. `exact` is the text as it reads, without Markdown markup; for a formula, the TeX of the formula itself. `prefix` and `suffix` (a few words either side) pick one occurrence when the quote repeats.",
+      "properties": {
+        "file": { "type": "string", "maxLength": 512, "description": "Path in `source.files`; absent means the entry." },
+        "exact": { "type": "string", "maxLength": 4000, "maxGraphemes": 800 },
+        "prefix": { "type": "string", "maxLength": 400, "maxGraphemes": 80 },
+        "suffix": { "type": "string", "maxLength": 400, "maxGraphemes": 80 },
+        "section": { "type": "string", "maxLength": 256, "description": "A heading, figure or table id, for a note about the whole of it or when no quote fits." }
+      }
+    }
+  }
+}

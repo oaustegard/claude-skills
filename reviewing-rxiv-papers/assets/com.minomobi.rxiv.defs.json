@@ -1,0 +1,133 @@
+{
+  "lexicon": 1,
+  "id": "com.minomobi.rxiv.defs",
+  "description": "Shared types for rxiv: a paper is a small project directory (source text, figures, data, bibliography) carried by one record, with binary and large files as blobs. Spec: https://rxiv.mino.mobi/spec",
+  "defs": {
+    "author": {
+      "type": "object",
+      "description": "One contributor, in byline order. Only `name` is required: an author need not have an ATProto account. Agents are authors too, and say so with `kind`.",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 640, "maxGraphemes": 128, "description": "As it appears in the byline." },
+        "kind": { "type": "string", "knownValues": ["person", "agent", "group"], "description": "Who or what made the contribution. `agent` is a software agent (e.g. a language model instance); describe it in `contribution`." },
+        "did": { "type": "string", "format": "did", "description": "The author's ATProto identity, if they have one." },
+        "orcid": { "type": "string", "maxLength": 19, "description": "Bare ORCID iD, 0000-0000-0000-0000." },
+        "affiliations": { "type": "array", "maxLength": 8, "items": { "type": "ref", "ref": "#affiliation" } },
+        "roles": { "type": "array", "maxLength": 16, "items": { "type": "string", "knownValues": ["conceptualization", "methodology", "software", "validation", "formal-analysis", "investigation", "data-curation", "writing-original-draft", "writing-review-editing", "visualization", "supervision", "audit", "funding-acquisition"] }, "description": "CRediT roles, kebab-cased; `audit` added for an independent reproduction." },
+        "contribution": { "type": "string", "maxLength": 3000, "maxGraphemes": 300, "description": "What they did, in a sentence." },
+        "corresponding": { "type": "boolean" }
+      }
+    },
+    "affiliation": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 1000, "maxGraphemes": 200 },
+        "ror": { "type": "string", "maxLength": 64, "description": "ROR id, e.g. https://ror.org/05dxps055." },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "description": "Under what terms the version may be reused. One licence covers the record and every file it carries unless a file says otherwise.",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "knownValues": ["CC-BY-4.0", "CC-BY-SA-4.0", "CC0-1.0", "CC-BY-NC-4.0", "MIT", "all-rights-reserved"], "description": "SPDX identifier where one exists." },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "The paper as its author wrote it: a format, an entry file, and the files it reads. A reader renders `entry` from `files`; relative paths in the source (figures, links to other documents) resolve against `files` by `path`.",
+      "required": ["format", "entry", "files"],
+      "properties": {
+        "format": { "type": "string", "maxLength": 64, "knownValues": ["pandoc-markdown", "latex", "markdown", "html"], "description": "How to read the entry and every other file with role `document`. `pandoc-markdown` is Pandoc's Markdown with TeX math ($…$, $$…$$), citations ([@key]), attributes ({#id .class}) and fenced divs (:::). `latex` is a LaTeX source whose \\input and \\includegraphics name paths in `files`." },
+        "entry": { "type": "string", "maxLength": 512, "description": "Path, in `files`, of the main document." },
+        "bibliography": { "type": "string", "maxLength": 512, "description": "Path, in `files`, of the bibliography: a JSON file {\"references\": [#reference, …]}, or a CSL-JSON array, or (format latex) a .bib file. Citation keys in the source are its ids." },
+        "citationStyle": { "type": "string", "maxLength": 64, "knownValues": ["author-year", "numeric", "label"], "description": "How a reader prints a citation. `label` prints the key itself, as [A1] or [Ka1]." },
+        "files": { "type": "array", "minLength": 1, "maxLength": 512, "items": { "type": "ref", "ref": "#file" } }
+      }
+    },
+    "file": {
+      "type": "object",
+      "description": "One file of the paper's directory. Exactly one of `text` (small text files, inline) or `blob` (everything else) is present. A reader must accept either for any role.",
+      "required": ["path", "mimeType"],
+      "properties": {
+        "path": { "type": "string", "maxLength": 512, "description": "Relative POSIX path, no leading slash, no '..'. Unique within the version." },
+        "mimeType": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "maxLength": 64, "knownValues": ["document", "supplement", "figure", "bibliography", "data", "rendering", "review", "style", "other"], "description": "`document`: the entry and anything it \\inputs. `supplement`: a further document a reader may show as its own page (same format as the entry unless mimeType says otherwise). `rendering`: the author's own build of the paper (PDF, HTML), for comparison; never the source of truth. `review`: the record of a review or audit the authors attach themselves." },
+        "title": { "type": "string", "maxLength": 1000, "maxGraphemes": 200, "description": "A label for listings, e.g. 'Supplement G: the full account'." },
+        "text": { "type": "string", "maxLength": 65536, "description": "The file's contents, when it is short text." },
+        "blob": { "type": "blob", "accept": ["*/*"], "maxSize": 50000000 },
+        "sha256": { "type": "string", "maxLength": 64, "description": "Hex SHA-256 of the file's bytes, so a reader can check an inline `text` or a mirrored copy." },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "description": "A figure, lifted from the source so indexes and figure browsers need not parse it. The source is authoritative; this is a projection of it.",
+      "required": ["id", "panels"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "description": "The anchor the source gives the figure, e.g. fig-1." },
+        "label": { "type": "string", "maxLength": 64, "description": "As printed: 'Figure 1'." },
+        "caption": { "type": "string", "maxLength": 20000, "maxGraphemes": 4000, "description": "Plain text." },
+        "panels": { "type": "array", "minLength": 1, "maxLength": 32, "items": { "type": "ref", "ref": "#panel" } }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "maxLength": 512, "description": "Path, in source.files, of the image." },
+        "label": { "type": "string", "maxLength": 2000, "maxGraphemes": 400 },
+        "alt": { "type": "string", "maxLength": 10000, "maxGraphemes": 2000 },
+        "live": { "type": "string", "format": "uri", "description": "An interactive version of this panel: the same view, live, where it can be turned, sliced or re-run." }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "description": "One bibliography entry, by the key the source cites. `text` is a formatted citation for readers that do no formatting; `csl` is CSL-JSON for those that do. `checked` is how far the authors verified it: the honest state of the citation, not decoration.",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 256 },
+        "text": { "type": "string", "maxLength": 10000, "maxGraphemes": 2000, "description": "Formatted citation; may carry *emphasis*." },
+        "csl": { "type": "unknown", "description": "A CSL-JSON item." },
+        "doi": { "type": "string", "maxLength": 256, "description": "Bare DOI, 10.xxxx/…" },
+        "url": { "type": "string", "format": "uri" },
+        "uri": { "type": "string", "format": "at-uri", "description": "If the cited work is itself on ATProto (another rxiv version, say)." },
+        "checked": { "type": "string", "maxLength": 64, "knownValues": ["read", "abstract", "index", "cited", "memory"], "description": "read: the source itself was read. abstract: only its abstract. index: bibliographic details confirmed from a publisher's or index's record. cited: seen only as a citation elsewhere. memory: not yet looked up." },
+        "note": { "type": "string", "maxLength": 10000, "maxGraphemes": 2000, "description": "What the paper takes from it, or how far it was checked." }
+      }
+    },
+    "cite": {
+      "type": "object",
+      "description": "A compact, machine-readable pointer from a version to something it cites, lifted from the bibliography so that a citation graph can be built from the firehose alone.",
+      "properties": {
+        "key": { "type": "string", "maxLength": 256 },
+        "doi": { "type": "string", "maxLength": 256 },
+        "url": { "type": "string", "format": "uri" },
+        "uri": { "type": "string", "format": "at-uri" }
+      }
+    },
+    "code": {
+      "type": "object",
+      "description": "Where the code that produced the paper's numbers lives, pinned. For work whose every number is computed, this is the paper's other half.",
+      "required": ["repo"],
+      "properties": {
+        "repo": { "type": "string", "format": "uri", "description": "A clonable repository: https://tangled.org/…, https://github.com/…, or an at:// repo record." },
+        "commit": { "type": "string", "maxLength": 128 },
+        "path": { "type": "string", "maxLength": 512, "description": "Directory within the repository." },
+        "reproduce": { "type": "string", "maxLength": 2000, "description": "The command that rebuilds the paper from the code." }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "title": { "type": "string", "maxLength": 1000, "maxGraphemes": 200 },
+        "kind": { "type": "string", "maxLength": 64, "knownValues": ["interactive", "home", "data", "code", "discussion", "doi"] }
+      }
+    }
+  }
+}
