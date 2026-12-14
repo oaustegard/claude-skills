@@ -21,3 +21,9 @@
   backlinks, not against a live review.
 - Why a skill: the Muninn `bsky` tool has no generic create-record operation, and
   the quote and length rules are easy to get wrong without a validator.
+
+## [0.1.0] - 2026-12-14
+
+### Added
+
+- write com.minomobi.rxiv.review records for rxiv papers
