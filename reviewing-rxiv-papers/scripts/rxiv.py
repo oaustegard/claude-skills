@@ -10,6 +10,7 @@ Working directory layout (DIR):
 Commands (exit 0 ok, 1 the check failed, 2 usage or network error):
     fetch TARGET --out DIR [--no-blobs]   download a version, verify every hash
     reviews TARGET                        list the reviews a paper already has
+    show AT_URI                           read one record straight from its author's PDS
     template DIR --model M --tool T       write a review.json to fill in
     validate DIR [--online]               schema, placeholders, quote grounding
     publish DIR [--yes] [--as muninn|oskar] [--again]
@@ -256,6 +257,17 @@ def cmd_reviews(a):
         if nc:
             print(f"  not covered: {', '.join(nc)}")
         print()
+    return 0
+
+
+def cmd_show(a):
+    parts = a.uri.split("/")
+    if not a.uri.startswith("at://") or len(parts) != 5:
+        raise RxivError(f"expected at://DID/COLLECTION/RKEY, got: {a.uri}")
+    did, coll, rkey = parts[2:]
+    rec = get_record(pds_of(did), did, coll, rkey)
+    print(f"{rec['uri']}\n{rec['cid']}")
+    print(json.dumps(rec["value"], indent=1, ensure_ascii=False))
     return 0
 
 
@@ -611,6 +623,9 @@ def main(argv=None):
     s = sp.add_parser("reviews")
     s.add_argument("target")
     s.set_defaults(fn=cmd_reviews)
+    s = sp.add_parser("show")
+    s.add_argument("uri")
+    s.set_defaults(fn=cmd_show)
     s = sp.add_parser("template")
     s.add_argument("dir")
     s.add_argument("--model", required=True, help="the model as its provider names it")

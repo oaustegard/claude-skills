@@ -1,3 +1,12 @@
+## 0.1.2 — 2026-12-14
+
+- `show AT_URI` command: reads one record from its author's PDS, so step 9 has a
+  command for the read-back.
+- SKILL.md: defines rxiv, the reader, a note and `section`; splits the target
+  rules in step 5; names where `getRecord`'s URI comes from; gives the
+  subject-mismatch row a repair that does not overwrite the draft. From a read
+  of the skill by an agent that had not seen it.
+
 ## 0.1.1 — 2026-12-14
 
 - `validate` warns when two checks or findings quote the same span. First live
