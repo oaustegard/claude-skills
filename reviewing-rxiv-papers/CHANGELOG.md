@@ -41,6 +41,12 @@
 - Why a skill: the Muninn `bsky` tool has no generic create-record operation, and
   the quote and length rules are easy to get wrong without a validator.
 
+## [0.1.2] - 2026-12-14
+
+### Fixed
+
+- define terms, add show command
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed
