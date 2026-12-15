@@ -39,7 +39,7 @@ Generates comprehensive exploratory data analysis reports using ydata-profiling,
 
 **First use only (~19s):**
 ```bash
-bash /mnt/skills/user/exploring-data/scripts/install_ydata.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/install_ydata.sh
 ```
 
 Creates isolated venv at `/home/claude/.venvs/exploring-data` with:

@@ -2,10 +2,12 @@
 name: extracting-keywords
 description: Extract keywords from documents using YAKE algorithm with support for 34 languages (Arabic to Chinese). Use when users request keyword extraction, key terms, topic identification, content summarization, or document analysis. Includes domain-specific stopwords for AI/ML and life sciences. Optional deeper extraction mode (n=2+n=3 combined) for comprehensive coverage.
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Extracting Keywords
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Extract keywords from text using YAKE (Yet Another Keyword Extractor), an unsupervised statistical keyword extraction algorithm.
 
@@ -107,7 +109,7 @@ kw_extractor = yake.KeywordExtractor(
 
 ```python
 # Load AI/ML stopwords
-with open('/mnt/skills/user/extracting-keywords/assets/stopwords_ai.txt', 'r') as f:
+with open('${CLAUDE_SKILL_DIR}/assets/stopwords_ai.txt', 'r') as f:
     ai_stops = set(line.strip().lower() for line in f)
 
 # Extract with AI stopwords
@@ -127,7 +129,7 @@ For more comprehensive extraction, run both n=2 and n=3 and consolidate results.
 import yake
 
 # Load domain stopwords
-with open('/mnt/skills/user/extracting-keywords/assets/stopwords_ai.txt', 'r') as f:
+with open('${CLAUDE_SKILL_DIR}/assets/stopwords_ai.txt', 'r') as f:
     stops = set(line.strip().lower() for line in f)
 
 # Extract with n=2 (captures focused phrases)

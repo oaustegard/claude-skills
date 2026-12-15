@@ -2,10 +2,12 @@
 name: drawing-with-pycairo
 description: "Draws images, PDF/SVG vector files and animation frames with pycairo, and supplies what cairo lacks: shaped text for Arabic, Indic and other scripts, text along curves, blur/glow/drop shadows, path booleans, stroke-to-outline, and Gouraud-shaded 3D. Use when writing pycairo or cairo drawing code, generative art, custom diagrams or posters rendered in Python, or when cairo output needs non-Latin text, soft effects, merged shapes or shaded surfaces."
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Drawing with pycairo
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Cairo paints paths with solid colours, gradients, mesh gradients and images, and composites them with 20-odd operators. It writes PNG, PDF, SVG and PostScript. It does **not** shape text, filter pixels, combine paths, outline strokes, or do depth. `scripts/cairokit.py` fills each gap; `scripts/selftest.py` exercises all of it. Both were verified on pycairo 1.29.1 / cairo 1.18.0 / Python 3.11.
 
@@ -13,13 +15,13 @@ Cairo paints paths with solid colours, gradients, mesh gradients and images, and
 
 ```bash
 pip install --break-system-packages pycairo numpy uharfbuzz fonttools skia-pathops
-python3 /mnt/skills/user/drawing-with-pycairo/scripts/selftest.py /tmp/cairo-selftest
+python3 ${CLAUDE_SKILL_DIR}/scripts/selftest.py /tmp/cairo-selftest
 ```
 
 The self-test prints the cairo version, whether Pango is usable, per-panel timings, and the path of a 2×2 contact sheet. `Read` that sheet: panel A shows joined Arabic in green next to broken toy-API Arabic in red, B shows four boolean results and an outlined wave, C shows glow and a soft shadow, D shows a smooth-shaded torus. Then:
 
 ```python
-import sys; sys.path.insert(0, "/mnt/skills/user/drawing-with-pycairo/scripts")
+import sys; sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from cairokit import *
 ```
 

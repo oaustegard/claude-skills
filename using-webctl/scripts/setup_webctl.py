@@ -2,7 +2,7 @@
 """
 Setup script for webctl with authenticated proxy support.
 
-Run: python3 /mnt/skills/user/using-webctl/scripts/setup_webctl.py
+Run: python3 scripts/setup_webctl.py   (from the skill folder, the one holding SKILL.md)
 """
 
 import subprocess

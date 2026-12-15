@@ -2,10 +2,12 @@
 name: building-property-tests
 description: Finds correctness bugs by checking code against a simple reference model over generated inputs and operation sequences, then shrinks each failure to a regression test and a fix. Use for "property test this", "model-based testing", "find bugs in this data structure", or a Hypothesis state machine.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Building property tests
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 ## Not for
 
@@ -51,7 +53,12 @@ Rust: `proptest` + `proptest-state-machine`. JS/TS: `fast-check` with `fc.comman
    ```
    Exit 1 names classes below floor or never fired. Fix the generator; do not raise `max_examples`.
 
-5. **Plant bugs.** Own code: `python3 /mnt/skills/user/gating/scripts/mutate.py --target src/x.py -- pytest -q test_props.py`. Installed library: a `MUTANT=<name>` monkeypatch branch (dropped invalidation, off-by-one, missing guard). Count a mutant as caught only on `AssertionError`. A survivor means generation, propagation or assertion is missing — fix and rerun.
+5. **Plant bugs.** Own code, with the `gating` skill (ai-and-reasoning plugin):
+   ```bash
+   D=$(for d in "${CLAUDE_SKILL_DIR}/../gating" ~/.claude/plugins/*/*/*/skills/gating ~/.claude/plugins/*/*/*/*/skills/gating /mnt/skills/*/gating; do [ -f "$d/SKILL.md" ] && { echo "$d"; break; }; done)
+   python3 "$D/scripts/mutate.py" --target src/x.py -- pytest -q test_props.py
+   ```
+   Installed library: a `MUTANT=<name>` monkeypatch branch (dropped invalidation, off-by-one, missing guard). Count a mutant as caught only on `AssertionError`. A survivor means generation, propagation or assertion is missing — fix and rerun.
 
 6. **Triage each failure.** Reproduce it in a plain script outside the harness, then read both subject and model.
 

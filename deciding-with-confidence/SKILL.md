@@ -2,10 +2,12 @@
 name: deciding-with-confidence
 description: "Routes, triages, flags and rates a piece of text with a probability for every option: which department or queue a ticket goes to, which intent a message expresses, whether a yes/no condition holds (is this tool call grounded, should the agent ask first, is the customer angry), and how severe or urgent it is on a rubric, each with a calibrated confidence. Runs Claude Haiku in the request and response shapes of OpenAI's Decisions API, or of TypeSafe's System One API (Jev's), for when no purpose-built decision model is at hand. Use for \"route this ticket\", \"triage these\", \"classify with a confidence\", \"give me a probability that\", \"rate the severity\", \"score against this rubric\", guardrail checks before a tool call, \"a Decisions API without OpenAI\", or a stand-in for Jev."
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Deciding with confidence
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 `scripts/decide.py` takes an OpenAI Decisions API request (`input` plus
 `questions` of type `predicate`, `choice` or `score`) and returns its response
@@ -119,7 +121,7 @@ them. Rewrite the options (distinct, observable criteria) before sampling more.
 
    a. With a transport:
    ```bash
-   S=/mnt/skills/user/deciding-with-confidence/scripts   # or wherever the skill lives
+   S=${CLAUDE_SKILL_DIR}/scripts
    python3 $S/decide.py run request.json            # one low-effort sample
    python3 $S/decide.py run request.json --stack    # three angles, pooled: use when confidence gates an action
    echo '{...}' | python3 $S/decide.py run -
@@ -228,7 +230,7 @@ them. Rewrite the options (distinct, observable criteria) before sampling more.
 Run the tests, then one live request:
 
 ```bash
-python3 -m pytest /mnt/skills/user/deciding-with-confidence/tests -q    # 56 collected, no network
+python3 -m pytest ${CLAUDE_SKILL_DIR}/tests -q    # 56 collected, no network
 echo '{"input":"Nobody can log in since the 2pm deploy.","questions":[{"type":"predicate","name":"outage","instructions":"Is a service down for users?"}]}' \
   | python3 $S/decide.py run -
 ```

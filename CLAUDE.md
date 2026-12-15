@@ -8,7 +8,7 @@ ALWAYS delegate to Gemini via the `invoking-gemini` skill. Do NOT attempt SVG or
 
 ```python
 import sys
-sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
+sys.path.append('invoking-gemini/scripts')  # this repo's copy; run from the repo root
 from gemini_client import generate_image
 
 result = generate_image("Your detailed prompt here", model="image",
@@ -178,7 +178,7 @@ skill wastes tokens. Use `--path=` to scope to the skill or directory you're
 working on, and only widen the scope if the work crosses boundaries.
 
 ```bash
-TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
+TREESIT=/home/user/claude-skills/tree-sitting/scripts/treesit.py  # this checkout's copy
 PY=/home/claude/.venv/bin/python
 
 # Orient on a single skill (the common case)

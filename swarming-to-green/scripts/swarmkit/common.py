@@ -20,15 +20,35 @@ SKILL_DIR = Path(__file__).resolve().parents[2]
 SCHEMA = Path(__file__).resolve().parent / "worker_result.schema.json"
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def find_fanout() -> Path:
     """The headless `claude -p` runner from dispatching-subagents. $SWARM_FANOUT wins; then the
-    sibling skill next to this one (a claude-skills clone or /mnt/skills/user); then the mount."""
-    for p in (os.environ.get("SWARM_FANOUT"),
-              SKILL_DIR.parent / "dispatching-subagents" / "scripts" / "headless_fanout.py",
-              "/mnt/skills/user/dispatching-subagents/scripts/headless_fanout.py"):
-        if p and Path(p).exists():
-            return Path(p)
-    return Path("/mnt/skills/user/dispatching-subagents/scripts/headless_fanout.py")
+    sibling skill next to this one (a claude-skills clone), then a plugin install, then a side-load
+    mount. Raises FileNotFoundError, naming the skill and its plugin, when none is installed."""
+    env = os.environ.get("SWARM_FANOUT")
+    if env and Path(env).exists():
+        return Path(env)
+    sibling = SKILL_DIR.parent / "dispatching-subagents" / "scripts" / "headless_fanout.py"
+    if sibling.exists():
+        return sibling
+    found = find_skill("dispatching-subagents")
+    if found is None:
+        raise FileNotFoundError("runner missing: the dispatching-subagents skill (plugin ai-and-reasoning) is not "
+                                "installed; install it or set $SWARM_FANOUT to its scripts/headless_fanout.py")
+    return found / "scripts" / "headless_fanout.py"
 
 
 @dataclass

@@ -2,11 +2,13 @@
 name: tiling-tree
 description: Exhaustive problem space exploration using the MIT Synthetic Neurobiology "tiling tree" method. Partitions a problem into MECE (Mutually Exclusive, Collectively Exhaustive) subsets recursively via parallel subagents, then evaluates leaf ideas against specified criteria. Use when users say "tiling tree", "tile the solution space", "exhaustively explore approaches to", "what are all the ways to", or request a MECE breakdown of a problem. Requires orchestrating-chat-agents skill.
 metadata:
-  version: 1.1.1
+  version: 1.1.2
   depends_on: orchestrating-chat-agents
 ---
 
 # Tiling Tree
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Implements the MIT Synthetic Neurobiology tiling tree method: recursively partition a problem space into non-overlapping, collectively exhaustive subsets until reaching actionable leaf ideas, then evaluate those leaves.
 
@@ -29,7 +31,7 @@ Requires `orchestrating-chat-agents` skill to be installed. Load it first:
 
 ```python
 import sys
-sys.path.insert(0, '/mnt/skills/user/orchestrating-chat-agents/scripts')
+sys.path.insert(0, '${CLAUDE_SKILL_DIR}/../orchestrating-chat-agents/scripts')
 
 from claude_client import invoke_claude, invoke_parallel, parse_json_response
 ```
@@ -38,10 +40,10 @@ from claude_client import invoke_claude, invoke_parallel, parse_json_response
 
 ```bash
 # Basic usage
-python3 /mnt/skills/user/tiling-tree/scripts/tiling_tree.py "Your problem here"
+python3 ${CLAUDE_SKILL_DIR}/scripts/tiling_tree.py "Your problem here"
 
 # With options
-python3 /mnt/skills/user/tiling-tree/scripts/tiling_tree.py \
+python3 ${CLAUDE_SKILL_DIR}/scripts/tiling_tree.py \
   "How can we record neural activity?" \
   --depth 3 \
   --criteria "impact,novelty,feasibility" \

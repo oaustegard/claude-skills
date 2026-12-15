@@ -14,20 +14,39 @@ import os
 import urllib.error
 import urllib.request
 from collections.abc import Iterable
+from pathlib import Path
+
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
 
 # The flowing skill is the canonical source. Try the package layout first,
-# fall back to the bare module name (legacy materialized layout).
+# fall back to the installed skill, found next to this one, in plugin
+# installs, or in the side-load mounts.
 try:
     from flowing import Flow, StepState, task  # type: ignore
 except ImportError:  # pragma: no cover — defensive only
     import importlib.util as _ilu
     import sys as _sys
-    _SKILL = "/mnt/skills/user/flowing/scripts/flowing.py"
-    if not os.path.exists(_SKILL):
+    _flowing_dir = find_skill("flowing")
+    if _flowing_dir is None or not (_flowing_dir / "scripts" / "flowing.py").is_file():
         raise ImportError(
-            "opening_prs requires the flowing skill at "
-            f"{_SKILL} or `from flowing import ...` on the python path"
+            "opening_prs requires the flowing skill (it ships in the "
+            "environment-and-config plugin) or `from flowing import ...` on "
+            "the python path"
         )
+    _SKILL = str(_flowing_dir / "scripts" / "flowing.py")
     _spec = _ilu.spec_from_file_location("flowing", _SKILL)
     _flow = _ilu.module_from_spec(_spec)
     _sys.modules["flowing"] = _flow

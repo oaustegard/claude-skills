@@ -2,10 +2,12 @@
 name: semantic-grep
 description: In-process semantic search over text files or in-memory strings, using Gemini embeddings via the CF AI Gateway. Use when user wants fuzzy/conceptual search where exact-keyword grep would miss — "sessions discussing regulatory constraints", "code about retry logic", "notes mentioning burnout even if the word isn't there". Complements searching-codebases (regex/AST) and extracting-keywords (YAKE). Do NOT use when an exact string/regex match is what's wanted — grep/rg wins on speed and precision there.
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Semantic Grep
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 jina-grep-style semantic search, done in-process via Python rather than as an external CLI. Embeds query + corpus chunks with `gemini-embedding-2`, ranks by cosine similarity, returns grep-format output.
 
@@ -41,7 +43,7 @@ Direct-API fallback: `GOOGLE_API_KEY` or `GEMINI_API_KEY` env var. No dependenci
 
 ```python
 import sys
-sys.path.insert(0, '/mnt/skills/user/semantic-grep/scripts')
+sys.path.insert(0, '${CLAUDE_SKILL_DIR}/scripts')
 from semantic_grep import semantic_grep, format_grep
 
 # Directory of .txt files

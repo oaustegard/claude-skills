@@ -169,8 +169,9 @@ def main() -> int:
     # Validate tree-sitting can scan the codebase
     if load_cache(codebase) is None:
         print(
-            "ERROR: tree-sitting skill not found. Install it alongside "
-            "mapping-webapp; it supplies the code structure this tool reads.",
+            "ERROR: tree-sitting skill not found (it ships in the code-intelligence "
+            "plugin). Install it alongside mapping-webapp; it supplies the code "
+            "structure this tool reads.",
             file=sys.stderr,
         )
         return 1

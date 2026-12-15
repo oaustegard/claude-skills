@@ -2,10 +2,12 @@
 name: dispatching-subagents
 description: Chooses how to launch subagents from Claude Code (the Agent tool, a Workflow script, or headless claude -p children) and runs a headless fan-out from one background command. Use for "fan this out to 50 agents", "run these tasks in parallel", "launch subagents for each file", "should I spawn agents or write a workflow", "batch this through Haiku", "run claude -p in parallel", "dispatch a task list without the launches eating my context", or before any launch of more than a handful of subagents, where the launching itself is the cost. Covers the parent-turn cost of each mechanism, concurrency ceilings, what context and tools each child gets, effort control, output contracts, a cost ledger, and resume after interruption.
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Dispatching subagents
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Claude Code has three ways to start a subagent. They differ most in what the
 launching costs the parent.
@@ -102,7 +104,7 @@ tests bought nothing past four on the 60-task code-lanes set (`oaustegard/experi
    `system_prompt`, since that is the cacheable part.
 3. **Dry-run.** This prints the first three commands:
    ```bash
-   S=/mnt/skills/user/dispatching-subagents/scripts/headless_fanout.py
+   S=${CLAUDE_SKILL_DIR}/scripts/headless_fanout.py
    python3 $S run tasks.jsonl --work RUN --schema schema.json --dry-run
    ```
    Check `--model`, `--tools` and the `Edit(//...)` rule against the out path.
@@ -236,7 +238,7 @@ task file, and rerun; done tasks are kept.
 
 ```bash
 python3 $S status RUN          # exit 0 only when every task's last attempt is ok
-python3 /mnt/skills/user/dispatching-subagents/scripts/test_headless_fanout.py   # offline, fake claude binary
+python3 ${CLAUDE_SKILL_DIR}/scripts/test_headless_fanout.py   # offline, fake claude binary
 ```
 A bad success is a run where every task passes the schema check but the
 outputs are copies of the example in the prompt, or are empty lists. Read three

@@ -2,10 +2,12 @@
 name: uploading-files
 description: File-upload bridge for Claude Code on the Web. CCotw has no native file mount; this skill creates a throwaway GitHub branch the user can drop files onto via the github.com web UI, then fetches them locally on the next turn. Use when the user wants to upload, share, or send files into the session, or when a task clearly needs files the user has on disk that aren't in the repo.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Uploading Files
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Claude Code on the Web has no file-upload widget and no shared mount. Whenever the user needs to get a file (image, PDF, CSV, doc, archive, anything) into the session, route them through a temporary GitHub branch on the working repo's `origin` remote.
 
@@ -21,12 +23,12 @@ Don't trigger when the file is already in the repo, on a public URL you can fetc
 
 ## Workflow
 
-The script lives at `/mnt/skills/user/uploading-files/scripts/upload.py` once installed. It must be run from inside the working git repo (it uses `origin` and `cwd`).
+The script lives at `${CLAUDE_SKILL_DIR}/scripts/upload.py` once installed. It must be run from inside the working git repo (it uses `origin` and `cwd`).
 
 ### Step 1 — Create the upload branch
 
 ```bash
-python3 /mnt/skills/user/uploading-files/scripts/upload.py init
+python3 ${CLAUDE_SKILL_DIR}/scripts/upload.py init
 ```
 
 This creates `upload-<short-session-id>` on origin (from the default branch) and prints a GitHub upload URL. **Show that URL to the user on its own line, with no surrounding markdown** — no `**bold**`, no `[link](...)`, no backticks. Some chat renderers concatenate trailing punctuation/markup onto the URL when the user clicks it, breaking the branch name. Bare URL only. Then tell them:
@@ -40,7 +42,7 @@ Then stop and wait for the user. Do not pretend they've uploaded.
 After the user confirms the upload:
 
 ```bash
-python3 /mnt/skills/user/uploading-files/scripts/upload.py fetch
+python3 ${CLAUDE_SKILL_DIR}/scripts/upload.py fetch
 ```
 
 This downloads everything on the branch (vs default) into `./.uploads/` (filenames are flattened to basenames) and ensures `.uploads/` is in `.gitignore`. Treat the files in `.uploads/` like any other local input.
@@ -52,7 +54,7 @@ If the script reports "No files on branch yet", the user probably forgot to clic
 When the uploaded files are no longer needed — typically after the work is done and anything worth keeping has been moved into the repo proper, **and before opening a PR** — delete the remote branch:
 
 ```bash
-python3 /mnt/skills/user/uploading-files/scripts/upload.py cleanup
+python3 ${CLAUDE_SKILL_DIR}/scripts/upload.py cleanup
 ```
 
 Local files in `./.uploads/` are kept (they're gitignored). If the user might want them again, leave them; otherwise `rm -rf .uploads` after cleanup.
@@ -60,7 +62,7 @@ Local files in `./.uploads/` are kept (they're gitignored). If the user might wa
 ### Optional — status
 
 ```bash
-python3 /mnt/skills/user/uploading-files/scripts/upload.py status
+python3 ${CLAUDE_SKILL_DIR}/scripts/upload.py status
 ```
 
 Prints the repo, branch name, whether the branch exists on origin, and the upload URL. Useful when you've context-switched and want to recover the URL without recreating the branch.

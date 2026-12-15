@@ -65,12 +65,13 @@ def generate_auth_instructions(
         lines.append("   ```")
         lines.append("")
 
+    featuremap = Path(__file__).resolve().with_name("featuremap.py")
     lines.extend([
         "### After Manual Capture",
         "",
         "Re-run mapping-webapp with `--incremental` to describe the newly captured pages:",
         "```bash",
-        "python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \\",
+        f"python {featuremap} \\",
         "  --app-url <APP_URL> --codebase <CODEBASE> --incremental",
         "```",
     ])

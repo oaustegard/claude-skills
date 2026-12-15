@@ -52,11 +52,38 @@ import sys
 import tempfile
 from pathlib import Path
 
-# Reuse the transcription routing core from the bsky skill. It carries the
-# model registry and the empirical cost/recall Pareto data; don't re-derive it.
-_TRANSCRIBE_CORE = "/mnt/skills/user/browsing-bluesky/scripts"
-_GEMINI_CLIENT_PATH = "/mnt/skills/user/invoking-gemini/scripts"
-_CLAUDE_CLIENT_PATH = "/mnt/skills/user/orchestrating-chat-agents/scripts"
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+def _skill_scripts(name: str) -> str | None:
+    """scripts/ folder of the installed skill `name`, or None when it is not installed."""
+    d = find_skill(name)
+    return str(d / "scripts") if d else None
+
+
+def _warn_missing(skill: str, plugin: str) -> None:
+    """Name the missing skill and its plugin on stderr; callers then return None per the failure policy."""
+    sys.stderr.write(f"[transcribe_pages] the {skill} skill is not installed "
+                     f"(it ships in the {plugin} plugin)\n")
+
+
+# Reuse the transcription routing core from the bsky skill (browsing-bluesky,
+# social-and-lifestyle plugin). It carries the model registry and the empirical
+# cost/recall Pareto data; don't re-derive it. The bsky skill and the two model
+# clients (invoking-gemini and orchestrating-chat-agents, both in the
+# ai-and-reasoning plugin) are located at call time.
 
 _MAX_BYTES = 5 * 1024 * 1024  # Anthropic / Gemini per-image base64 ceiling.
 
@@ -169,8 +196,9 @@ def _transcribe_vision(path: str, model_alias: str, max_tokens: int,
     instead of a downloaded URL. The model registry itself is imported from
     that module so the two stay in sync.
     """
-    if _TRANSCRIBE_CORE not in sys.path:
-        sys.path.insert(0, _TRANSCRIBE_CORE)
+    core = _skill_scripts("browsing-bluesky")
+    if core and core not in sys.path:
+        sys.path.insert(0, core)
     try:
         from image_transcribe import _MODEL_REGISTRY
     except ImportError:
@@ -190,11 +218,14 @@ def _transcribe_vision(path: str, model_alias: str, max_tokens: int,
     data, ctype = fetched
 
     if backend == "gemini":
-        if _GEMINI_CLIENT_PATH not in sys.path:
-            sys.path.insert(0, _GEMINI_CLIENT_PATH)
+        gemini = _skill_scripts("invoking-gemini")
+        if gemini and gemini not in sys.path:
+            sys.path.insert(0, gemini)
         try:
             from gemini_client import invoke_gemini
         except ImportError:
+            if gemini is None:
+                _warn_missing("invoking-gemini", "ai-and-reasoning")
             return None
         try:
             out = invoke_gemini(prompt=prompt, model=model, image_path=path,
@@ -206,11 +237,14 @@ def _transcribe_vision(path: str, model_alias: str, max_tokens: int,
             return None
 
     if backend == "anthropic":
-        if _CLAUDE_CLIENT_PATH not in sys.path:
-            sys.path.insert(0, _CLAUDE_CLIENT_PATH)
+        claude = _skill_scripts("orchestrating-chat-agents")
+        if claude and claude not in sys.path:
+            sys.path.insert(0, claude)
         try:
             from claude_client import invoke_claude
         except ImportError:
+            if claude is None:
+                _warn_missing("orchestrating-chat-agents", "ai-and-reasoning")
             return None
         b64 = base64.standard_b64encode(data).decode("ascii")
         content = [

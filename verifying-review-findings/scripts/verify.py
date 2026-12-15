@@ -254,18 +254,34 @@ def gateway_transport(request: dict) -> dict:
     return ((res.get("result") or {}).get("result") or {}).get("answers") or {}
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def decider_transport(request: dict) -> dict:
     """deciding-with-confidence (Claude Haiku, k samples) in Jev's answer shape."""
     here = Path(__file__).resolve().parent
-    for cand in (here.parent.parent / "deciding-with-confidence" / "scripts",
-                 Path("/mnt/skills/user/deciding-with-confidence/scripts")):
-        if (cand / "decide.py").is_file():
+    sibling = here.parent.parent / "deciding-with-confidence" / "scripts"
+    located = find_skill("deciding-with-confidence")
+    for cand in (sibling, located / "scripts" if located else None):
+        if cand is not None and (cand / "decide.py").is_file():
             sys.path.insert(0, str(cand))
             break
     try:
         import decide  # type: ignore
     except ImportError:
-        raise VerifyError("deciding-with-confidence is not installed next to this skill") from None
+        raise VerifyError("the deciding-with-confidence skill (plugin ai-and-reasoning) is not installed: "
+                          "not next to this skill, in a plugin install or in a side-load mount") from None
     qs = []
     for name, q in request["questions"].items():
         if q["type"] == "noul":

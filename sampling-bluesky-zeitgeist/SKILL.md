@@ -2,12 +2,14 @@
 name: sampling-bluesky-zeitgeist
 description: DEPRECATED - Use browsing-bluesky skill instead. Sample and analyze Bluesky firehose to identify trending topics and content clusters. Use when user asks about "what's happening on Bluesky", "Bluesky trends", "zeitgeist", "firehose analysis", or wants to see real-time topic clusters from the network.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
   deprecated: true
   superseded_by: browsing-bluesky
 ---
 
 # Sampling Bluesky Zeitgeist
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 **⚠️ DEPRECATED: This skill has been consolidated into the `browsing-bluesky` skill.**
 
@@ -34,9 +36,9 @@ cd /home/claude && npm install ws https-proxy-agent 2>/dev/null
 Execute 3 consecutive 10-second samples:
 
 ```bash
-node /mnt/skills/user/sampling-bluesky-zeitgeist/scripts/zeitgeist-sample.js --duration 10 > /home/claude/sample1.json 2>/dev/null
-node /mnt/skills/user/sampling-bluesky-zeitgeist/scripts/zeitgeist-sample.js --duration 10 > /home/claude/sample2.json 2>/dev/null
-node /mnt/skills/user/sampling-bluesky-zeitgeist/scripts/zeitgeist-sample.js --duration 10 > /home/claude/sample3.json 2>/dev/null
+node ${CLAUDE_SKILL_DIR}/scripts/zeitgeist-sample.js --duration 10 > /home/claude/sample1.json 2>/dev/null
+node ${CLAUDE_SKILL_DIR}/scripts/zeitgeist-sample.js --duration 10 > /home/claude/sample2.json 2>/dev/null
+node ${CLAUDE_SKILL_DIR}/scripts/zeitgeist-sample.js --duration 10 > /home/claude/sample3.json 2>/dev/null
 ```
 
 ### 3. Analyze & Build DATA Object
@@ -64,7 +66,7 @@ Group related terms into thematic clusters. For each cluster:
 Copy template and inject DATA:
 
 ```bash
-cp /mnt/skills/user/sampling-bluesky-zeitgeist/assets/zeitgeist-template.html /mnt/user-data/outputs/zeitgeist.html
+cp ${CLAUDE_SKILL_DIR}/assets/zeitgeist-template.html /mnt/user-data/outputs/zeitgeist.html
 ```
 
 Then use str_replace to inject the DATA object:

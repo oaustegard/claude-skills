@@ -8,7 +8,7 @@ description: >-
   perspectives, when context is large and subtasks only need portions, or when
   orchestrating-chat-agents spawns too many redundant subagents.
 metadata:
-  version: 0.4.1
+  version: 0.4.2
   depends_on: []
 ---
 
@@ -31,6 +31,8 @@ Discriminator: do you have a native subagent/Task tool or a workflow command? Ye
 
 # Skill-Aware Orchestration
 
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
+
 Orchestrate complex multi-step tasks through a four-phase pipeline that eliminates
 redundant context processing and reflexive subagent spawning.
 
@@ -50,7 +52,7 @@ redundant context processing and reflexive subagent spawning.
 
 ```python
 import sys
-sys.path.insert(0, "/mnt/skills/user/orchestrating-skills/scripts")
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from orchestrate import orchestrate
 
 result = orchestrate(
@@ -216,8 +218,8 @@ implies storage:
 
 ### Requirements
 
-- `remembering` skill must be installed (`/mnt/skills/user/remembering` or
-  `/home/user/claude-skills/remembering`)
+- `remembering` skill must be installed (side-loaded from muninn-utilities under
+  `/mnt/skills/*/remembering`, or a checkout at `/home/user/claude-skills/remembering`)
 - Turso credentials must be available (auto-detected by the remembering skill)
 - If unavailable, persistence is skipped silently and `memory_ids` returns `[]`
 

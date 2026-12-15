@@ -1,8 +1,8 @@
 ---
 name: developing-preact
-description: Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports. Also use when a Preact page needs accessible widgets: native elements first (dialog, popover, details, select, range), and ui-sdk's 55 Preact components where native falls short (combobox, menu, tabs, tree, toolbar, toast, date picker).
+description: "Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports. Also use when a Preact page needs accessible widgets: native elements first (dialog, popover, details, select, range), and ui-sdk's 55 Preact components where native falls short (combobox, menu, tabs, tree, toolbar, toast, date picker)."
 metadata:
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Preact Developer

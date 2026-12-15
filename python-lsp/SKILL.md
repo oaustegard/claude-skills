@@ -2,10 +2,12 @@
 name: python-lsp
 description: Semantic Python code queries via a stdio LSP client driving pyright-langserver. Provides binding-resolved go-to-definition, find-references, hover types, type diagnostics, file symbol outlines, and project-wide symbol search — name resolution and type inference that tree-sitter and ripgrep cannot do. Use when you need to follow an import to a definition, find all real uses of a symbol (excluding same-named-but-unrelated ones), get an inferred type, surface type errors, outline a file, or search symbols across a project. Triggers on "go to definition", "find references", "what type is", "resolve this symbol", "symbol outline", "find symbol in project", "pyright", "type-check this file".
 metadata:
-  version: 0.3.0
+  version: 0.3.1
 ---
 
 # python-lsp
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 A thin, dependency-free Python client that owns the LSP lifecycle against
 `pyright-langserver --stdio` and exposes high-value semantic queries.
@@ -22,7 +24,7 @@ The client bootstraps pyright on first use. Run the bootstrap explicitly, or
 let `LSPClient` do it via `ensure_pyright()`:
 
 ```sh
-sh /mnt/skills/user/python-lsp/scripts/bootstrap.sh
+sh ${CLAUDE_SKILL_DIR}/scripts/bootstrap.sh
 # or, equivalently, the one-liner it wraps:
 command -v pyright-langserver >/dev/null || uv tool install pyright
 ```
@@ -40,7 +42,7 @@ which may be blocked in locked-down containers. The bootstrap detects node and
 ## Usage: CLI
 
 ```bash
-LSP=/mnt/skills/user/python-lsp/scripts/lsp_client.py
+LSP=${CLAUDE_SKILL_DIR}/scripts/lsp_client.py
 
 python3 $LSP bootstrap                              # ensure pyright installed
 python3 $LSP <root> definition  <file> <line> <col>
@@ -59,7 +61,7 @@ Positions are **zero-based** line/character (LSP spec). `<file>` is relative to
 The `scripts/` module lands on the boot `.pth`, so it is importable directly.
 
 ```python
-import sys; sys.path.insert(0, "/mnt/skills/user/python-lsp/scripts")
+import sys; sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from lsp_client import LSPClient
 
 with LSPClient("/path/to/repo") as c:        # context manager reaps the subprocess
@@ -132,7 +134,7 @@ pyright at the scope verbatim.
 ## Tests
 
 ```bash
-cd /mnt/skills/user/python-lsp
+cd "${CLAUDE_SKILL_DIR}"
 python3 -m pytest tests/test_lsp_client.py -v
 ```
 

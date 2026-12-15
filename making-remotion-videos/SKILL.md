@@ -2,10 +2,12 @@
 name: making-remotion-videos
 description: "Make an MP4 from React components with Remotion, rendered headlessly in this container. Covers project scaffolding with pinned versions, the frame-pure composition contract, the still-frame review loop, rendering with the preinstalled Chromium, and the product demo reel - an app shown inside a phone frame, built from Playwright captures of the real UI. Use for 'Remotion', 'make a video in React', 'demo reel', 'promo video for my app', 'app preview video', 'product video', 'phone mockup video', 'vertical video for social', 'Instagram reel', 'TikTok-format video', 'animated explainer with text and screenshots', or any motion graphics job built from layout, type and UI captures."
 metadata:
-  version: 0.2.5
+  version: 0.2.6
 ---
 
 # Making videos with Remotion
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Remotion renders a React component once per frame in headless Chromium and
 encodes the frames with ffmpeg. The DOM and CSS are the drawing API, so type,
@@ -35,7 +37,7 @@ pre-rendered frame sequence or a native ffmpeg/numpy route does better.
 1. **Scaffold** with pinned versions (all `@remotion/*` packages at one exact
    version, at least two weeks old):
    ```bash
-   bash /mnt/skills/user/making-remotion-videos/scripts/scaffold.sh /path/to/project
+   bash ${CLAUDE_SKILL_DIR}/scripts/scaffold.sh /path/to/project
    ```
    It writes `package.json`, `tsconfig.json`, `src/index.ts`, a hello `Root.tsx`,
    copies the phone and scroll components into `src/`, and runs `npm install`
@@ -44,12 +46,12 @@ pre-rendered frame sequence or a native ffmpeg/numpy route does better.
    modes below.
    ```bash
    cd /path/to/project
-   python3 /mnt/skills/user/making-remotion-videos/scripts/vendor_fonts.py "Instrument Serif:ital@0;1" "DM Sans:wght@400;700"
+   python3 ${CLAUDE_SKILL_DIR}/scripts/vendor_fonts.py "Instrument Serif:ital@0;1" "DM Sans:wght@400;700"
    ```
    Paste the printed `loadFont()` calls into a `theme.ts` that every scene imports.
 3. **Prove the toolchain** before writing scenes:
    ```bash
-   bash /mnt/skills/user/making-remotion-videos/scripts/render.sh still Main out/probe.png 45
+   bash ${CLAUDE_SKILL_DIR}/scripts/render.sh still Main out/probe.png 45
    ```
 4. **Storyboard in writing.** List the scenes with frame durations and one *read*
    each: the single thing the viewer must take away. A caption needs about

@@ -2,10 +2,12 @@
 name: delegating-with-context
 description: Delegates work to a subagent or spawned session by writing only the task, while a PreToolUse hook pages the parent transcript through Jev and appends the chunks that task needs. Use before writing any Agent tool prompt or create_session prompt, and when asked to delegate this, hand this off, use a subagent, spawn an agent, run agents in parallel, or brief a subagent on what we have done so far.
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # Delegating with context
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Writing a background brief for a subagent costs output tokens, generation
 time, and fidelity: exact paths, error strings and numbers get paraphrased or
@@ -27,7 +29,7 @@ tool input exists.
 2. **Preview what the filter would pass.** One call, all tasks at once:
 
    ```bash
-   python3 /mnt/skills/user/delegating-with-context/scripts/preview.py \
+   python3 ${CLAUDE_SKILL_DIR}/scripts/preview.py \
      --task "Write the xr latency note for the follow-up memory" \
      --task "Draft the closing status for both PRs"
    ```
@@ -189,7 +191,7 @@ Or wire it by hand in `.claude/settings.json`, guarded so a missing file exits
 
 ```json
 {"matcher": "Agent|Task|mcp__.*__create_session", "hooks": [{"type": "command", "timeout": 120,
-  "command": "f=/mnt/skills/user/delegating-with-context/scripts/context_hook.py; test -f \"$f\" || exit 0; exec python3 \"$f\""}]}
+  "command": "f=${CLAUDE_SKILL_DIR}/scripts/context_hook.py; test -f \"$f\" || exit 0; exec python3 \"$f\""}]}
 ```
 
 Evidence: with ~20k tokens of selected chunks a fresh subagent found 99/105

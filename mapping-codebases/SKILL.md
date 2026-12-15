@@ -2,10 +2,12 @@
 name: mapping-codebases
 description: DEPRECATED — superseded by tree-sitting. This skill generated persistent _MAP.md files; tree-sitting does the same AST extraction at runtime (~700ms for 250 files) with no artifact to write, commit, or keep in sync. Use tree-sitting for "map this codebase", "explore repo", "understand structure", or any code navigation task. The final working version is archived at release mapping-codebases-v0.8.0.
 metadata:
-  version: 0.9.0
+  version: 0.9.1
 ---
 
 # Mapping Codebases (deprecated)
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Use [tree-sitting](../tree-sitting/SKILL.md) instead.
 
@@ -23,7 +25,7 @@ that walks the tree. Nothing was gained for that.
 ## Replacement commands
 
 ```bash
-TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
+TREESIT=${CLAUDE_SKILL_DIR}/../tree-sitting/scripts/treesit.py
 
 # Was: codemap.py /path/to/repo          → root orientation
 python3 $TREESIT /path/to/repo

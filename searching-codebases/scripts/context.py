@@ -9,6 +9,7 @@ Falls back to a fixed-size context window if tree-sitting is unavailable.
 import os
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
@@ -25,6 +26,20 @@ class CodeContext:
     signature: str | None = None
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 # Lazily initialized tree-sitting cache
 _cache = None
 _cache_root = None
@@ -37,7 +52,10 @@ def _ensure_cache(search_root: str):
         return _cache
 
     try:
-        ts_scripts = "/mnt/skills/user/tree-sitting/scripts"
+        ts_skill = find_skill("tree-sitting")
+        if ts_skill is None:
+            raise ImportError("tree-sitting skill not found; it ships in the code-intelligence plugin")
+        ts_scripts = str(ts_skill / "scripts")
         if ts_scripts not in sys.path:
             sys.path.insert(0, ts_scripts)
         from engine import CodeCache

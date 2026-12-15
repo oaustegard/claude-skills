@@ -2,10 +2,12 @@
 name: invoking-gemini
 description: Invokes Google Gemini models for structured outputs, image generation and editing, text-to-speech narration, multi-modal tasks, and Google-specific features. Use when users request Gemini, image generation or image editing, Gemini TTS or a synthesized voice, structured JSON output, Google API integration, or cost-effective parallel processing.
 metadata:
-  version: 0.12.1
+  version: 0.12.2
 ---
 
 # Invoking Gemini
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Delegate tasks to Google's Gemini models when they offer advantages over Claude.
 
@@ -62,7 +64,7 @@ content.
 
 ```python
 import sys
-sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
+sys.path.append('${CLAUDE_SKILL_DIR}/scripts')
 from gemini_client import generate_image
 
 # Returns {"path", "paths", "caption", "interaction_id"} or None
@@ -245,7 +247,7 @@ lows = list_voices(gender="male", pitch="low")   # library of 2,089 prebuilt voi
 
 ```python
 import sys
-sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
+sys.path.append('${CLAUDE_SKILL_DIR}/scripts')
 from gemini_client import invoke_gemini
 
 response = invoke_gemini(

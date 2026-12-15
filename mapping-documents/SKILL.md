@@ -2,10 +2,12 @@
 name: mapping-documents
 description: Generate navigable semantic maps from PDF documents. Extracts section structure via font analysis, then runs LLM extraction per section for claims, symbols, and dependencies — all page-anchored. Produces _MAP.md (progressive disclosure), .symbols.json (definition index), .anchors.json (claim references), and a _USAGE.md snippet for CLAUDE.md. Use when analyzing papers, specs, or legal docs; when asked to "map this document", "index this PDF", "what does this paper say"; or when a coding agent needs grounded reference material from a PDF source. Analogous to tree-sitting but for prose documents.
 metadata:
-  version: 0.2.0
+  version: 0.2.1
 ---
 
 # Mapping Documents
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Generate `_MAP.md` files providing hierarchical document structure with semantic annotations. Maps show section summaries, typed claims (result/definition/method/caveat/open-question), symbol definitions, and cross-section dependencies — all anchored to page numbers.
 
@@ -21,11 +23,11 @@ pip install pdfplumber anthropic --break-system-packages -q
 
 ```bash
 # Full run (structure + semantic extraction via Claude API)
-python /mnt/skills/user/mapping-documents/scripts/docmap.py paper.pdf \
+python ${CLAUDE_SKILL_DIR}/scripts/docmap.py paper.pdf \
   --out docs/ --genre paper --workers 4
 
 # Structure only (no API calls, no cost)
-python /mnt/skills/user/mapping-documents/scripts/docmap.py paper.pdf \
+python ${CLAUDE_SKILL_DIR}/scripts/docmap.py paper.pdf \
   --out docs/ --structure-only
 ```
 

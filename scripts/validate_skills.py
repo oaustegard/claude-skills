@@ -14,10 +14,11 @@ exactly one SKILL.md per skill directory.
 WHY DIFF-SCOPED BY DEFAULT
 
 A whole-tree gate on a catalogue with pre-existing violations is red on arrival,
-and a check that is always red gets ignored. `controlling-spotify` carries
-`credentials` and `domains` keys outside the allowed set; whether those keys have
-a live consumer is not something CI should decide. So the PR gate asks only "did
-this branch add a violation", and `--all` stays available for the audit. Same
+and a check that is always red gets ignored. So the PR gate asks only "did
+this branch add a violation", and `--all` stays available for the audit. The
+last two pre-existing violations (`controlling-spotify`'s top-level
+`credentials`/`domains`, now under `metadata`, and `developing-preact`'s
+unquoted ": ") were fixed 2026-12-15, after which CI runs `--all` as a gate too. Same
 split as `muninn_utils.ruff_gate` in claude-workspace, for the same reason.
 
 Diagnosed 2026-08-24 and 2026-08-25: an unquoted ": " inside a long description

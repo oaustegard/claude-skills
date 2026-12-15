@@ -2,7 +2,7 @@
 
     pip install --break-system-packages pycairo numpy uharfbuzz fonttools skia-pathops
 
-    import sys; sys.path.insert(0, "/mnt/skills/user/drawing-with-pycairo/scripts")
+    import sys; sys.path.insert(0, "<skill folder>/scripts")   # <skill folder> holds SKILL.md
     from cairokit import *
 """
 from __future__ import annotations

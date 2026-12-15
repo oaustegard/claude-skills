@@ -4,6 +4,7 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DATAFILE="$1"
 MODE="${2:-minimal}"  # default: minimal
 FORMAT="${3:-html}"   # default: html
@@ -13,7 +14,7 @@ OUTPUT_DIR="/mnt/user-data/outputs"
 
 if [ ! -f "$VENV_PYTHON" ]; then
     echo "Error: ydata-profiling not installed"
-    echo "Run: bash /mnt/skills/user/exploring-data/scripts/install_ydata.sh"
+    echo "Run: bash $SCRIPT_DIR/install_ydata.sh"
     exit 1
 fi
 

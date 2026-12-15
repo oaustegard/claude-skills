@@ -10,7 +10,7 @@ description: >-
   audience is the test: if nobody is being taught and the goal is to get
   work done, use exploring-codebases instead.
 metadata:
-  version: 0.4.0
+  version: 0.4.1
   license: CC-BY-4.0
   lineage: >-
     Pedagogical design adapted from DrCatHicks/learning-opportunities
@@ -19,6 +19,8 @@ metadata:
 ---
 
 # Orienting Codebases
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Interactive codebase orientation for the human, not the agent. Same
 tree-sitting + featuring pipeline as exploring-codebases, but synthesizes
@@ -33,9 +35,10 @@ documents. See README.md for design rationale.
 uv venv /home/claude/.venv 2>/dev/null
 uv pip install tree-sitter-language-pack --python /home/claude/.venv/bin/python
 export PYTHON=/home/claude/.venv/bin/python
-export TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
-export GATHER=/mnt/skills/user/featuring/scripts/gather.py
-export COMPOSE=/mnt/skills/user/composing-html/scripts/build.py
+export TREESIT=${CLAUDE_SKILL_DIR}/../tree-sitting/scripts/treesit.py
+export GATHER=${CLAUDE_SKILL_DIR}/../featuring/scripts/gather.py
+D=$(for d in "${CLAUDE_SKILL_DIR}/../composing-html" ~/.claude/plugins/*/*/*/skills/composing-html ~/.claude/plugins/*/*/*/*/skills/composing-html /mnt/skills/*/composing-html; do [ -f "$d/SKILL.md" ] && { echo "$d"; break; }; done)
+export COMPOSE=$D/scripts/build.py
 ```
 
 ### 1. Get the repo

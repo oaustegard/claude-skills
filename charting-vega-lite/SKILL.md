@@ -2,8 +2,10 @@
 name: charting-vega-lite
 description: Create interactive data visualizations using Vega-Lite declarative JSON grammar. Supports 20+ chart types (bar, line, scatter, histogram, boxplot, grouped/stacked variations, etc.) via templates and programmatic builders. Use when users upload data for charting, request specific chart types, or mention visualizations. Produces portable JSON specs with inline data islands that work in Claude artifacts and can be adapted for production.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 ## Overview
 
@@ -40,7 +42,7 @@ Execute this sequence when user uploads data without specifying chart type:
 ### 1. Analyze Data Structure
 
 ```bash
-python /mnt/skills/user/charting-vega-lite/scripts/analyze_data.py /mnt/user-data/uploads/<filename>
+python ${CLAUDE_SKILL_DIR}/scripts/analyze_data.py /mnt/user-data/uploads/<filename>
 ```
 
 **Extract from output:** 
@@ -121,7 +123,7 @@ When user specifies chart type (e.g., "make a bar chart"):
 
 ### 1. Analyze Data
 ```bash
-python /mnt/skills/user/charting-vega-lite/scripts/analyze_data.py /mnt/user-data/uploads/<filename>
+python ${CLAUDE_SKILL_DIR}/scripts/analyze_data.py /mnt/user-data/uploads/<filename>
 ```
 
 ### 2. Validate Chart Fits Data
@@ -195,7 +197,7 @@ Read `online-resources.md` to fetch Vega-Lite docs for advanced features (custom
 
 ```bash
 # 1. Analyze
-python /mnt/skills/user/charting-vega-lite/scripts/analyze_data.py /mnt/user-data/uploads/assay_data.csv
+python ${CLAUDE_SKILL_DIR}/scripts/analyze_data.py /mnt/user-data/uploads/assay_data.csv
 
 # 2. Understand context: Multi-analyte immunoassay
 #    Questions: Which biomarkers strongest? Patterns across samples? Variability?
@@ -210,7 +212,7 @@ python /mnt/skills/user/charting-vega-lite/scripts/analyze_data.py /mnt/user-dat
 # 4. Load data and template
 df = pd.read_csv('/mnt/user-data/uploads/assay_data.csv')
 data = df.to_dict(orient='records')
-template = open('/mnt/skills/user/charting-vega-lite/assets/components/ChartExplorer.jsx').read()
+template = open('${CLAUDE_SKILL_DIR}/assets/components/ChartExplorer.jsx').read()
 
 # 5. Replace placeholders and write
 artifact = template.replace('__DATA__', json.dumps(data)).replace('__CHART_SPECS__', json.dumps(charts))

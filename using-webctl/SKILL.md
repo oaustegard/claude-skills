@@ -2,10 +2,12 @@
 name: using-webctl
 description: Browser automation via webctl CLI in Claude.ai containers with authenticated proxy support. Use when users mention webctl, browser automation, Playwright browsing, web scraping, or headless Chrome in container environments.
 metadata:
-  version: 0.0.2
+  version: 0.0.3
 ---
 
 # Using webctl in Claude.ai Containers
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Browser automation using webctl CLI with automatic proxy authentication handling for Claude.ai's egress-controlled environment.
 
@@ -37,7 +39,7 @@ webctl setup  # Downloads Chromium if needed
 Copy `scripts/auth_proxy.py` to webctl's daemon directory:
 
 ```bash
-cp /mnt/skills/user/using-webctl/scripts/auth_proxy.py \
+cp ${CLAUDE_SKILL_DIR}/scripts/auth_proxy.py \
    /usr/local/lib/python3.12/dist-packages/webctl/daemon/
 ```
 

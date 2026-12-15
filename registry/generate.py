@@ -33,6 +33,7 @@ from registry.schema import Marketplace, PluginEntry
 from scripts.frontmatter_utils import parse_skill_md
 
 REPO = "oaustegard/claude-skills"
+AUTHOR = {"name": "Oskar Austegard", "url": "https://austegard.com"}
 CATEGORIES_FILE = Path(__file__).resolve().parent / "categories.json"
 
 
@@ -76,20 +77,26 @@ def get_skill_version(skill_dir: Path) -> str | None:
 def compute_category_version(skill_dirs: list[Path]) -> str:
     """Compute a category plugin version from its constituent skill versions.
 
-    Uses the highest minor version found across skills, defaulting to 1.0.0.
+    Each field is the sum of that field across the skills (1.0.0 when none has
+    a version). Raising any skill's version, at any level, raises the bundle's
+    version, so `claude plugin update` sees every release. Taking the highest
+    skill version instead missed every bump below the top skill. Removing a
+    skill lowers the sum; bump another skill in the same commit when you do.
     """
-    max_parts = [1, 0, 0]
+    total = [0, 0, 0]
     for sd in skill_dirs:
         v = get_skill_version(sd)
-        if v:
-            try:
-                parts = [int(x) for x in v.split(".")[:3]]
-                while len(parts) < 3:
-                    parts.append(0)
-                max_parts = max(max_parts, parts)
-            except ValueError:
-                continue
-    return ".".join(str(x) for x in max_parts)
+        if not v:
+            continue
+        try:
+            parts = [int(x) for x in v.split(".")[:3]]
+        except ValueError:
+            continue
+        parts += [0] * (3 - len(parts))
+        total = [a + b for a, b in zip(total, parts)]
+    if total == [0, 0, 0]:
+        total = [1, 0, 0]
+    return ".".join(str(x) for x in total)
 
 
 def collect_keywords(skill_dir: Path) -> list[str]:
@@ -174,6 +181,7 @@ def build_plugins_dir(root: Path, categories: dict) -> None:
             "version": compute_category_version(
                 [root / s for s in skill_names]
             ),
+            "author": AUTHOR,
         }
         (plugin_meta_dir / "plugin.json").write_text(
             json.dumps(plugin_json, indent=2) + "\n"
@@ -195,12 +203,44 @@ def standalone_skills(root: Path) -> list[Path]:
     plugin's root hooks/hooks.json and subagents only from its root agents/, and
     installing a bundle should not wire hooks or agents nobody asked for. So any
     skill with hooks/hooks.json or agents/*.md also gets plugins/<skill>/ with
-    those at the plugin root and the skill under skills/. Hook commands reference
+    those at the plugin root. Hook commands reference
     ${CLAUDE_PLUGIN_ROOT}/skills/<skill>/...
+
+    A skill that a category bundle already carries is not copied into its
+    standalone plugin as a skill: installing both would list it twice under two
+    names. The standalone plugin then holds only the hooks and agents, plus the
+    skill folder without SKILL.md under lib/<skill>/ for the hook scripts, and
+    its hook commands are rewritten to ${CLAUDE_PLUGIN_ROOT}/lib/<skill>/...
     """
     return sorted(d for d in root.iterdir()
                   if d.is_dir() and (d / "SKILL.md").exists() and (_ships_hooks(d) or _ships_agents(d))
                   and not is_deprecated(d) and not d.name.startswith("."))
+
+
+def bundled_in(skill: str, categories: dict) -> str | None:
+    """The category bundle that carries `skill`, or None."""
+    for cat_name, cat_info in categories.items():
+        if skill in cat_info["skills"]:
+            return cat_name
+    return None
+
+
+def _ignore_lib(dirpath: str, names: list[str]) -> list[str]:
+    """copytree ignore-callback for lib/<skill>/: the skill minus its SKILL.md and plugin parts."""
+    skip = _ignore_symlinks(dirpath, names)
+    if (Path(dirpath) / "SKILL.md").is_file():
+        skip += [n for n in ("SKILL.md", "hooks", "agents") if n in names]
+    return skip
+
+
+def standalone_description(sd: Path, bundle: str | None) -> str:
+    """Marketplace description of a standalone plugin; says where the skill itself ships."""
+    desc = _frontmatter(sd).get("description", "")
+    if bundle is None:
+        return desc
+    parts = " and ".join(p for p, has in (("hooks", _ships_hooks(sd)), ("subagents", _ships_agents(sd))) if has)
+    return (f"The {parts} of the {sd.name} skill. The skill itself ships in the {bundle} plugin; "
+            f"install that too. {desc}")
 
 
 def build_standalone_plugins(root: Path, categories: dict) -> list[Path]:
@@ -213,13 +253,20 @@ def build_standalone_plugins(root: Path, categories: dict) -> list[Path]:
             continue
         dest = root / "plugins" / sd.name
         (dest / ".claude-plugin").mkdir(parents=True, exist_ok=True)
-        shutil.copytree(sd, dest / "skills" / sd.name, ignore=_ignore_symlinks)
+        bundle = bundled_in(sd.name, categories)
+        if bundle is None:
+            shutil.copytree(sd, dest / "skills" / sd.name, ignore=_ignore_symlinks)
+        elif _ships_hooks(sd):
+            shutil.copytree(sd, dest / "lib" / sd.name, ignore=_ignore_lib)
         for part in ("hooks", "agents"):
             if (sd / part).is_dir():
                 shutil.copytree(sd / part, dest / part, ignore=_ignore_symlinks)
-        meta = _frontmatter(sd)
-        plugin_json = {"name": sd.name, "description": meta.get("description", ""),
-                       "version": get_skill_version(sd) or "0.0.0"}
+        if bundle is not None and (dest / "hooks" / "hooks.json").is_file():
+            hooks_json = dest / "hooks" / "hooks.json"
+            hooks_json.write_text(hooks_json.read_text().replace(
+                f"${{CLAUDE_PLUGIN_ROOT}}/skills/{sd.name}/", f"${{CLAUDE_PLUGIN_ROOT}}/lib/{sd.name}/"))
+        plugin_json = {"name": sd.name, "description": standalone_description(sd, bundle),
+                       "version": get_skill_version(sd) or "0.0.0", "author": AUTHOR}
         (dest / ".claude-plugin" / "plugin.json").write_text(json.dumps(plugin_json, indent=2) + "\n")
         out.append(sd)
     return out
@@ -276,7 +323,7 @@ def build_marketplace(root: Path, categories: dict) -> Marketplace:
             continue
         marketplace.plugins.append(PluginEntry(
             name=sd.name,
-            description=_frontmatter(sd).get("description", ""),
+            description=standalone_description(sd, bundled_in(sd.name, categories)),
             source=f"./plugins/{sd.name}",
             version=get_skill_version(sd) or "0.0.0",
             homepage=f"https://github.com/{REPO}",
