@@ -24,6 +24,12 @@ Changed from 0.5.0:
 - Automatic periphery generation (dilated foreground buffer)
 - Zone-tagged shapes in SVG output (<g> groups)
 
+## [0.7.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.7.0] - 2026-09-09
 
 ### Added

@@ -54,6 +54,12 @@ Initial release.
 - Single flat _FEATURES.md format
 - CI integration example
 
+## [0.4.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.4.0] - 2026-08-22
 
 ### Other

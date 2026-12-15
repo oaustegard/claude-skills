@@ -57,6 +57,12 @@
 - Section header context pointers
 - Parallel execution via orchestrating-agents
 
+## [0.4.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.4.1] - 2026-10-11
 
 ### Other

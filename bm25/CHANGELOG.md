@@ -32,6 +32,12 @@ Initial release. Stateless BM25 search wrapper around xhluca/bm25s.
 
 Empirical basis: [Fly 2026-05-18 — Where AST Helps BM25 (and Where It Doesn't)](https://muninn.austegard.com/perch/fly-2026-05-18-where-ast-helps-bm25-and-where-it-doesnt.html). Token-stream filtering was tested on a Django sample and gave near-identical rankings to plain text indexing, so it isn't worth the complexity in v0.1.
 
+## [0.2.3] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.2.2] - 2026-11-16
 
 ### Fixed
