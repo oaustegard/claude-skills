@@ -2,10 +2,12 @@
 name: mapping-webapp
 description: Generate behavioral/feature documentation for web apps using code-first analysis. Reads source code via tree-sitting to produce _FEATURES.md, with optional visual verification via browser automation. Companion to tree-sitting. Use when documenting app behavior, creating feature inventories, generating behavioral ground truth for agents, or before modifying UI code. Triggers on "map features", "document app behavior", "feature inventory", "what does this app do".
 metadata:
-  version: 0.5.0
+  version: 0.5.1
 ---
 
 # Mapping Webapp
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Generate `_FEATURES.md` files documenting what a web app *does* — screens, flows, states, behavioral invariants. Companion to `tree-sitting`, which surfaces code *structure*.
 
@@ -21,15 +23,15 @@ Generate `_FEATURES.md` files documenting what a web app *does* — screens, flo
 
 ```bash
 # Code-only analysis (no browser needed):
-python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
+python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
   --app-url https://example.com --codebase /path/to/repo --code-only
 
 # Full pipeline (code analysis + selective visual verification):
-python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
+python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
   --app-url https://example.com --codebase /path/to/repo
 
 # Incremental update:
-python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
+python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
   --app-url https://example.com --codebase . --incremental
 ```
 

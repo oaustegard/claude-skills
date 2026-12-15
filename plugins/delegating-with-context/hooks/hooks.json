@@ -7,7 +7,7 @@
           {
             "type": "command",
             "timeout": 120,
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/delegating-with-context/scripts/context_hook.py\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/lib/delegating-with-context/scripts/context_hook.py\""
           }
         ]
       }

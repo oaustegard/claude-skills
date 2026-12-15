@@ -35,6 +35,12 @@ string against extension sets (`df in AUDIO` where `df=="audio"`), so wav→mp3
 returned NO ROUTE. Corrected to compare families to families and extensions to
 extensions.
 
+## [0.1.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.1.1] - 2026-06-20
 
 ### Other

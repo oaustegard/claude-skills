@@ -2,10 +2,12 @@
 name: seeing-images
 description: Augmented vision tools for analyzing images beyond native visual capabilities. Use when tasked with describing images in detail, reproducing images as SVGs, identifying subtle features, comparing image regions, reading degraded text, or any task requiring careful visual inspection. Also use when the image-to-svg skill needs ground truth about colors, shapes, or boundaries.
 metadata:
-  version: 1.0.1
+  version: 1.0.2
 ---
 
 # Seeing Images
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Compensatory vision tools based on blindspots measured by vision diagnostic
 v1-v4 on 2026-03-25. Which model it ran on is not recorded here and it has not
@@ -40,7 +42,7 @@ Measured, not guessed:
 
 ### Setup (one line, every time)
 ```python
-import sys; sys.path.insert(0, '/mnt/skills/user/seeing-images/scripts')
+import sys; sys.path.insert(0, '${CLAUDE_SKILL_DIR}/scripts')
 from see import grid, sample, enhance, edges, histogram, isolate, palette, compare, count_elements, gradient_map, denoise, crop
 ```
 

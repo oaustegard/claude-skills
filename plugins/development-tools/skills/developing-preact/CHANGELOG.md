@@ -2,6 +2,17 @@
 
 All notable changes to the `developing-preact` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.4.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
+### Other
+
+- developing-preact: native elements first, ui-sdk where native falls short
+- developing-preact: clarify ui-sdk asset install in SKILL.md
+
 ## [1.3.2] - 2026-11-30
 
 ### Other

@@ -2,10 +2,12 @@
 name: exploring-data
 description: Exploratory data analysis. Use when users upload .csv/.xlsx/.json/.parquet files or request "explore data", "analyze dataset", "EDA", "profile data". Small files get ydata-profiling HTML/JSON reports; large files (over 200MB or 5M rows) get fixed-memory DuckDB/sketch profiling. Also covers near-duplicate row detection, cross-file key overlap ("can these join?"), dataset drift vs a stored baseline, and time-series profiling.
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Exploring Data
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 ## 0. Route by size FIRST
 
@@ -21,20 +23,20 @@ ls -la <filepath>   # or: wc -l for row estimate
 
 ### 1. Check if installed (instant)
 ```bash
-bash /mnt/skills/user/exploring-data/scripts/check_install.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/check_install.sh
 ```
 Returns: `installed` or `not_installed`
 
 ### 2. Install if needed (one-time, ~19s)
 ```bash
-if [ "$(bash /mnt/skills/user/exploring-data/scripts/check_install.sh)" = "not_installed" ]; then
-    bash /mnt/skills/user/exploring-data/scripts/install_ydata.sh
+if [ "$(bash ${CLAUDE_SKILL_DIR}/scripts/check_install.sh)" = "not_installed" ]; then
+    bash ${CLAUDE_SKILL_DIR}/scripts/install_ydata.sh
 fi
 ```
 
 ### 3. Run analysis (always generates JSON + HTML by default)
 ```bash
-bash /mnt/skills/user/exploring-data/scripts/analyze.sh <filepath> [minimal|full] [html|json]
+bash ${CLAUDE_SKILL_DIR}/scripts/analyze.sh <filepath> [minimal|full] [html|json]
 ```
 
 **Defaults:** minimal + html (also generates JSON)
@@ -45,7 +47,7 @@ bash /mnt/skills/user/exploring-data/scripts/analyze.sh <filepath> [minimal|full
 
 ### 4. If Claude needs to analyze (user asks "what do you think?" etc.)
 ```bash
-python /mnt/skills/user/exploring-data/scripts/summarize_insights.py /mnt/user-data/outputs/eda_report.json
+python ${CLAUDE_SKILL_DIR}/scripts/summarize_insights.py /mnt/user-data/outputs/eda_report.json
 ```
 
 Claude should read the stdout markdown summary, NOT the full JSON report.
@@ -55,7 +57,7 @@ Claude should read the stdout markdown summary, NOT the full JSON report.
 The ydata report is exhaustive but dense; a link to it is a weak deliverable.
 Turn the JSON into a compact dashboard of the findings that matter:
 ```bash
-python3 /mnt/skills/user/exploring-data/scripts/visualize_findings.py \
+python3 ${CLAUDE_SKILL_DIR}/scripts/visualize_findings.py \
     /mnt/user-data/outputs/eda_report.json
 # → /mnt/user-data/outputs/eda_findings.html
 ```
@@ -98,12 +100,12 @@ have, use the sketch snapshot/drift ops in section C.
 
 ### 1. Install deps (idempotent, ~10s first time)
 ```bash
-bash /mnt/skills/user/exploring-data/scripts/install_large.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/install_large.sh
 ```
 
 ### 2. Profile
 ```bash
-python3 /mnt/skills/user/exploring-data/scripts/profile_large.py <file> [--json out.json]
+python3 ${CLAUDE_SKILL_DIR}/scripts/profile_large.py <file> [--json out.json]
 ```
 
 Streams the file through DuckDB: per-column null%, approximate distinct counts

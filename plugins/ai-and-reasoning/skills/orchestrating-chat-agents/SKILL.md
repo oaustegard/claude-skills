@@ -2,7 +2,7 @@
 name: orchestrating-chat-agents
 description: Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects, with parallel calls with a shared cached context, streaming, long-lived conversation threads with cached history, and named agent pools; also delegates to Gemini through the Cloudflare AI Gateway on any surface. Use for multi-perspective analysis, a panel of reviewers, or task decomposition from claude.ai, or for Python code that calls several Claude instances concurrently over the API.
 metadata:
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 ## SURFACE ROUTING — read first
@@ -89,6 +89,8 @@ config, often deliberately a Claude. This routing does not silently repoint them
 
 # Orchestrating Chat Agents
 
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
+
 Formerly `orchestrating-agents` (renamed 2026-10-11, because the old name drew parallel-dispatch
 requests that belong to `dispatching-subagents`).
 
@@ -100,7 +102,7 @@ This skill enables programmatic API invocations for advanced workflows including
 
 ```python
 import sys
-sys.path.append('/mnt/skills/user/orchestrating-chat-agents/scripts')
+sys.path.append('${CLAUDE_SKILL_DIR}/scripts')
 from claude_client import invoke_claude
 
 response = invoke_claude(

@@ -15,10 +15,12 @@ description: >-
   (orienting-codebases); fetching or cloning a repo without analysing it
   (accessing-github-repos, cloning-project).
 metadata:
-  version: 2.6.0
+  version: 2.6.1
 ---
 
 # Exploring Codebases
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Exploratory code analysis for unfamiliar repositories. Orchestrates
 tree-sitting (structural) and featuring (semantic) over a local copy.
@@ -33,8 +35,8 @@ Five numbered steps, in order. Do not skip step 0.
 uv venv /home/claude/.venv 2>/dev/null
 uv pip install tree-sitter --python /home/claude/.venv/bin/python
 export PYTHON=/home/claude/.venv/bin/python
-export TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
-export GATHER=/mnt/skills/user/featuring/scripts/gather.py
+export TREESIT=${CLAUDE_SKILL_DIR}/../tree-sitting/scripts/treesit.py
+export GATHER=${CLAUDE_SKILL_DIR}/../featuring/scripts/gather.py
 ```
 
 If step 2's `--stats` reports `Symbols: 0` on a repo you know contains code,
@@ -163,7 +165,8 @@ multi-word query, which is useful for "what's this codebase actually
 symbol name to feed to `tree-sitting`.
 
 ```bash
-BM25=/mnt/skills/user/bm25/scripts/bm25.py
+D=$(for d in "${CLAUDE_SKILL_DIR}/../bm25" ~/.claude/plugins/*/*/*/skills/bm25 ~/.claude/plugins/*/*/*/*/skills/bm25 /mnt/skills/*/bm25; do [ -f "$d/SKILL.md" ] && { echo "$d"; break; }; done)
+BM25=$D/scripts/bm25.py
 
 # Pass multiple queries — index builds once, all queries reuse it
 python3 $BM25 /tmp/$REPO 'auth flow' 'session backend' 'middleware pipeline' \

@@ -43,6 +43,12 @@ JavaScript/TypeScript, C and WGSL. Go is now one of five language references.
 First version, as `hunting-go-bounds-panics`. Go bounds checks listed with
 `-d=ssa/check_bce`, modelled in Z3, and replayed with `go test`.
 
+## [0.3.3] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.3.1] - 2026-11-13
 
 ### Other

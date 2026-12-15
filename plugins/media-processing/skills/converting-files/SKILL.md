@@ -2,10 +2,12 @@
 name: converting-files
 description: Convert a file from one format to another inside the container — documents, images, audio, video. Routes to the right engine (pandoc, LibreOffice, ImageMagick, ffmpeg) by format pair. Triggers on "convert X to Y", "turn this docx into a pdf", "make a gif from this mp4", "md to docx", "batch-convert these images", or any single-file or batch format change where the source and target extensions differ. NOT for editing content (use docx/pptx/xlsx/pdf skills), creating files from scratch, or reading a file you already have in context.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # converting-files
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Four conversion engines are already in this container — `pandoc`, `libreoffice`
 (headless), ImageMagick's `convert`, and `ffmpeg`. The hard part isn't running
@@ -59,12 +61,12 @@ the *source* family.
 ```bash
 # Plan only — print engine + reason + exact command, run nothing. Do this first
 # on an unfamiliar pair to confirm the route before committing.
-python3 /mnt/skills/user/converting-files/scripts/convert.py --plan in.docx out.pdf
+python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py --plan in.docx out.pdf
 
 # Convert.
-python3 /mnt/skills/user/converting-files/scripts/convert.py in.docx out.pdf
-python3 /mnt/skills/user/converting-files/scripts/convert.py notes.md notes.docx
-python3 /mnt/skills/user/converting-files/scripts/convert.py clip.mp4 clip.gif
+python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py in.docx out.pdf
+python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py notes.md notes.docx
+python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py clip.mp4 clip.gif
 
 # Pass engine flags through (everything after OUTPUT goes to the engine):
 python3 .../convert.py photo.png photo.jpg -quality 85         # ImageMagick
@@ -85,7 +87,7 @@ file's failure is visible:
 
 ```bash
 for f in *.png; do
-  python3 /mnt/skills/user/converting-files/scripts/convert.py "$f" "${f%.png}.webp" || echo "FAILED: $f"
+  python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py "$f" "${f%.png}.webp" || echo "FAILED: $f"
 done
 ```
 

@@ -2,10 +2,12 @@
 name: forecasting-reverso
 description: Zero-shot univariate time series forecasting using the Reverso foundation model (NumPy/Numba CPU-only inference). Activate when users provide time series data and request forecasts, predictions, or extrapolations. Supports Reverso Small (550K params). Triggers on "forecast", "predict", "time series", "Reverso", or when tabular data with a temporal dimension needs future-value estimation.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Reverso Time Series Forecasting
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Produce zero-shot univariate time series forecasts using the Reverso foundation model family (arXiv:2602.17634), implemented in NumPy/Numba for CPU-only container execution.
 
@@ -13,8 +15,8 @@ Produce zero-shot univariate time series forecasts using the Reverso foundation 
 
 ```bash
 uv pip install numba --system --break-system-packages
-cp /mnt/skills/user/forecasting-reverso/scripts/reverso.py /home/claude/reverso.py
-cp /mnt/skills/user/forecasting-reverso/scripts/load_checkpoint.py /home/claude/load_checkpoint.py
+cp ${CLAUDE_SKILL_DIR}/scripts/reverso.py /home/claude/reverso.py
+cp ${CLAUDE_SKILL_DIR}/scripts/load_checkpoint.py /home/claude/load_checkpoint.py
 ```
 
 ## Obtaining Weights

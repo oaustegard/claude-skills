@@ -754,6 +754,20 @@ def extract_post_text(posts: list[dict[str, Any]]) -> str:
     return " ".join(p.get("text", "") for p in posts if p.get("text"))
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def extract_keywords(
     text: str,
     top_n: int = 10,
@@ -781,10 +795,12 @@ def extract_keywords(
 
         # Try multiple possible paths for extracting-keywords assets
         possible_paths = [
-            "/mnt/skills/user/extracting-keywords/assets",
             "/home/user/claude-skills/extracting-keywords/assets",
             str(Path(__file__).parent.parent.parent / "extracting-keywords" / "assets")
         ]
+        located = find_skill("extracting-keywords")
+        if located:
+            possible_paths.append(str(located / "assets"))
 
         assets_path = None
         for path in possible_paths:

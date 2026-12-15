@@ -2,10 +2,12 @@
 name: installing-skills
 description: Install skills from github.com/oaustegard/claude-skills into /mnt/skills/user. Use when user mentions "install skills", "load skills", "add skills", "update skills", "refresh skills", or references a skill not currently installed.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Installing Skills
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Install skills from github.com/oaustegard/claude-skills to `/mnt/skills/user`, making them available in the current and future conversations.
 
@@ -14,7 +16,7 @@ Install skills from github.com/oaustegard/claude-skills to `/mnt/skills/user`, m
 Run the installation script:
 
 ```bash
-bash /mnt/skills/user/installing-skills/scripts/install.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/install.sh
 ```
 
 The script:

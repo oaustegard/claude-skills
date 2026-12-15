@@ -2,10 +2,12 @@
 name: verifying-review-findings
 description: "Checks each finding from a code review against the code it cites and keeps only the ones that hold. Drops findings whose quoted code is not in the file, then asks TypeSafe's Jev decision model whether the code shown really has the claimed defect, returning P(confirmed), P(refuted), a severity distribution and whether the proposed fix works. Use for \"verify these review findings\", \"filter false positives from the review\", \"is this bug real\", \"double-check the reviewer's claims\", \"get a second opinion on these findings\", a pre-commit or CI gate that blocks only on confirmed high-severity findings, or a finder-then-verifier review with a different model as the verifier."
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Verifying review findings
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 A model that reviews code for defects also invents them: it misreads a guard
 ten lines up, a loop bound, or a lock the caller holds. This skill splits the
@@ -58,7 +60,7 @@ reading the code yourself.
 
 ## Procedure
 
-Throughout, `V=/mnt/skills/user/verifying-review-findings/scripts/verify.py`.
+Throughout, `V=${CLAUDE_SKILL_DIR}/scripts/verify.py`.
 
 1. **Write the findings as a JSON list.** `file` (relative to the repository
    root) and `code_quote` are required. Copy the quote character for character
@@ -188,8 +190,8 @@ Throughout, `V=/mnt/skills/user/verifying-review-findings/scripts/verify.py`.
 ## Verification
 
 ```bash
-python3 -m pytest /mnt/skills/user/verifying-review-findings/tests -q   # offline, no network
-python3 $V eval /mnt/skills/user/verifying-review-findings/assets/eval.jsonl
+python3 -m pytest ${CLAUDE_SKILL_DIR}/tests -q   # offline, no network
+python3 $V eval ${CLAUDE_SKILL_DIR}/assets/eval.jsonl
 ```
 
 `eval` runs 36 labelled findings (16 real defects, 16 false findings, 4

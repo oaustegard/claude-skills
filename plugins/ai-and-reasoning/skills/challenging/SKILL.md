@@ -2,10 +2,12 @@
 name: challenging
 description: Cross-context adversarial review for deliverables before shipping. Use when producing blog posts, technical recommendations, analysis briefs, code, or any artifact where accuracy matters more than speed. Triggers on "challenge this", "review before shipping", "adversarial pass", "stress test this".
 metadata:
-  version: 0.14.0
+  version: 0.14.1
 ---
 
 # Challenging — Adversarial Review
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Adversarial review before shipping. Three paths, each with distinct trade-offs:
 
@@ -43,7 +45,7 @@ Two-step protocol: a Python helper builds the prompt, you spawn a subagent via t
 
 ```python
 import sys
-sys.path.insert(0, '/mnt/skills/user/challenging/scripts')
+sys.path.insert(0, '${CLAUDE_SKILL_DIR}/scripts')
 from challenger import prepare, parse_response
 
 job = prepare(

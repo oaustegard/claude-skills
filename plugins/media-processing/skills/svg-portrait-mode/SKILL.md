@@ -2,10 +2,12 @@
 name: svg-portrait-mode
 description: 'Portrait Mode for SVGs — foveated vectorization with 4-zone selective detail. Combines vision annotations, MediaPipe segmentation/landmarks, and optional saliency. Like phone portrait mode, but vectorized. Use when vectorizing a portrait or photo where subject detail should outrank background detail.'
 metadata:
-  version: 0.7.0
+  version: 0.7.1
 ---
 
 # SVG Portrait Mode
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Selective simplification: one pipeline pass at high K → zone-aware contour
 simplification → optional per-zone style transforms. Like phone portrait mode,
@@ -165,9 +167,9 @@ Style transforms are string operations with zero computational cost.
 ## Requirements
 
 Cross-skill dependencies:
-- `image-to-svg` pipeline (`/mnt/skills/user/image-to-svg/`)
-- `flowing` DAG runner (`/mnt/skills/user/flowing/`)
-- `seeing-images` (`/mnt/skills/user/seeing-images/`) — for agent's visual inspection
+- `image-to-svg` pipeline (`${CLAUDE_SKILL_DIR}/../image-to-svg/`)
+- `flowing` DAG runner (environment-and-config plugin; image-to-svg's `pipeline.py` locates it)
+- `seeing-images` (`${CLAUDE_SKILL_DIR}/../seeing-images/`) — for agent's visual inspection
 
 Optional MediaPipe models (auto-downloaded on first use):
 - `blaze_face_short_range.tflite` — face detection fallback

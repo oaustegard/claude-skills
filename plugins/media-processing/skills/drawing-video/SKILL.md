@@ -2,10 +2,12 @@
 name: drawing-video
 description: "Turn a short video into a narrated comic strip. Use when the user uploads a video (.mov/.mp4/etc.) and asks to make a comic from it, narrate it, draw it, Attenborough it, storyboard the clip, or otherwise wants a stills-plus-narration comic strip derived from footage. Covers probing and extracting frames, GROUNDING the actual storyline (native Gemini video parse or frame reading), composing narration in a chosen voice, generating comic panels with Gemini image models anchored to the real stills, QA-ing the panels, and compositing a titled strip. Do NOT use for plain video transcoding or trimming (that is processing-video) or for original illustration from a text prompt (that is invoking-gemini)."
 metadata:
-  version: 1.1.1
+  version: 1.1.2
 ---
 
 # drawing-video
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Footage in, narrated comic strip out. Five stages: **probe → ground → narrate → draw → QA/compose**. The hard part is not the drawing; it is not lying about what the footage shows. One stage is a gate.
 
@@ -42,7 +44,14 @@ ffmpeg -v error -i in.mov -vf "scale=480:-2,fps=8" -c:v libx264 -crf 30 -preset 
 ```
 
 ```python
-import sys, base64; sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
+import glob, os, sys, base64
+def find_skill(name):  # next to this skill, then plugin installs, then side-load mounts
+    for pat in ("${CLAUDE_SKILL_DIR}/../" + name, "~/.claude/plugins/*/*/*/skills/" + name,
+                "~/.claude/plugins/*/*/*/*/skills/" + name, "/mnt/skills/*/" + name):
+        for d in sorted(glob.glob(os.path.expanduser(pat))):
+            if os.path.isfile(os.path.join(d, "SKILL.md")):
+                return d
+sys.path.append(find_skill("invoking-gemini") + "/scripts")  # invoking-gemini ships in the ai-and-reasoning plugin
 from gemini_client import get_cf_credentials, _cf_request
 from pathlib import Path
 c = get_cf_credentials()

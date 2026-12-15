@@ -379,8 +379,14 @@ def preflight(ctx: Ctx, a: argparse.Namespace) -> list[str]:
     errs = []
     if not a.fake and not shutil.which("claude"):
         errs.append("`claude` not on PATH")
-    if not a.fake and not find_fanout().exists():
-        errs.append(f"runner missing: {find_fanout()} (set $SWARM_FANOUT or install dispatching-subagents)")
+    if not a.fake:
+        try:
+            runner = find_fanout()
+        except FileNotFoundError as e:
+            errs.append(str(e))
+        else:
+            if not runner.exists():
+                errs.append(f"runner missing: {runner} (set $SWARM_FANOUT or install dispatching-subagents)")
     if not a.fake and not ctx.worker["system_prompt"]:
         errs.append("worker.system_prompt is not set")
     elif ctx.worker["system_prompt"] and not resolve(ctx.root, ctx.worker["system_prompt"]).exists():

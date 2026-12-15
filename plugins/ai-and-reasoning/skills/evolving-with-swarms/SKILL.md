@@ -2,10 +2,12 @@
 name: evolving-with-swarms
 description: Improves a program against an automatic scorer by running rounds of cheap Haiku 5.5 swarms, where each proposer suggests one short idea and one writer per swarm turns the ideas into a new program that is scored and kept in an archive, all metered to a dollar cap through headless claude -p. Use for "evolve this program against my evaluator", "optimize this function's score cheaply", "OpenEvolve-style search on a budget", "AlphaEvolve-style construction search with Haiku", "run a swarm to maximize this score", "search for a better heuristic or construction", or any program whose quality a script can score, when the budget is small. Ships the driver, a gateway with a dollar cap and a usage-window pause, a sandbox hook for model-written code, an example problem and an offline selftest; runs from Claude Code on the web or the desktop.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Evolving with swarms
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Each round, `scripts/evolve.py` runs K swarms in parallel. A swarm is N proposer calls,
 each reading one parent program and one focus x thinking-style prompt and replying with
@@ -101,7 +103,7 @@ Abandon a run mid-way when:
 ## Run
 
 ```bash
-S=/mnt/skills/user/evolving-with-swarms/scripts
+S=${CLAUDE_SKILL_DIR}/scripts
 python3 $S/evolve.py run problem/config.toml --run-dir RUN --seed 1 --cap 1.0 --wall 60 > RUN.log 2>&1
 ```
 

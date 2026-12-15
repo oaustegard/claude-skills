@@ -2,10 +2,12 @@
 name: orchestrating-agents
 description: DEPRECATED, renamed to orchestrating-chat-agents. Kept so existing imports of its scripts keep working; every module here loads the same module from orchestrating-chat-agents. Use orchestrating-chat-agents for parallel Claude calls over the API from claude.ai, and dispatching-subagents for fan-out in Claude Code.
 metadata:
-  version: 0.9.0
+  version: 0.9.1
 ---
 
 # Orchestrating Agents (deprecated)
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Renamed to [orchestrating-chat-agents](../orchestrating-chat-agents/SKILL.md) on 2026-10-11.
 
@@ -27,6 +29,6 @@ fan-out from surfaces with no native subagents, and Gemini delegation.
 | `SendMessage` / `ListAgents` between native subagents | `dispatching-subagents/references/native-messaging.md` |
 | which model or effort a subagent gets | `agent-routing` |
 
-`scripts/` here holds shims, so `sys.path.insert(0, '/mnt/skills/user/orchestrating-agents/scripts')`
+`scripts/` here holds shims, so `sys.path.insert(0, '${CLAUDE_SKILL_DIR}/scripts')`
 followed by `from claude_client import invoke_claude` still works. Point new code at
-`/mnt/skills/user/orchestrating-chat-agents/scripts`.
+`${CLAUDE_SKILL_DIR}/../orchestrating-chat-agents/scripts`.

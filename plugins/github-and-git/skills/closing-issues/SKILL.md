@@ -2,7 +2,7 @@
 name: closing-issues
 description: Close a GitHub issue with a synthesis comment as a flowing graph — validate the synthesis, post the closing comment, close, then run a pluggable callback (e.g. memory store) detached. Use when closing an issue should also capture the LEARNING (not just the diff log) and when the post-close work shouldn't block the close ack.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
   requires: flowing
 ---
 

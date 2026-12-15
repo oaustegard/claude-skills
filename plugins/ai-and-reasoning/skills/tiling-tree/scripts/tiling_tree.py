@@ -14,15 +14,36 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 
 # ── Dependency setup ──────────────────────────────────────────────────────────
 
-sys.path.insert(0, '/mnt/skills/user/orchestrating-chat-agents/scripts')
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+_chat_agents = find_skill("orchestrating-chat-agents")
+if _chat_agents is None:
+    print("ERROR: orchestrating-chat-agents skill (plugin ai-and-reasoning) not found next to this skill, "
+          "in a plugin install or in a side-load mount")
+    sys.exit(1)
+sys.path.insert(0, str(_chat_agents / "scripts"))
 
 try:
     from claude_client import invoke_claude, invoke_parallel, parse_json_response
 except ImportError as e:
-    print(f"ERROR: orchestrating-chat-agents skill not found at /mnt/skills/user/orchestrating-chat-agents/\n{e}")
+    print(f"ERROR: orchestrating-chat-agents skill (plugin ai-and-reasoning) at {_chat_agents} could not be imported\n{e}")
     sys.exit(1)
 
 

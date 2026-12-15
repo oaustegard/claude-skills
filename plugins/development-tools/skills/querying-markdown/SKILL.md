@@ -2,10 +2,12 @@
 name: querying-markdown
 description: Query, filter, and transform Markdown structurally with mq — a jq-like CLI for Markdown. Use to extract headings/sections/code-blocks/links from .md files, build a table of contents, pull code blocks of a given language, slice or reshape LLM prompt/output Markdown, or batch-transform docs. Triggers on "extract sections from this markdown", "get all the code blocks", "jq for markdown", "mq", or any structural query over Markdown that grep/Read can't do cleanly.
 metadata:
-  version: 0.2.0
+  version: 0.2.1
 ---
 
 # querying-markdown
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 `mq` is "jq for Markdown" — it parses a `.md` file into a node stream and lets
 you select, filter, and transform by structure (`.h2`, `.code("rust")`,
@@ -47,7 +49,7 @@ mq is a single static binary, not preinstalled. Install on first use (idempotent
 — exits early if already present, ~1s, no build step):
 
 ```bash
-bash /mnt/skills/user/querying-markdown/scripts/install-mq.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/install-mq.sh
 ```
 
 This drops the pinned `mq` release into `/usr/local/bin`. Override the version

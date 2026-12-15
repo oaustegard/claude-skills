@@ -23,13 +23,35 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-# --- Skill paths (stable in container) ---
+# --- Skill paths ---
 _SKILL_ROOT = Path(__file__).resolve().parent.parent  # image-to-svg/
-_SKILLS_DIR = _SKILL_ROOT.parent                       # /mnt/skills/user/
 
-sys.path.insert(0, str(_SKILLS_DIR / "flowing" / "scripts"))
 
-from flowing import Flow, task
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+# flowing: next to this skill first, then plugin installs, then side-load mounts.
+_flowing_dir = find_skill("flowing")
+if _flowing_dir is not None:
+    sys.path.insert(0, str(_flowing_dir / "scripts"))
+try:
+    from flowing import Flow, task
+except ImportError as _e:
+    raise ImportError(
+        "image-to-svg requires the flowing skill (it ships in the "
+        "environment-and-config plugin)"
+    ) from _e
 
 # --- Mode presets ---
 MODES = {

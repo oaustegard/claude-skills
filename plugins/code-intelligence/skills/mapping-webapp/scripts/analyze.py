@@ -156,12 +156,26 @@ def _read_source_context(codebase: Path, page_path: str, max_chars: int = 15000)
     return "\n\n".join(parts) if parts else "(no readable source files)"
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def _get_api_key() -> str:
     """Retrieve the Anthropic API key."""
     try:
-        cred_path = Path("/mnt/skills/user/api-credentials/scripts")
-        if cred_path.exists():
-            sys.path.insert(0, str(cred_path))
+        cred_skill = find_skill("api-credentials")
+        if cred_skill is not None:
+            sys.path.insert(0, str(cred_skill / "scripts"))
             from credentials import get_anthropic_api_key
             return get_anthropic_api_key()
     except (ImportError, ValueError):
@@ -172,8 +186,8 @@ def _get_api_key() -> str:
         return key
 
     raise ValueError(
-        "No Anthropic API key found. Set ANTHROPIC_API_KEY or configure "
-        "the api-credentials skill."
+        "No Anthropic API key found. Set ANTHROPIC_API_KEY or install and "
+        "configure the api-credentials skill (plugin: environment-and-config)."
     )
 
 

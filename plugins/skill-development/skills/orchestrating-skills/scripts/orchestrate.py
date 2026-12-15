@@ -132,10 +132,27 @@ def _execute(
 # Phase 4+: Persistence via remember skill
 # ---------------------------------------------------------------------------
 
-_REMEMBER_SEARCH_PATHS = [
-    "/mnt/skills/user/remembering",
-    "/home/user/claude-skills/remembering",
-]
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+def _remember_search_paths() -> list[str]:
+    """The checkout fallback first, then wherever the remembering skill is installed."""
+    paths = ["/home/user/claude-skills/remembering"]
+    found = find_skill("remembering")
+    if found is not None:
+        paths.append(str(found))
+    return paths
 
 
 def _persist(
@@ -153,14 +170,15 @@ def _persist(
     """
     # Locate and import remembering scripts
     _remember = None
-    for search_path in _REMEMBER_SEARCH_PATHS:
+    for search_path in reversed(_remember_search_paths()):  # inserted at 0, so the first listed ends up first
         if Path(search_path).exists() and search_path not in sys.path:
             sys.path.insert(0, search_path)
     try:
         from scripts import remember as _remember  # type: ignore[import]
     except ImportError:
         if verbose:
-            print("[orchestrate] remember skill unavailable — skipping persistence", file=sys.stderr)
+            print("[orchestrate] remembering skill not found (side-loaded from muninn-utilities, "
+                  "not in a claude-skills plugin) — skipping persistence", file=sys.stderr)
         return None
 
     # Use LLM to distill the findings into a storable memory

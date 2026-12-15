@@ -51,7 +51,6 @@ def find_engine():
     """Locate tree-sitting engine."""
     candidates = [
         os.path.join(os.path.dirname(os.path.abspath(__file__)), '.'),
-        '/mnt/skills/user/tree-sitting/scripts',
     ]
     for p in candidates:
         if os.path.exists(os.path.join(p, 'engine.py')):

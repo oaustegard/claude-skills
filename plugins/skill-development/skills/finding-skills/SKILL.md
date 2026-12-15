@@ -2,17 +2,19 @@
 name: finding-skills
 description: Discover and load skills on demand from /mnt/skills/user/. Use when you need a capability but don't know which skill provides it, when the boot-emitted skill list is names-only and you need a full description, or when you want to list the catalog. Verbs are list (names only), search (rank by name/description match against a query), and show (emit the full SKILL.md for a named skill).
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Finding Skills
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Skills on disk at `/mnt/skills/user/` are a catalog — too expensive to preload as descriptions in every session's context. This skill is the on-demand accessor, analogous to Anthropic's ToolSearch for MCP tools.
 
 ## Usage
 
 ```bash
-PY=/home/user/.spokes/claude-skills/finding-skills/scripts/skills.py
+PY=${CLAUDE_SKILL_DIR}/scripts/skills.py
 
 # List every skill by name (cheap, ~1.4KB)
 python3 "$PY" list
@@ -24,7 +26,7 @@ python3 "$PY" search "adversarial review"
 python3 "$PY" show challenging
 ```
 
-In a live CCotw session the script lives at `/mnt/skills/user/finding-skills/scripts/skills.py`.
+`show` fills in the `CLAUDE_SKILL_DIR` placeholder of the SKILL.md it prints with that skill's real folder, since a SKILL.md read this way never goes through Claude Code's substitution.
 
 ## When to reach for this
 

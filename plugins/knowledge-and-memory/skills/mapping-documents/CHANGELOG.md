@@ -1,5 +1,11 @@
 # mapping-documents - Changelog
 
+## [0.2.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.2.0] - 2026-10-07
 
 ### Other

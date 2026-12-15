@@ -2,10 +2,12 @@
 name: image-to-svg
 description: Convert raster images (photos, paintings, illustrations, line art) into SVG vector reproductions. Use when the user uploads an image and asks to reproduce, vectorize, trace, or convert it to SVG. Also use when asked to decompose an image into shapes, create an SVG version of a picture, or faithfully reproduce artwork as vector graphics. Handles graphic/line-art inputs (Kandinsky, architectural drawings, ink work) via a compositional pipeline that extracts lines as SVG strokes. Do NOT use for creating original SVG illustrations from text descriptions — only for converting existing raster images.
 metadata:
-  version: 1.9.0
+  version: 1.9.1
 ---
  
 # Image to SVG Reproduction
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
  
 Convert raster images into faithful SVG reproductions using data-driven color quantization and contour extraction. **Never hand-draw shapes from visual interpretation** — always extract geometry from the actual pixel data.
 
@@ -22,7 +24,7 @@ apt-get install -y librsvg2-bin -qq
 
 ```python
 import sys
-sys.path.insert(0, '/mnt/skills/user/image-to-svg/scripts')
+sys.path.insert(0, '${CLAUDE_SKILL_DIR}/scripts')
 from pipeline import image_to_svg
 
 svg, flow = image_to_svg("source.jpg", mode="painting")
@@ -198,7 +200,7 @@ results = image_to_svg_batch("photo.jpg", [
 
 ## Pipeline Architecture
 
-Uses the [flowing](/mnt/skills/user/flowing/SKILL.md) DAG runner. Steps with independent inputs run in parallel.
+Uses the `flowing` DAG runner (environment-and-config plugin; `pipeline.py` locates it). Steps with independent inputs run in parallel.
 
 ### Fill-only pipeline (`pipeline="fill"`)
 
@@ -374,4 +376,4 @@ apt-get install -y librsvg2-bin  # for rsvg-convert
 **Compiled acceleration**: `nn_assign.c` is auto-compiled on first use if `gcc` is available (27x faster label assignment). Falls back to numpy if unavailable.
 
 **Cross-skill dependencies** (resolved automatically by pipeline.py):
-- [flowing](/mnt/skills/user/flowing/SKILL.md) — DAG workflow runner
+- `flowing` (environment-and-config plugin) — DAG workflow runner

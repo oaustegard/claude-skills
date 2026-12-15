@@ -1,5 +1,9 @@
 {
   "name": "media-processing",
   "description": "Image manipulation, video/audio processing, file format conversion, SVG conversion, and computer vision augmentation.",
-  "version": "2.3.0"
+  "version": "5.42.22",
+  "author": {
+    "name": "Oskar Austegard",
+    "url": "https://austegard.com"
+  }
 }

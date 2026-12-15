@@ -2,10 +2,12 @@
 name: hunting-failing-inputs
 description: Finds inputs that make a parser, decoder or WGSL compute shader index out of bounds or overflow, using Z3. Use for "can this crash", "find an input that breaks this", or when fuzzing found nothing on code that reads untrusted bytes.
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Hunting failing inputs
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 A **trap** is an operation with a precondition the input can break: an index
 in range, a slice end within the length, a non-zero divisor, a sum that must
@@ -29,7 +31,7 @@ input cannot build, or returns `unknown` twice.
 
 ```bash
 python3 -m pip install z3-solver tree-sitter-language-pack
-SKILL=/mnt/skills/user/hunting-failing-inputs
+SKILL=${CLAUDE_SKILL_DIR}
 python3 $SKILL/scripts/selftest.py   # optional: SKIP means a missing toolchain, not a pass
 ```
 

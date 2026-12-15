@@ -31,11 +31,37 @@ rather than raising, so the caller can degrade gracefully.
 import base64
 import sys
 import urllib.request
+from pathlib import Path
 
-# Defer Anthropic + Gemini client imports to call-time so the module loads
-# cleanly in environments where their dependencies aren't on sys.path.
-_CLAUDE_CLIENT_PATH = "/mnt/skills/user/orchestrating-chat-agents/scripts"
-_GEMINI_CLIENT_PATH = "/mnt/skills/user/invoking-gemini/scripts"
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+def _skill_scripts(name: str) -> str | None:
+    """scripts/ folder of the installed skill `name`, or None when it is not installed."""
+    d = find_skill(name)
+    return str(d / "scripts") if d else None
+
+
+def _warn_missing(skill: str, plugin: str) -> None:
+    """Name the missing skill and its plugin on stderr; callers then return None per the failure policy."""
+    sys.stderr.write(f"[image_transcribe] the {skill} skill is not installed "
+                     f"(it ships in the {plugin} plugin)\n")
+
+
+# Anthropic + Gemini clients are located and imported at call time so the
+# module loads cleanly in environments where those skills are not installed.
 
 # Model aliases → backend + model identifier. The backend tag selects the
 # routing path (Anthropic Messages API vs. Gemini via Cloudflare AI Gateway).
@@ -106,11 +132,14 @@ def _download(url: str, timeout: float = 15.0) -> tuple[bytes, str] | None:
 
 def _call_anthropic(model: str, data: bytes, ctype: str, max_tokens: int) -> str | None:
     """Anthropic Messages API path."""
-    if _CLAUDE_CLIENT_PATH not in sys.path:
-        sys.path.insert(0, _CLAUDE_CLIENT_PATH)
+    path = _skill_scripts("orchestrating-chat-agents")
+    if path and path not in sys.path:
+        sys.path.insert(0, path)
     try:
         from claude_client import invoke_claude
     except ImportError:
+        if path is None:
+            _warn_missing("orchestrating-chat-agents", "ai-and-reasoning")
         return None
 
     b64 = base64.standard_b64encode(data).decode("ascii")
@@ -134,11 +163,14 @@ def _call_gemini(model: str, data: bytes, ctype: str, max_tokens: int) -> str | 
     Without this the model silently spends output tokens on thinking and
     truncates.
     """
-    if _GEMINI_CLIENT_PATH not in sys.path:
-        sys.path.insert(0, _GEMINI_CLIENT_PATH)
+    path = _skill_scripts("invoking-gemini")
+    if path and path not in sys.path:
+        sys.path.insert(0, path)
     try:
         from gemini_client import invoke_gemini
     except ImportError:
+        if path is None:
+            _warn_missing("invoking-gemini", "ai-and-reasoning")
         return None
 
     import os as _os

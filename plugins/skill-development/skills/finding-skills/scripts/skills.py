@@ -4,7 +4,9 @@
 Verbs:
   list                    Print every skill name, one per line.
   search <query>          Print ranked name+description matches (tab-separated).
-  show <name>             Print full SKILL.md for <name> to stdout.
+  show <name>             Print full SKILL.md for <name> to stdout, with ${CLAUDE_SKILL_DIR}
+                          replaced by that skill's folder (Claude Code only substitutes it
+                          when it loads a SKILL.md itself, not when the file is read here).
 
 Exit codes:
   0 success
@@ -109,7 +111,8 @@ def cmd_show(name: str) -> int:
     if not path.is_file():
         print(f"skill not found: {name}", file=sys.stderr)
         return 1
-    sys.stdout.write(path.read_text(encoding="utf-8", errors="replace"))
+    text = path.read_text(encoding="utf-8", errors="replace")
+    sys.stdout.write(text.replace("${CLAUDE_SKILL_DIR}", os.path.abspath(path.parent)))
     return 0
 
 

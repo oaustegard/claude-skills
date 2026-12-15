@@ -1,5 +1,9 @@
 {
   "name": "knowledge-and-memory",
   "description": "Research methodology, corpus search, persistent memory, iterative workflows, and project knowledge management.",
-  "version": "1.3.0"
+  "version": "4.15.12",
+  "author": {
+    "name": "Oskar Austegard",
+    "url": "https://austegard.com"
+  }
 }

@@ -9,10 +9,12 @@ description: >-
   or needs to understand a codebase's purpose before modifying it. Complements
   tree-sitting (structural) with semantic (why/what-for) layer.
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Featuring
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Generate `_FEATURES.md` files — top-down documentation of what a codebase **does**,
 organized by feature/capability, anchored to specific source symbols.
@@ -43,7 +45,7 @@ repo while the first succeeded — diagnosed 2026-08-22.)
 For quick structural orientation before running gather.py, use tree-sitting's CLI:
 
 ```bash
-TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
+TREESIT=${CLAUDE_SKILL_DIR}/../tree-sitting/scripts/treesit.py
 
 # Complete tree, sparse detail — see the full shape
 /home/claude/.venv/bin/python $TREESIT /path/to/repo --depth=-1 --detail=sparse
@@ -57,7 +59,7 @@ after all features are understood — not first.
 ### Pass 1: Orientation (quick scan)
 
 ```bash
-/home/claude/.venv/bin/python /mnt/skills/user/featuring/scripts/gather.py /path/to/repo \
+/home/claude/.venv/bin/python ${CLAUDE_SKILL_DIR}/scripts/gather.py /path/to/repo \
   --skip tests,.github,node_modules --source-budget 8000
 ```
 
@@ -246,7 +248,7 @@ Three mechanisms, layered:
 ### 1. Check script (detect drift)
 
 ```bash
-/home/claude/.venv/bin/python /mnt/skills/user/featuring/scripts/check.py /path/to/repo \
+/home/claude/.venv/bin/python ${CLAUDE_SKILL_DIR}/scripts/check.py /path/to/repo \
   [--features _FEATURES.md] [--skip tests,.github]
 ```
 

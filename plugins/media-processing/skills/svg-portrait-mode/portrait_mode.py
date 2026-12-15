@@ -27,12 +27,31 @@ Usage:
 import os
 import sys
 import time
+from pathlib import Path
 
 import cv2
 import numpy as np
 
-# Pipeline imports
-sys.path.insert(0, '/mnt/skills/user/image-to-svg/scripts')
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+# Pipeline imports: the image-to-svg skill, next to this one, in plugin
+# installs, or in the side-load mounts.
+_IMAGE_TO_SVG = find_skill("image-to-svg")
+if _IMAGE_TO_SVG is not None:
+    sys.path.insert(0, str(_IMAGE_TO_SVG / "scripts"))
 
 # Zone constants
 ZONE_BG = 0
@@ -615,7 +634,15 @@ def portrait_mode(image_path,
     Returns:
         (svg_string, stats_dict)
     """
-    from pipeline import configure, detect_background, edge_map, quantize
+    try:
+        from pipeline import configure, detect_background, edge_map, quantize
+    except ImportError:
+        if _IMAGE_TO_SVG is None:
+            raise ImportError(
+                "svg-portrait-mode requires the image-to-svg skill "
+                "(it ships in the media-processing plugin)"
+            ) from None
+        raise
 
     from flowing import Flow
     from flowing import task as flow_task

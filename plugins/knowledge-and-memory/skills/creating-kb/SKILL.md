@@ -2,10 +2,12 @@
 name: creating-kb
 description: Builds a portable, embedding-free knowledgebase from a set of files and delivers it as a self-contained `.skill` bundle (BM25 index + bundled searcher + query protocol). Use when a user wants to turn uploaded files, a folder, or a corpus into a searchable knowledgebase they can hand to any agent — phrased as "make a knowledgebase", "build a KB skill", "package these docs for retrieval", "create a searchable bundle", or references to a `.skill` KB. Also adds files to a delivered KB from the `.skill` alone, without the original source files. The output runs anywhere with Node or Python — no model, no install, no network. Distinct from `bm25` (ephemeral in-session search) and `building-github-index` (markdown project-knowledge index).
 metadata:
-  version: 0.3.0
+  version: 0.3.1
 ---
 
 # creating-kb
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Turn a pile of files into a **portable, deployable knowledgebase**. The output
 is a `.skill` bundle — an ordinary zip — containing a BM25 inverted index, the
@@ -20,7 +22,7 @@ and the in-browser packer. Build with the bundled script; do not hand-roll the
 index.
 
 ```
-SCRIPTS=/mnt/skills/user/creating-kb/scripts
+SCRIPTS=${CLAUDE_SKILL_DIR}/scripts
 node $SCRIPTS/build_lexkb.js CORPUS_DIR --out /tmp/kb --name my-kb --zip
 ```
 
@@ -40,7 +42,7 @@ from the same scripts) that runs entirely client-side.
 ### 2. Build the bundle
 
 ```bash
-SCRIPTS=/mnt/skills/user/creating-kb/scripts
+SCRIPTS=${CLAUDE_SKILL_DIR}/scripts
 node $SCRIPTS/build_lexkb.js /mnt/user-data/uploads \
   --out /tmp/kb --name my-kb --zip \
   --source "human description of the corpus"
@@ -110,7 +112,7 @@ leaves existing entries alone, because the searcher computes term statistics
 when it runs a query.
 
 ```bash
-SCRIPTS=/mnt/skills/user/creating-kb/scripts
+SCRIPTS=${CLAUDE_SKILL_DIR}/scripts
 # a .skill is a zip holding one folder named after the KB
 unzip /mnt/user-data/uploads/my-kb.skill -d /tmp/kb-src
 node $SCRIPTS/build_lexkb.js /mnt/user-data/uploads/new-files \

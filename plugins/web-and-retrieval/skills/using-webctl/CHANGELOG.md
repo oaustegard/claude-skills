@@ -2,6 +2,16 @@
 
 All notable changes to the `using-webctl` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.3] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
+### Other
+
+- Deprecate mapping-codebases; adopt ruff 0.16.0 baseline (#747)
+
 ## [0.0.2] - 2026-05-07
 
 ### Added

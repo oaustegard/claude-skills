@@ -9,7 +9,7 @@ description: >-
   an ephemeral session. Also for snapshotting, restoring or rebuilding that
   environment, and for capturing ad-hoc installs into a reproducible spec.
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Container Layer
@@ -180,7 +180,7 @@ FETCH github:oaustegard/claude-skills /mnt/skills/user
 RUN uv pip install --system pandas numpy requests
 
 # Path config
-RUN echo '/mnt/skills/user/remembering' > /usr/local/lib/python3.12/dist-packages/muninn-remembering.pth
+RUN S=/mnt/skills/user; D=$(ls -d /mnt/skills/*/remembering 2>/dev/null | head -n 1); echo "${D:-$S/remembering}" > /usr/local/lib/python3.12/dist-packages/muninn-remembering.pth
 
 # Custom setup
 ENV MY_VAR=hello
