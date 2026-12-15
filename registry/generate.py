@@ -203,6 +203,27 @@ def standalone_skills(root: Path) -> list[Path]:
                   and not is_deprecated(d) and not d.name.startswith("."))
 
 
+PLUGIN_DESCRIPTION_MAX = 500  # Claude Code rejects longer plugin descriptions
+
+
+def _plugin_description(skill_dir: Path) -> str:
+    """Plugin description for a standalone plugin, at most PLUGIN_DESCRIPTION_MAX chars.
+
+    Uses metadata.plugin_description from SKILL.md when set; otherwise the skill
+    description, cut at the last sentence end that fits (or the last word, with an ellipsis).
+    """
+    fm = _frontmatter(skill_dir)
+    meta = fm.get("metadata") or {}
+    desc = str(meta.get("plugin_description") or fm.get("description", "")).strip()
+    if len(desc) <= PLUGIN_DESCRIPTION_MAX:
+        return desc
+    head = desc[:PLUGIN_DESCRIPTION_MAX]
+    cut = max(head.rfind(". "), head.rfind("; "))
+    if cut > PLUGIN_DESCRIPTION_MAX // 2:
+        return head[:cut].rstrip() + "."
+    return head[:PLUGIN_DESCRIPTION_MAX - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
 def build_standalone_plugins(root: Path, categories: dict) -> list[Path]:
     """Create plugins/<skill>/ for every skill in standalone_skills(); return them."""
     out = []
@@ -217,8 +238,7 @@ def build_standalone_plugins(root: Path, categories: dict) -> list[Path]:
         for part in ("hooks", "agents"):
             if (sd / part).is_dir():
                 shutil.copytree(sd / part, dest / part, ignore=_ignore_symlinks)
-        meta = _frontmatter(sd)
-        plugin_json = {"name": sd.name, "description": meta.get("description", ""),
+        plugin_json = {"name": sd.name, "description": _plugin_description(sd),
                        "version": get_skill_version(sd) or "0.0.0"}
         (dest / ".claude-plugin" / "plugin.json").write_text(json.dumps(plugin_json, indent=2) + "\n")
         out.append(sd)
@@ -276,7 +296,7 @@ def build_marketplace(root: Path, categories: dict) -> Marketplace:
             continue
         marketplace.plugins.append(PluginEntry(
             name=sd.name,
-            description=_frontmatter(sd).get("description", ""),
+            description=_plugin_description(sd),
             source=f"./plugins/{sd.name}",
             version=get_skill_version(sd) or "0.0.0",
             homepage=f"https://github.com/{REPO}",
