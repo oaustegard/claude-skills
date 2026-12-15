@@ -1,8 +1,8 @@
 ---
 name: developing-preact
-description: Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports. Also use when a Preact page needs accessible widgets (dialog, menu, select, combobox, tabs, tooltip, popover, toast, date picker, slider, tree); the skill vendors ui-sdk's 55 components built for Preact.
+description: Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports. Also use when a Preact page needs accessible widgets: native elements first (dialog, popover, details, select, range), and ui-sdk's 55 Preact components where native falls short (combobox, menu, tabs, tree, toolbar, toast, date picker).
 metadata:
-  version: 1.3.2
+  version: 1.4.0
 ---
 
 # Preact Developer
@@ -28,7 +28,7 @@ Trigger this skill when working on:
 - **Web Components** integration projects
 - **Zero-build prototypes** with CDN-based dependencies
 - **Progressive web applications** emphasizing accessibility and performance
-- **Interactive widgets** with keyboard, focus and ARIA requirements (use ui-sdk, below)
+- **Interactive widgets** with keyboard, focus and ARIA requirements (native element first, ui-sdk where native falls short; below)
 
 ## Project Type Decision Tree
 
@@ -189,12 +189,27 @@ Use function components with:
 **Avoid**: Inline styles except for dynamic values impossible to express through utilities.
 **Alternative**: CSS modules or styled-components only when project requires scoped styling.
 
-### Accessible Components (ui-sdk)
+### Accessible Components (native first, then ui-sdk)
 
-For any widget with a WAI-ARIA pattern (dialog, popover, menu, menubar, select,
-combobox, autocomplete, listbox, tabs, tooltip, toast, drawer, date picker,
-slider, tree, toolbar and the rest of 55 components), use ui-sdk instead of
-writing focus traps, arrow-key handling and ARIA by hand.
+For any widget with a WAI-ARIA pattern, use the platform's native element when
+it is sufficient, and ui-sdk only when it is not. Neither path writes focus
+traps, arrow-key handling or ARIA by hand.
+
+Native is sufficient when the Modern Web Guidance guide for the widget
+(GoogleChrome/modern-web-guidance, `skills/modern-web-guidance/guides/`) builds
+it from platform features alone, with that guide's fallback for anything not
+yet Baseline Widely available. Usually native: `<dialog>` (modal, non-modal,
+confirm), `popover` and `popover="hint"` + `interestfor` tooltips,
+anchor-positioned dropdowns, `<details>`/`<summary>` accordions, customizable
+`<select>` (`appearance: base-select`, plain `<select>` as fallback),
+`<input type="range">`, checkbox and switch, `<progress>`/`<meter>`,
+`:user-invalid` validation. In Preact, call `showModal()` through a ref and
+spread new attributes the types don't know yet (`{...{ interestfor: id }}`).
+
+Use ui-sdk when the guide needs scripted keyboard, focus or ARIA work, or no
+native element covers the widget: combobox/autocomplete, menu and menubar,
+toolbar, tabs, tree, toast queue, a date picker richer than
+`<input type="date">`, and the rest of its 55 components.
 
 1. Vendor it: `./scripts/vendor.sh ./vendor --ui-sdk` (adds `preact/compat` and
    `vendor/ui-sdk/`; prints the import map).
