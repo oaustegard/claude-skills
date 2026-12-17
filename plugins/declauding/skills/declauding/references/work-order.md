@@ -49,6 +49,12 @@ reader's.
 - **Two theses.** The work answered two questions, and the post reports both
   because both were done. Pick the one the title names and cut the other to a
   sentence and a link.
+- **The same credits sentence in every post.** *"Oskar Austegard asked for Sky
+  Labeler and its starters…"* A rule to say who did what turned into a frame: a
+  sentence beginning "Oskar asked" appeared in none of 39 posts on the blog from
+  June to September 2026 and in 19 of 53 from October to December. One post cannot
+  show this tell; read the author's last few posts together. Credit a person where
+  their idea or words enter the argument; the byline already says who wrote it.
 - **A title that states the lesson but not the subject.** *"Pages that state a
   corpus's unwritten rules lift a small agent from 84% to 97%"* says what was
   learned and hides what was built or tested (here, rule pages in Unity Catalog's
@@ -105,16 +111,23 @@ that the brief is yours:
    - *Thesis*: one sentence.
    - *Findings*: at most three, ranked, each with the one number that carries it.
    - *Design*: what was built or tested, as it stands.
+   - *Stance*: the author's own judgments about the work, in their own words.
+     The writer has no other source for an opinion.
    - *Limits*: where the result stops holding.
    - *Use it*: what the reader can do with it.
    - *Terms*: each word the reader needs defined.
    - *Links*: the write-up, code and figures.
    Leave dead ends out, or name them in a separate *Ruled out* field the writer may
    cite in a clause.
-2. **Draft.** Give the brief, and the house style guide if one exists (one that
-   says what to write, not only what to avoid), to a
+2. **Draft.** Give the brief, the house style guide if one exists (one that
+   says what to write, not only what to avoid) and the author's voice material
+   to a
    fresh subagent with no other context. It writes the draft and a list of
-   questions about facts it needed and did not have.
+   questions about facts it needed and did not have. The voice material is a
+   sample of the author's writing or a statement of who they are and what they
+   judge by. Without it the writer has the findings and no history, and the
+   draft reads as a competent stranger's: on muninn.austegard.com five of six such
+   drafts ended on the same kind of credits paragraph.
 3. **Answer once.** The author answers the questions in the brief, fixing the brief
    where a question exposes a contradiction in it, and the writer revises.
 4. **Fact-check against the sources**, not against the old draft. The author lists
