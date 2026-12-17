@@ -829,6 +829,31 @@ def scan_reuse(hits: list[dict]) -> list[dict]:
     return out
 
 
+HEAVY_NUMBERS = 4
+_NUMBER_RE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?%?")
+_DATE_RE = re.compile(
+    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:,\s*\d{4})?"
+    r"|\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:\s+\d{4})?"
+    r"|\b\d{4}-\d{2}-\d{2}\b|\b(?:19|20)\d{2}\b")
+
+
+def number_heavy_paragraphs(body: str, min_paras: int = 4,
+                            share: float = 1 / 3) -> tuple[int, int] | None:
+    """(heavy, total) when more than `share` of the prose paragraphs carry
+    HEAVY_NUMBERS or more numbers, else None. Dates do not count as numbers.
+
+    Calibrated on ten blog drafts a cold reader judged to retell the work, and their
+    rewrites (references/work-order.md): the share fell in all ten pairs.
+    It does not separate the two sets on its own; it is a cue to read the
+    paragraphs, not a verdict.
+    """
+    paras = [p for p in re.split(r"\n\s*\n", body) if len(re.findall(r"[A-Za-z]+", p)) > 15]
+    if len(paras) < min_paras:
+        return None
+    heavy = sum(len(_NUMBER_RE.findall(_DATE_RE.sub(" ", p))) >= HEAVY_NUMBERS for p in paras)
+    return (heavy, len(paras)) if heavy / len(paras) > share else None
+
+
 def scan_density(text: str) -> list[dict]:
     out = []
     body = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -926,6 +951,17 @@ def scan_density(text: str) -> list[dict]:
                                 "detect a machine. Read entries 43 to 47, and do not cut these "
                                 "words on sight: references/corpus.md",
                         "match": "corpus-register density"})
+
+    heavy = number_heavy_paragraphs(body)
+    if heavy:
+        n_heavy, n_paras = heavy
+        out.append({"line": 0, "category": "density",
+                    "note": f"{n_heavy} of {n_paras} paragraphs carry {HEAVY_NUMBERS}+ numbers — "
+                            "prose that reads as a lab notebook. In a report or post, keep one or two "
+                            "rounded numbers per claim and move exact figures to a table or the "
+                            "linked write-up. Ten posts that retold the work ran 13-83% such paragraphs "
+                            "(median 64%), their rewrites 0-67% (median 21%): references/work-order.md",
+                    "match": "number-heavy paragraphs"})
 
     lens = [len(s.split()) for s in sentences]
     if len(lens) > 20:

@@ -1,8 +1,8 @@
 ---
 name: declauding
-description: Load it unasked at the start of any task whose deliverable is prose another person will read (PR description, commit message, README, doc, postmortem, blog post, issue or review comment, report, release note, essay), and run it on the draft before it is pushed, posted, published or saved. Draft first without this skill in context, from a positive writing brief if one exists. Also use it for "de-claude", "de-slop", "humanize this", "this reads like AI", "make it sound human", or a voice, tone or register edit. It rewrites model-written constructions (staged reveals, verdict headers, aphoristic closers, "it's not X, it's Y", em-dash drama, forced triads, flat-certainty adverbs, noun stacks, dropped 'that') into plain technical prose and checks the rewrite kept the draft's claims. On an HTML page, artifact or slide deck it also budgets the visual clichés of model-built pages (gradients, glass cards, pulsing dots, fake logos). Not for fiction, poetry, code or quoted text; for adversarial review, use challenging.
+description: Load it unasked at the start of any task whose deliverable is prose another person will read (PR description, commit message, README, doc, postmortem, blog post, issue or review comment, report, release note, essay), and run it on the draft before it is pushed, posted, published or saved. Draft first without this skill in context, from a positive writing brief if one exists. Also use it for "de-claude", "de-slop", "humanize this", "this reads like AI", or a voice, tone or register edit. It rewrites model-written constructions (staged reveals, verdict headers, aphoristic closers, "it's not X, it's Y", forced triads) into plain technical prose, checks the rewrite kept the draft's claims, and on a report by whoever did the work checks it argues the finding instead of retelling the work. On an HTML page, artifact or slide deck it also budgets the visual clichés of model-built pages (gradients, glass cards, fake logos). Not for fiction, poetry, code or quoted text; for adversarial review, use challenging.
 metadata:
-  version: 0.20.1
+  version: 0.21.0
 ---
 
 # Declauding
@@ -151,6 +151,19 @@ not 4a applies), have them draw the argument's outline from the prose alone,
 and compare it with the outline the author meant. A missing branch or a misplaced claim shows where the text
 reads well sentence by sentence and does not hold together as an argument.
 
+**1b. When the draft reports work its author did, check its order.** This is
+the most common case of the rebuild in step 1a. A results
+post, report or experiment PR written by the person or agent who did the work
+tends to follow the order of the work: requests, attempts, bugs, rounds, then the
+result, often in an appended update. Sentence passes do not touch that shape. Read
+`references/work-order.md`: it lists the tells with real specimens and gives the
+check, a prompt for a reader who did not do the work, which returns pass, edit or
+rewrite. An "edit" is cut in place until it describes the thing as it now stands.
+A "rewrite" is rebuilt from a findings brief (thesis, ranked findings, limits, in
+under about 1,000 words) by a context that never saw the draft, then fact-checked
+against the sources. Finish it before step 2: sentence work on a draft you will
+replace is wasted.
+
 **2. Run the mechanical scan** on the draft:
 
 ```
@@ -164,7 +177,8 @@ It flags greppable tells with line numbers and categories, plus four shapes that
 are not lexical: forced triads in both their comma-list and anaphora forms,
 one-line-paragraph beats, fragment runs, and constructions the document uses more
 than once. Outside code fences it also finds arrow chains, bold lines used as
-headings, layout trees and test-matrix tables, repeated words and mixed spelling. The `reuse` block, which lists each construction the draft uses more than once, is the cheapest signal it produces, because a
+headings, layout trees and test-matrix tables, repeated words and mixed spelling. Its `number-heavy paragraphs` line counts paragraphs
+carrying four or more numbers, a cue for step 1b. The `reuse` block, which lists each construction the draft uses more than once, is the cheapest signal it produces, because a
 construction used twice is a habit and counting is free.
 
 The scan makes no judgments, so everything it flags still needs the
@@ -267,6 +281,12 @@ note, read 57 to 60 first.
   move a cell that carries a qualification or a cause into prose beside the
   table. A bulleted list that restates the paragraph above it is a closer
   (entry 12) in list form.
+- The title names the thing that was built, tested or described, then the
+  result. A title that states only the general lesson hides what the piece is
+  about (`references/work-order.md`).
+- Numbers in a report or post: one or two rounded numbers per claim in prose,
+  exact figures in a table or the linked write-up. The scan's `number-heavy
+  paragraphs` line counts paragraphs that carry four or more.
 - Spelling: one standard per document. The author's sample or the document's
   existing spelling decides, and product, API and quoted names keep theirs.
 
