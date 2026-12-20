@@ -1,8 +1,8 @@
 ---
 name: converting-files
-description: Convert a file from one format to another inside the container — documents, images, audio, video. Routes to the right engine (pandoc, LibreOffice, ImageMagick, ffmpeg) by format pair. Triggers on "convert X to Y", "turn this docx into a pdf", "make a gif from this mp4", "md to docx", "batch-convert these images", or any single-file or batch format change where the source and target extensions differ. NOT for editing content (use docx/pptx/xlsx/pdf skills), creating files from scratch, or reading a file you already have in context.
+description: "Convert a file from one format to another inside the container — documents, images, audio, video. Triggers on 'convert X to Y', 'turn this docx into a pdf', 'make a gif from this mp4', 'md to docx', 'batch-convert these images', or any single-file or batch format change where the source and target extensions differ. NOT for editing content (use docx/pptx/xlsx/pdf skills), creating files from scratch, or reading a file you already have in context."
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # converting-files

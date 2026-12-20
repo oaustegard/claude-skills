@@ -1,5 +1,11 @@
 # mapping-documents - Changelog
 
+## [0.2.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (601 to 419 characters).
+
 ## [0.2.1] - 2026-12-15
 
 ### Fixed

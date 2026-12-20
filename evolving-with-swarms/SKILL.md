@@ -1,8 +1,8 @@
 ---
 name: evolving-with-swarms
-description: Improves a program against an automatic scorer by running rounds of cheap Haiku 5.5 swarms, where each proposer suggests one short idea and one writer per swarm turns the ideas into a new program that is scored and kept in an archive, all metered to a dollar cap through headless claude -p. Use for "evolve this program against my evaluator", "optimize this function's score cheaply", "OpenEvolve-style search on a budget", "AlphaEvolve-style construction search with Haiku", "run a swarm to maximize this score", "search for a better heuristic or construction", or any program whose quality a script can score, when the budget is small. Ships the driver, a gateway with a dollar cap and a usage-window pause, a sandbox hook for model-written code, an example problem and an offline selftest; runs from Claude Code on the web or the desktop.
+description: "Improves a program against an automatic scorer with rounds of cheap Haiku 5.5 swarms (proposers suggest ideas, a writer turns them into a new program, an archive keeps the scored ones) under a dollar cap via headless claude -p. Use for 'evolve this program against my evaluator', 'optimize this score cheaply', OpenEvolve- or AlphaEvolve-style search on a small budget."
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # Evolving with swarms

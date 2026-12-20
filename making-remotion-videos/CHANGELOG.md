@@ -2,6 +2,12 @@
 
 All notable changes to the `making-remotion-videos` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.2.7] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (684 to 417 characters).
+
 ## [0.2.6] - 2026-12-15
 
 ### Fixed

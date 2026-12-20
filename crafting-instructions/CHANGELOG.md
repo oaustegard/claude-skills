@@ -2,6 +2,12 @@
 
 All notable changes to the `crafting-instructions` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (617 to 388 characters).
+
 ## [0.5.0] - 2026-09-09
 
 ### Other

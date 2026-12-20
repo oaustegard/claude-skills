@@ -1,16 +1,8 @@
 ---
 name: orienting-codebases
-description: >-
-  Interactive codebase orientation for a HUMAN who wants to learn the code.
-  Runs the same tree-sitting + featuring pipeline as exploring-codebases but
-  synthesizes it into guided exercises and an HTML teaching artifact rather
-  than an analysis document. Use for "orient me to this repo", "teach me
-  this codebase", "walk me through this code", "learning orientation", or
-  when someone wants genuine comprehension rather than a task completed. The
-  audience is the test: if nobody is being taught and the goal is to get
-  work done, use exploring-codebases instead.
+description: "Interactive codebase orientation for a HUMAN who wants to learn the code: runs the tree-sitting and featuring pipeline of exploring-codebases and turns it into guided exercises and an HTML teaching artifact. Use for 'orient me to this repo', 'teach me this codebase', 'walk me through this code', onboarding someone to a repo. If nobody is being taught and the goal is to get work done, use exploring-codebases."
 metadata:
-  version: 0.4.1
+  version: 0.4.2
   license: CC-BY-4.0
   lineage: >-
     Pedagogical design adapted from DrCatHicks/learning-opportunities

@@ -1,8 +1,8 @@
 ---
 name: verifying-review-findings
-description: "Checks each finding from a code review against the code it cites and keeps only the ones that hold. Drops findings whose quoted code is not in the file, then asks TypeSafe's Jev decision model whether the code shown really has the claimed defect, returning P(confirmed), P(refuted), a severity distribution and whether the proposed fix works. Use for \"verify these review findings\", \"filter false positives from the review\", \"is this bug real\", \"double-check the reviewer's claims\", \"get a second opinion on these findings\", a pre-commit or CI gate that blocks only on confirmed high-severity findings, or a finder-then-verifier review with a different model as the verifier."
+description: "Checks each code-review finding against the code it cites: drops findings whose quoted code is not in the file, then asks TypeSafe's Jev model whether the defect is real, with P(confirmed), severity and whether the fix works. Use for 'verify these review findings', 'filter false positives from the review', 'is this bug real', or a gate that blocks only on confirmed high-severity findings."
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # Verifying review findings

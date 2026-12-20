@@ -1,8 +1,8 @@
 ---
 name: orchestrating-chat-agents
-description: Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects, with parallel calls with a shared cached context, streaming, long-lived conversation threads with cached history, and named agent pools; also delegates to Gemini through the Cloudflare AI Gateway on any surface. Use for multi-perspective analysis, a panel of reviewers, or task decomposition from claude.ai, or for Python code that calls several Claude instances concurrently over the API.
+description: "Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects: parallel calls with a shared cached context, streaming, long-lived threads, named agent pools, and Gemini delegation through the Cloudflare AI Gateway. Use for a panel of reviewers, multi-perspective analysis or task decomposition from claude.ai, or Python that calls several Claude instances at once."
 metadata:
-  version: 1.1.2
+  version: 1.1.3
 ---
 
 ## SURFACE ROUTING — read first

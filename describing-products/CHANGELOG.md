@@ -43,6 +43,12 @@ Imported from Steve Ruiz's `product-description` gist
 - Phase 0 reconnaissance points at `tree-sitting` / `exploring-codebases`;
   related-skill note on `featuring`.
 
+## [0.2.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (749 to 535 characters).
+
 ## [0.2.0] - 2026-10-14
 
 ### Other

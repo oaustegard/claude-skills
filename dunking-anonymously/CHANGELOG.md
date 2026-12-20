@@ -2,6 +2,12 @@
 
 All notable changes to the `dunking-anonymously` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.1.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (541 to 334 characters).
+
 ## [0.1.1] - 2026-09-11
 
 ### Other

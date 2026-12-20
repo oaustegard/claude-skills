@@ -2,6 +2,12 @@
 
 All notable changes to the `tree-sitting` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.10.3] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (813 to 427 characters).
+
 ## [0.10.2] - 2026-12-15
 
 ### Fixed

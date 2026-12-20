@@ -1,8 +1,8 @@
 ---
 name: transcribing-images
-description: "Reads the visual content of slides, pages, and images the way a human would, not just their embedded text. Use when a PPTX or PDF has image slides, screenshots, charts, scanned figures, or flattened-to-image layouts that the built-in pptx/pdf skills read as empty; when asked to transcribe, describe, OCR, or extract what is shown in an image, slide deck, or document page; or when embedded-text extraction returned little or nothing from a visually rich file. Triggers on 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart/diagram', .pptx/.pdf/.png/.jpg with visual content."
+description: "Reads what slides, pages and images show, not just their embedded text: image slides, screenshots, charts, scanned figures and flattened layouts that the pptx and pdf skills read as empty. Use for 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart', or when text extraction returned little from a visual file."
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Transcribing Images

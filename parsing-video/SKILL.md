@@ -1,8 +1,8 @@
 ---
 name: parsing-video
-description: "Interpret video content visually by sampling frames into timestamped contact sheets that can be read as images. Use when: user asks what happens in a video; asks to summarize, describe, review, or QA video content or footage; asks about scenes, actions, people, or objects in a video; needs a storyboard-style overview of a clip; asks to find where something occurs in a video. Triggers on 'watch this video', 'what's in this video', 'summarize the video', 'describe the footage', 'contact sheet', 'storyboard', 'review this clip', 'find the scene where', 'scene detection', 'shot boundaries', 'detect cuts', 'dwell points'. For converting, trimming, or transcoding video, use processing-video instead."
+description: "Reads a video by sampling frames into timestamped contact sheets, with scene and cut detection. Use for 'watch this video', 'what's in this video', 'summarize the video', 'describe the footage', 'review this clip', 'find the scene where', storyboards, shot boundaries, or QA of video content. For converting, trimming or transcoding use processing-video."
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Parsing Video

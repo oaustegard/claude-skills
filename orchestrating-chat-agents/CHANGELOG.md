@@ -2,6 +2,12 @@
 
 All notable changes to the `orchestrating-chat-agents` skill (formerly `orchestrating-agents`) are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.1.3] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (510 to 422 characters).
+
 ## [1.1.2] - 2026-12-15
 
 ### Fixed

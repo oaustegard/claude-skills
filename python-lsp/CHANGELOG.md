@@ -2,6 +2,12 @@
 
 All notable changes to the `python-lsp` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.3.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (694 to 402 characters).
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed

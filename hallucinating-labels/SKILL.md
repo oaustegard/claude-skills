@@ -1,18 +1,8 @@
 ---
 name: hallucinating-labels
-description: >-
-  Assign items to a CLOSED label vocabulary that is too large to put in a prompt —
-  product taxonomies, category hierarchies, tag vocabularies, routing tables, ICD/SIC-style
-  code lists. A cheap model writes the label it thinks the vocabulary would use, and an
-  embedder snaps that writing onto the nearest legal value, so the schema is never
-  transmitted and the output is always in-vocabulary. Use for "classify these into our
-  taxonomy", "tag these against the existing tag list", "map these queries to categories",
-  "the enum is too big to send", or a Literal/enum that hits a provider cap. NOT for a
-  vocabulary that fits in a prompt — structured output measured 0.701 acc@1 there against
-  this pattern's 0.564. NOT for open-ended labelling with no fixed vocabulary, and not for
-  ranked retrieval over documents (bm25).
+description: "Assigns items to a CLOSED label vocabulary too large to put in a prompt (product taxonomies, category hierarchies, tag lists, ICD/SIC-style code lists): a cheap model writes the label it expects and an embedder snaps it to the nearest legal value, so the schema is never sent. Use for 'classify these into our taxonomy', 'tag these against our tag list', 'the enum is too big to send'. Not for a vocabulary that fits in a prompt."
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # hallucinating-labels

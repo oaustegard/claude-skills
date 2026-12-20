@@ -2,6 +2,12 @@
 
 All notable changes to the `dispatching-subagents` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.4.3] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (727 to 377 characters).
+
 ## [0.4.2] - 2026-12-15
 
 ### Fixed

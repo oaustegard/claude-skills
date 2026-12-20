@@ -1,8 +1,8 @@
 ---
 name: image-to-svg
-description: Convert raster images (photos, paintings, illustrations, line art) into SVG vector reproductions. Use when the user uploads an image and asks to reproduce, vectorize, trace, or convert it to SVG. Also use when asked to decompose an image into shapes, create an SVG version of a picture, or faithfully reproduce artwork as vector graphics. Handles graphic/line-art inputs (Kandinsky, architectural drawings, ink work) via a compositional pipeline that extracts lines as SVG strokes. Do NOT use for creating original SVG illustrations from text descriptions — only for converting existing raster images.
+description: "Converts raster images (photos, paintings, illustrations, line art) into SVG vector reproductions, with a line-extraction pipeline for graphic and line-art inputs. Use when the user uploads an image and asks to vectorize, trace, reproduce or convert it to SVG, or decompose it into shapes. Not for original SVG illustrations from a text description."
 metadata:
-  version: 1.9.1
+  version: 1.9.2
 ---
  
 # Image to SVG Reproduction
