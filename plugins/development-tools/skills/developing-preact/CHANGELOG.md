@@ -2,6 +2,18 @@
 
 All notable changes to the `developing-preact` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.4.2] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [1.4.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (650 to 413 characters).
+
 ## [1.4.1] - 2026-12-15
 
 ### Fixed

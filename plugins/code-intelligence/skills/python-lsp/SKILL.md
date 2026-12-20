@@ -1,8 +1,8 @@
 ---
 name: python-lsp
-description: Semantic Python code queries via a stdio LSP client driving pyright-langserver. Provides binding-resolved go-to-definition, find-references, hover types, type diagnostics, file symbol outlines, and project-wide symbol search — name resolution and type inference that tree-sitter and ripgrep cannot do. Use when you need to follow an import to a definition, find all real uses of a symbol (excluding same-named-but-unrelated ones), get an inferred type, surface type errors, outline a file, or search symbols across a project. Triggers on "go to definition", "find references", "what type is", "resolve this symbol", "symbol outline", "find symbol in project", "pyright", "type-check this file".
+description: "Semantic Python queries through pyright-langserver: name resolution and type inference that tree-sitter and grep cannot do. Go-to-definition through imports, find-references, hover for inferred types, type diagnostics, file outlines, project-wide symbol search. Use for 'what type is this', 'what does pyright infer', 'go to definition', 'resolve this symbol', 'type-check this file', 'symbol outline'."
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # python-lsp

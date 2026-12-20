@@ -1,8 +1,8 @@
 ---
 name: semantic-grep
-description: In-process semantic search over text files or in-memory strings, using Gemini embeddings via the CF AI Gateway. Use when user wants fuzzy/conceptual search where exact-keyword grep would miss — "sessions discussing regulatory constraints", "code about retry logic", "notes mentioning burnout even if the word isn't there". Complements searching-codebases (regex/AST) and extracting-keywords (YAKE). Do NOT use when an exact string/regex match is what's wanted — grep/rg wins on speed and precision there.
+description: "Semantic search over text files or strings with Gemini embeddings through the Cloudflare AI Gateway, for conceptual matches keyword grep misses: 'sessions discussing regulatory constraints', 'code about retry logic', 'notes about burnout even without the word'. Not when an exact string or regex is wanted: grep is faster and more precise there."
 metadata:
-  version: 0.2.2
+  version: 0.2.3
 ---
 
 # Semantic Grep

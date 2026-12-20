@@ -1,8 +1,8 @@
 ---
 name: animating-with-code
-description: "Make a short animated film by writing the drawing code yourself: every frame a pure function of time, rendered headlessly to MP4. Covers storyboarding with a per-shot timing sheet of viewer 'reads', blocking key poses as stills, the contact-sheet / frame-strip / crop review loop, and the hand-painted character kit JohnHeibel/ClaudeAnimationBase (p5.js + p5.brush, the Clawd mascot, 31 emotions). Use for 'animate', 'make a cartoon', 'animated short', 'motion graphic', 'Clawd video', 'p5 animation', or any video request where Claude draws the frames. Not for AI-generated footage (creating-video), transcoding or trimming existing video (processing-video), or a comic from footage (drawing-video)."
+description: "Makes a short animated film by writing the drawing code: every frame a pure function of time, rendered headlessly to MP4, with storyboard, key poses and a frame-review loop; includes the Clawd character kit (p5.js + p5.brush). Use for 'animate', 'make a cartoon', 'animated short', 'motion graphic', 'p5 animation'. Not for AI-generated footage (creating-video) or editing existing video (processing-video)."
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Animating with code

@@ -30,6 +30,19 @@ Initial skill (working title "verso"). Claim-comment DSL with `signature` and
 `command-output` resolvers, `--watch`, import allowlist, and CI/pytest
 integration templates. Superseded by 0.2.0.
 
+## [0.2.1] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+- Deprecate mapping-codebases; adopt ruff 0.16.0 baseline (#747)
+
+## [0.2.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (678 to 350 characters).
+
 ## [0.2.0] - 2026-06-13
 
 ### Fixed

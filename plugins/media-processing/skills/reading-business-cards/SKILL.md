@@ -1,8 +1,8 @@
 ---
 name: reading-business-cards
-description: "Preprocesses photographed sheets of many business cards — slicing each into overlapping high-resolution tiles and de-glaring them with container tooling (OpenCV/ImageMagick) — then reads every card via cheap parallel temperature-0 API calls (Haiku or Sonnet) using a distilled extraction prompt, and writes deduped contact fields to a CSV. Use when a user has photos or scans holding multiple business cards per image, mentions glare or unreadable cards, batch card transcription, contact extraction, or wants to read many cards without an expensive in-conversation pass. Triggers on 'business cards', 'card scan', 'extract contacts', 'read these cards', 'card glare', 'too many cards per photo'."
+description: "Reads photographed sheets of many business cards: tiles and de-glares each card with OpenCV/ImageMagick, extracts fields with cheap parallel Haiku or Sonnet calls, and writes deduplicated contacts to CSV. Use for 'business cards', 'card scan', 'extract contacts', 'read these cards', glare, or many cards per photo."
 metadata:
-  version: 2.3.0
+  version: 2.3.1
 ---
 
 # Reading Business Cards

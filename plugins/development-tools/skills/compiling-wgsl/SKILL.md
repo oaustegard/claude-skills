@@ -1,8 +1,8 @@
 ---
 name: compiling-wgsl
-description: "Produces and shrinks WGSL shaders. Converts GLSL (WebGL 1 and 2, Shadertoy mainImage code, Vulkan GLSL 450, compute shaders) to WGSL and checks the port pixel by pixel against WebGL; minifies a WebGPU shader (renaming, dead code, literal and type shortening) and proves the result unchanged with naga, Chrome's Tint and bit-identical compute runs; compiles an SVG file or a Python-built scene of circles, rects, paths, gradients and animated transforms into one resolution-independent WGSL fragment shader. Use for convert GLSL to WGSL, port this Shadertoy to WebGPU, WebGL shader to WebGPU, minify this WGSL, shrink my shader, make the shader smaller, WGSL optimizer, turn this SVG into a shader, draw this icon in WebGPU, SDF shapes in WGSL, smooth union shapes, animated vector graphics on the GPU, pretty-print WGSL."
+description: "Produces and shrinks WGSL shaders: ports GLSL (WebGL, Shadertoy, Vulkan 450, compute) to WGSL checked pixel by pixel, minifies WGSL with proof of equivalence (naga, Tint, bit-identical runs), and compiles SVG or vector scenes into one WGSL fragment shader. Use for 'GLSL to WGSL', 'port this Shadertoy to WebGPU', 'minify this WGSL', 'turn this SVG into a shader', 'SDF shapes in WGSL'."
 metadata:
-  version: 0.5.1
+  version: 0.5.2
 ---
 
 # Compiling WGSL

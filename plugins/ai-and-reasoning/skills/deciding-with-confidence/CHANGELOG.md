@@ -84,6 +84,18 @@
 - Ported from `oaustegard/claude-workspace` `scripts/decide.py`, without its
   Jev comparison backend.
 
+## [0.4.2] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.4.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (779 to 381 characters).
+
 ## [0.4.1] - 2026-12-15
 
 ### Fixed

@@ -1,8 +1,8 @@
 ---
 name: composing-html
-description: Composes single-file HTML artifacts (PR review writeups, status reports, incident postmortems, slide decks, design systems, prototypes, flowcharts, module maps, feature explainers, kanban boards, prompt tuners) from a small JSON spec instead of hand-written HTML/CSS/JS. Use when the user asks to "compare options side-by-side", requests an HTML version of a report or review or deck, asks for a flowchart, status update, postmortem, design system reference, interactive prototype, custom editor — or explicitly says "HTML artifact", "single HTML file", "self-contained HTML". Skip for ad-hoc HTML snippets (forms, emails, embedded widgets) where there's no template fit.
+description: "Composes single-file HTML artifacts from a small JSON spec instead of hand-written HTML: PR review writeups, status reports, postmortems, slide decks, design systems, prototypes, flowcharts, kanban boards. Use for 'HTML artifact', 'single HTML file', 'an HTML version of this report', 'compare options side by side', a flowchart or status update. Skip ad-hoc snippets (forms, emails, widgets) with no template fit."
 metadata:
-  version: 0.5.0
+  version: 0.5.1
 ---
 
 # composing-html

@@ -1,8 +1,8 @@
 ---
 name: processing-images
-description: "Image processing toolkit awareness. Use when: user uploads images for manipulation, requests format conversion, batch processing, compositing, resizing, optimization, analysis, effects, metadata inspection, montages, animated GIFs, color correction, or any image-related task. Also use when working with screenshots, photos, diagrams, icons, or visual assets. Triggers on 'resize', 'crop', 'convert', 'compress', 'optimize', 'thumbnail', 'watermark', 'montage', 'collage', 'gif', 'sprite sheet', 'color space', 'metadata', 'EXIF', 'compare images', 'diff', 'overlay', 'composite', 'batch process', 'image analysis', 'histogram', 'blur', 'sharpen', 'rotate', 'flip', 'border', 'shadow', 'round corners', 'favicon', 'icon set'."
+description: "Image processing toolkit for uploaded images and visual assets: resize, crop, convert, compress, composite, montage, GIF, sprite sheet, watermark, color correction, EXIF and metadata, image diff, histogram, effects, favicons and icon sets. Use for any image manipulation, batch processing or analysis task on screenshots, photos, diagrams or icons."
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Image Processing Tools

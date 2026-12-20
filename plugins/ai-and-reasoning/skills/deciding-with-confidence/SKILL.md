@@ -1,8 +1,8 @@
 ---
 name: deciding-with-confidence
-description: "Routes, triages, flags and rates a piece of text with a probability for every option: which department or queue a ticket goes to, which intent a message expresses, whether a yes/no condition holds (is this tool call grounded, should the agent ask first, is the customer angry), and how severe or urgent it is on a rubric, each with a calibrated confidence. Runs Claude Haiku in the request and response shapes of OpenAI's Decisions API, or of TypeSafe's System One API (Jev's), for when no purpose-built decision model is at hand. Use for \"route this ticket\", \"triage these\", \"classify with a confidence\", \"give me a probability that\", \"rate the severity\", \"score against this rubric\", guardrail checks before a tool call, \"a Decisions API without OpenAI\", or a stand-in for Jev."
+description: "Routes, triages, flags and rates text with a calibrated probability for every option, using Claude Haiku in the shape of OpenAI's Decisions API or TypeSafe's Jev API. Use for 'route this ticket', 'triage these', 'classify with a confidence', 'give me a probability that', 'rate the severity', 'score against this rubric', guardrail checks before a tool call, or a stand-in for Jev."
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Deciding with confidence

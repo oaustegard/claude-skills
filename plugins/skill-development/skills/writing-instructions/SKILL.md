@@ -1,8 +1,8 @@
 ---
 name: writing-instructions
-description: "Sentence-level and section-level craft for instructions Claude will actually follow, in any container — project instructions, a standalone prompt, or skill body text. Use when the text exists or is being drafted and the question is quality: \"why is Claude ignoring this instruction\", \"rewrite this prompt so it works\", \"improve my project instructions\", \"make this instruction stick\", \"is this too prescriptive\", \"how much structure does Sonnet need versus Opus\". Covers imperative construction, positive framing, strategic-versus-procedural calibration per model, extended thinking, complexity scaling, and a quality checklist. For deciding WHICH container the instruction belongs in, use crafting-instructions. For building, testing and packaging a whole skill directory, use creating-skill."
+description: "Sentence- and section-level craft for instructions Claude will follow, in project instructions, a prompt or a skill body. Use for 'why is Claude ignoring this instruction', 'rewrite this prompt so it works', 'improve my project instructions', 'is this too prescriptive', 'how much structure does Sonnet need versus Opus'. For which container to use see crafting-instructions; for building a skill see creating-skill."
 metadata:
-  version: 0.3.0
+  version: 0.3.1
 ---
 
 # Writing Instructions for Claude

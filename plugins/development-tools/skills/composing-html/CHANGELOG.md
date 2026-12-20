@@ -2,6 +2,20 @@
 
 All notable changes to the `composing-html` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.1] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+- Deprecate mapping-codebases; adopt ruff 0.16.0 baseline (#747)
+- composing-html: remove default "Composed with composing-html" footer (#740)
+
+## [0.5.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (671 to 414 characters).
+
 ## [0.5.0] - 2026-06-04
 
 ### Other
