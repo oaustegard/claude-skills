@@ -4,6 +4,12 @@ All notable changes to the `listening-to-music` skill are documented in this fil
 
 ## [0.2.1] - 2026-12-20
 
+### Other
+
+- Trim the eight longest skill descriptions to their trigger phrases (#808)
+
+## [0.2.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).

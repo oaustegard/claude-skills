@@ -4,6 +4,12 @@ All notable changes to the `processing-video` skill are documented in this file.
 
 ## [0.1.3] - 2026-12-20
 
+### Other
+
+- Trim the eight longest skill descriptions to their trigger phrases (#808)
+
+## [0.1.3] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).

@@ -4,6 +4,13 @@ All notable changes to the `flowing` skill are documented in this file. The form
 
 ## [1.6.1] - 2026-12-20
 
+### Other
+
+- Trim the eight longest skill descriptions to their trigger phrases (#808)
+- flowing: make parallel rollback test deterministic
+
+## [1.6.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).
