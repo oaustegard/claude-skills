@@ -1,8 +1,8 @@
 ---
 name: listening-to-music
-description: "Listen to generated music by measuring it and by reading it as sheet music: render Strudel code or record a Web Audio page through the real engine in headless Chromium, then read spectrograms, pYIN pitch lines, chroma, roughness and semitone-rub meters; engrave notes as a score with beat-by-beat harmony; transcribe a melody from audio; read MusicXML/MIDI/ABC or a score image into notes and into Strudel code. Use to check whether generated music sounds right or better (before/after a change), to match a reference track, spectrogram image or score, or to find discordant chords, a buried melody, clipping or muddy mixes. Triggers on 'does it sound better', 'listen to', 'render and check', 'spectrogram', 'sfft/stft', 'discordant', 'clashing chords', 'sounds off', 'compare to the original', 'reproduce this track in Strudel', 'sheet music', 'score', 'notation', 'MusicXML', 'MIDI', 'ABC', 'transcribe', 'OMR'. Pairs with strudeling (writing Strudel); for format conversion use processing-video."
+description: "Judges generated music by measuring and reading it: renders Strudel or a Web Audio page in headless Chromium and reads spectrograms, pitch lines, chroma and roughness meters, or transcribes a melody or score (MusicXML, MIDI, ABC) into notes. Use for 'does it sound better', 'clashing chords', 'render and check', 'reproduce this track', 'sheet music', 'transcribe'. Writing Strudel code goes to strudeling."
 metadata:
-  version: 0.2.0
+  version: 0.2.1
 ---
 
 # Listening to music
