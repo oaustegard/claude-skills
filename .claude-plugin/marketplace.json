@@ -3,7 +3,7 @@
   "name": "oaustegard-claude-skills",
   "description": "Community skills for Claude Code and Claude.ai",
   "metadata": {
-    "version": "2026.1220.0428"
+    "version": "2026.1220.0433"
   },
   "owner": {
     "name": "Oskar Austegard"
@@ -168,7 +168,7 @@
       "name": "media-processing",
       "description": "Image manipulation, video/audio processing, file format conversion, SVG conversion, and computer vision augmentation.",
       "source": "./plugins/media-processing",
-      "version": "5.42.35",
+      "version": "5.42.36",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",
