@@ -1,8 +1,8 @@
 ---
 name: making-kinescript-videos
-description: "Make an MP4 from a JSON scene file with Kinescript (drknowhow/kinescript, the `kine` CLI): text, shapes, charts, SVG, images, video clips, particles and 3D models on cue-based timing, with a checker that lints layout, contrast, reading time and the sound mix, and narration spoken by Kokoro TTS with word-level cues and captions, and avatars (drawn or glTF characters) that lip-sync to it. Covers setup in a Linux container (CPU backend, Python 3.12 venv for Kokoro), the write → voice → check → look → render loop, and controlling Kokoro's pronunciation, stress, pauses, pace and voice blends. Use for 'kine', 'Kinescript', 'kinescript scene', 'kine voice', 'narrated promo', 'explainer video', 'motion graphics video', 'video with voice-over and captions', 'Kokoro pronunciation', 'TTS says a name wrong', 'make the narrator emphasise', 'video thumbnail is blank', 'poster frame', 'talking avatar', 'presenter character', 'lip sync', or any video built from type, shapes and captured footage."
+description: "Makes an MP4 from a JSON scene file with Kinescript (the kine CLI): type, shapes, charts, clips and 3D models on cue timing, a layout and sound-mix checker, Kokoro narration with captions, and lip-synced avatars. Use for 'kine', 'Kinescript scene', 'narrated explainer video', 'motion graphics video', 'Kokoro pronunciation', 'talking avatar'."
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Making videos with Kinescript

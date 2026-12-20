@@ -1,8 +1,8 @@
 ---
 name: processing-video
-description: "Audio and video processing with ffmpeg. Use when: user asks to convert, trim, merge, compress, or transcode video or audio files; extract audio from video; create GIFs or animated WebP from video; add subtitles or watermarks to video; change video resolution, framerate, or codec; normalize audio loudness; extract frames from video; concatenate clips; create thumbnails from video; strip or add audio tracks; convert between audio formats (MP3, AAC, FLAC, Opus, WAV); adjust volume; apply video filters; stabilize shaky video; generate waveform or spectrum visualizations; probe media file metadata. Triggers on 'ffmpeg', 'video', 'audio', 'transcode', 'MP4', 'MKV', 'WebM', 'MP3', 'AAC', 'FLAC', 'Opus', 'WAV', 'GIF from video', 'extract audio', 'add subtitles', 'video to gif', 'compress video', 'trim video', 'merge videos', 'normalize audio', 'framerate', 'resolution', 'bitrate', 'codec', 'ffprobe', 'waveform', 'spectrogram'."
+description: "Audio and video processing with ffmpeg: convert, trim, merge, compress or transcode media; extract audio or frames; make GIFs; add subtitles or watermarks; normalize loudness; probe metadata. Use for 'ffmpeg', 'trim video', 'compress video', 'video to gif', 'extract audio', 'normalize audio', 'waveform', 'ffprobe'."
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # ffmpeg Toolkit

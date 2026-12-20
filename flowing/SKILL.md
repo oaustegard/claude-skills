@@ -1,8 +1,8 @@
 ---
 name: flowing
-description: Runs a multi-step procedure as a Python DAG, so ordering, branching, retries and rollback are enforced by the runner rather than described in prose a model can generate past, and the whole procedure costs one tool call instead of a model turn per step. Use for "edit these files, run the tests, and restore everything if they fail", "retry the flaky step until the check passes", "fetch, validate, then skip the upload when nothing changed", "make sure these steps cannot be skipped", "resume from where it broke instead of redoing the expensive stages", "run these independent calls at once and merge the results", or any procedure of 3+ steps with branches, input contracts, or side effects. Primitives are depends_on, when=, validate=, retry_until=, undo=, detached= and journal_path=. Not for a single call, for steps needing reasoning between them that no predicate captures, or for async and distributed work. To audit whether one check can go red, use gating. To fan work out across subagents, use a dynamic workflow.
+description: "Runs a 3+ step procedure with branches, retries, undo or side effects as a Python DAG, so the runner enforces ordering and rollback, not a model. Use for 'edit these files, run the tests, restore everything if they fail', 'retry the flaky step until it passes', 'resume from where it broke'. Not for a single call or for steps that need reasoning between them."
 metadata:
-  version: 1.6.0
+  version: 1.6.1
 ---
 
 ## NOT SUPERSEDED BY DYNAMIC WORKFLOWS — read first
