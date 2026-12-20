@@ -1,21 +1,8 @@
 ---
 name: exploring-codebases
-description: >-
-  First-encounter orientation on a repository nobody here has worked in yet.
-  Runs a fixed five-step workflow — venv setup, tarball fetch, tree-sitting
-  structural scan, featuring synthesis, then reasoning over the two — and
-  yields an account of what the repo contains and how it is arranged,
-  optionally written out as _FEATURES.md. Use for "I just cloned this",
-  "what is this repo", "what does this do", "explore this repo", "give me an
-  orientation", "what are the main features", "review what's new in this repo",
-  or before starting work in a codebase you have not seen. This is the
-  divergent what's-here skill. Route elsewhere for: a named symbol, a file's
-  structure or a line range (tree-sitting); all callers of a Python symbol
-  (searching-codebases); teaching a human the codebase through exercises
-  (orienting-codebases); fetching or cloning a repo without analysing it
-  (accessing-github-repos, cloning-project).
+description: "First-encounter orientation on a repository nobody here has worked in yet: what it contains, how it is arranged, optionally written to _FEATURES.md. Use for 'I just cloned this', 'what is this repo', 'give me an orientation', 'what are the main features', 'review what is new in this repo'. A named symbol or one file's structure goes to tree-sitting; teaching the codebase goes to orienting-codebases."
 metadata:
-  version: 2.6.1
+  version: 2.6.2
 ---
 
 # Exploring Codebases

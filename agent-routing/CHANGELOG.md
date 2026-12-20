@@ -2,6 +2,12 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.11.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).
+
 ## [2.11.0] - 2026-12-10
 
 ### Other

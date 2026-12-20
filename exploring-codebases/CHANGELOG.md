@@ -2,6 +2,12 @@
 
 All notable changes to the `exploring-codebases` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.6.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).
+
 ## [2.6.1] - 2026-12-15
 
 ### Fixed
