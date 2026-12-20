@@ -4,6 +4,12 @@ All notable changes to the `writing-instructions` skill are documented in this f
 
 ## [0.3.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.3.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (793 to 416 characters).

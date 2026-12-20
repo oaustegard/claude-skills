@@ -4,6 +4,12 @@ All notable changes to the `compiling-wgsl` skill are documented in this file. T
 
 ## [0.5.2] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.5.2] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (820 to 386 characters).

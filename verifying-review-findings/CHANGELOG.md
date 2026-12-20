@@ -4,6 +4,12 @@ All notable changes to the `verifying-review-findings` skill are documented in t
 
 ## [0.1.3] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.1.3] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (675 to 391 characters).

@@ -45,6 +45,12 @@ Imported from Steve Ruiz's `product-description` gist
 
 ## [0.2.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (749 to 535 characters).

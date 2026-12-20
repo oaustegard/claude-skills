@@ -4,6 +4,12 @@ All notable changes to the `crafting-instructions` skill are documented in this 
 
 ## [0.5.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.5.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (617 to 388 characters).

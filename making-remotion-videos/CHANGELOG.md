@@ -4,6 +4,12 @@ All notable changes to the `making-remotion-videos` skill are documented in this
 
 ## [0.2.7] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.7] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (684 to 417 characters).

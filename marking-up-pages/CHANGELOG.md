@@ -4,6 +4,12 @@ All notable changes to the `marking-up-pages` skill are documented in this file.
 
 ## [0.2.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (506 to 372 characters).

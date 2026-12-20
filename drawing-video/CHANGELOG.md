@@ -4,6 +4,12 @@ All notable changes to the `drawing-video` skill are documented in this file. Th
 
 ## [1.1.3] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [1.1.3] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (704 to 402 characters).

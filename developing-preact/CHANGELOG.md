@@ -4,6 +4,12 @@ All notable changes to the `developing-preact` skill are documented in this file
 
 ## [1.4.2] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [1.4.2] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (650 to 413 characters).

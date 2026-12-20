@@ -4,6 +4,12 @@ All notable changes to the `reading-business-cards` skill are documented in this
 
 ## [2.3.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [2.3.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (696 to 315 characters).

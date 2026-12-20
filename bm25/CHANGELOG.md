@@ -34,6 +34,12 @@ Empirical basis: [Fly 2026-05-18 — Where AST Helps BM25 (and Where It Doesn't)
 
 ## [0.2.4] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.4] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (729 to 595 characters).

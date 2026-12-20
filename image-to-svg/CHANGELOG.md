@@ -4,6 +4,12 @@ All notable changes to the `image-to-svg` skill are documented in this file. The
 
 ## [1.9.2] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [1.9.2] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (601 to 349 characters).

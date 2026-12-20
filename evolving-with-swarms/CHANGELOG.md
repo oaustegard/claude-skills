@@ -4,6 +4,12 @@ All notable changes to the `evolving-with-swarms` skill are documented in this f
 
 ## [0.1.3] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.1.3] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (841 to 369 characters).

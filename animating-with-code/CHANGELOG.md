@@ -4,6 +4,12 @@ All notable changes to the `animating-with-code` skill are documented in this fi
 
 ## [0.1.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.1.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (700 to 407 characters).

@@ -4,6 +4,12 @@ All notable changes to the `ocring-pdfs` skill are documented in this file. The 
 
 ## [0.1.1] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.1.1] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (511 to 371 characters).

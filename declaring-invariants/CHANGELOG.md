@@ -119,6 +119,12 @@ naming `'none'`. 45 tests, plus a `--selftest` in each script.
 
 ## [0.2.5] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.5] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (773 to 577 characters).

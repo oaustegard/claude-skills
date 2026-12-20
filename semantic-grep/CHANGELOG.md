@@ -20,6 +20,12 @@ All notable changes to the `semantic-grep` skill are documented in this file. Th
 
 ## [0.2.3] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.3] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (504 to 345 characters).

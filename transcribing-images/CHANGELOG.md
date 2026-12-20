@@ -4,6 +4,12 @@ All notable changes to the `transcribing-images` skill are documented in this fi
 
 ## [0.3.3] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.3.3] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (637 to 371 characters).

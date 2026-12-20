@@ -2,6 +2,12 @@
 
 ## [0.2.2] - 2026-12-20
 
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.2] - 2026-12-20
+
 ### Changed
 
 - Description cut to its trigger phrases (601 to 419 characters).
