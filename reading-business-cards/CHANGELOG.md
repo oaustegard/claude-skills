@@ -4,6 +4,12 @@ All notable changes to the `reading-business-cards` skill are documented in this
 
 ## [2.3.2] - 2026-12-20
 
+### Other
+
+- reading-business-cards: description says the photo is tiled, not each card
+
+## [2.3.2] - 2026-12-20
+
 ### Fixed
 
 - Description: the photo is tiled, not each card.
