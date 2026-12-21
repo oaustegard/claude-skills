@@ -4,6 +4,12 @@ All notable changes to the `agent-routing` skill are documented in this file. Th
 
 ## [2.12.0] - 2026-12-21
 
+### Other
+
+- agent-routing 2.12.0: stop routing to Fable
+
+## [2.12.0] - 2026-12-21
+
 ### Changed
 
 - Fable is no longer a routing option. The step up for a coordinator is Opus 5.6.
