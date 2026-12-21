@@ -3,20 +3,17 @@
 **Opus**: Chains 5+ reasoning steps naturally. Maintains coherence
 across long inference chains.
 
-**Haiku**: Split by hop type. **Explicit chains** — where each hop is a
-stated lookup or state update — measured far stronger than model-card
-priors: calibration (2026-07-15, Haiku 4.5) scored 100% on 30-hop
-function iteration, 25-operation box/state tracking, and 16-leaf nested
-arithmetic, even at low effort and in one control with written
-chain-of-thought suppressed. The 2-3-hop caution applies to **latent
-inference chains** — hops the model must construct itself from implicit
-relationships (cause→effect→consequence, unstated intermediate
-conclusions), which remain unmeasured and should be treated per the
-original prior.
+**Haiku**: It depends on the kind of hop.
 
-**Mitigation** (for latent chains): Decompose into sequential sub-tasks
-with explicit outputs — this converts a latent chain into the explicit
-kind Haiku is measured-good at.
+- **Explicit chains**, where each hop is a stated lookup or state update, are
+  reliable. Haiku 4.5 scored 100% on 30-hop function iteration, 25-operation
+  state tracking and 16-leaf nested arithmetic at low effort (2026-07-15).
+- **Latent chains**, where the model must construct the hops itself
+  (cause→effect→consequence, unstated intermediate conclusions), have not been
+  measured. Don't count on more than 2-3 hops.
+
+**Mitigation** (for latent chains): Decompose into sequential sub-tasks with
+explicit outputs, which turns a latent chain into an explicit one.
 
 ```
 Step 1: Extract [A] from the input.
@@ -24,11 +21,12 @@ Step 2: Using [A], determine [B] by [specific method].
 Step 3: Given [B], select [C] from [enumerated options].
 ```
 
-Or bound reasoning depth: "Think in exactly 3 steps, writing each step
-before the next."
+Ask for each step's result as a field in the output. Don't ask for the
+reasoning itself: Haiku 5.5 rarely follows instructions about its own thinking,
+and on Sonnet 5.6 a request to write out reasoning can be refused
+(`reasoning_extraction`).
 
 Never rely on Haiku to chain more than 3 *latent* inferences silently.
 If the task requires 4+ such hops, split into separate prompts or make
-intermediate results explicit in the process steps. Explicitly-stated
-chains (lookups, state updates) need no such split — measured reliable
-to 30 hops.
+intermediate results explicit in the process steps. Explicit chains need no
+such split.

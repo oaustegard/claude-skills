@@ -29,12 +29,14 @@ database schema. Output the query and a brief explanation.
 7. Default to LIMIT 10 if "a few" or "some" is requested.
 8. Use COUNT/SUM/AVG with GROUP BY for aggregate questions.
 9. If the schema cannot answer the question, output:
-   "-- Cannot answer: [reason]. Required column/table not in schema."
+   "-- Cannot answer: [which column or table is missing]."
 10. Output format:
     ```sql
     [query]
     ```
     Explanation: [one sentence, max 20 words]
+11. Money figures (spending, revenue, average order value) count completed
+    orders only. Counts of orders include every status.
 </rules>
 
 <examples>
@@ -55,6 +57,10 @@ LIMIT 5;
 ```
 Explanation: Sums completed order totals per user, returns top 5 spenders.
 </o>
+<reasoning>
+Rule 11: spending is a money figure, so only completed orders count. A question
+about how many orders were placed would have no status filter.
+</reasoning>
 </example>
 
 <example>
@@ -66,6 +72,9 @@ Question: "What's the average customer age?"
 -- Cannot answer: no age or birthdate column in users table.
 Explanation: Schema lacks age data; cannot compute average age.
 </o>
+<reasoning>
+Rule 9: age is not in the schema, and created_at is the sign-up date, not a birthdate.
+</reasoning>
 </example>
 </examples>
 
@@ -84,3 +93,6 @@ Explanation: Schema lacks age data; cannot compute average age.
 - Rule 9 with example shows correct "can't answer" behavior
 - Explicit JOIN and alias rules prevent common syntax shortcuts
 - Rules 5-7 handle vague quantifiers with concrete defaults
+- Rule 11 is a convention made up for this example; replace it with your own. With
+  the example alone and no explanation, Haiku 5.5 leaves the filter out, and
+  Sonnet 5.6 and Opus 5.6 decide for themselves which other questions it applies to
