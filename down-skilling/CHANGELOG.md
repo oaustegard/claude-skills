@@ -2,6 +2,12 @@
 
 All notable changes to the `down-skilling` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.9.0] - 2026-12-21
+
+### Other
+
+- down-skilling 1.9.0: gaps and examples for Haiku 5.5, Haiku 4.5 removed
+
 ## [1.8.1] - 2026-12-21
 
 ### Other
