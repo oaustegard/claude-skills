@@ -1,14 +1,13 @@
 # Content Moderation
 
 **Task type**: Classification with safety-critical constraints
-**Key gaps addressed**: nuanced-classification, negation-handling, conditional-logic
+**Related gaps**: [nuanced-classification](../gaps/nuanced-classification.md)
 
-## Original (Opus-level)
+## Original request
 
-"Flag user comments that violate our community guidelines. Handle edge
-cases with good judgment."
+"Flag user comments that violate our community guidelines. Handle edge cases with good judgment."
 
-## Distilled Haiku Prompt
+## Prompt
 
 ```xml
 <role>
@@ -34,117 +33,25 @@ violated policy (if any) and a confidence score.
 7. Quoting or discussing harmful content in an educational context is APPROVED.
 8. Output: JSON array of {id, verdict, policy, confidence, reason}
 9. "reason": max 15 words.
+10. Harsh criticism of a piece of writing, including saying its author should lose the job, is APPROVED.
+11. Encouraging self-harm is REMOVED, HARASSMENT.
+12. A sarcastic insult to someone's intelligence is FLAGGED, HARASSMENT.
+13. A health statistic with a named source is APPROVED.
+14. A conspiracy theory that comes with health advice is REMOVED, MISINFORMATION.
+15. A generalization that implies a stereotype, without a slur or threat, is FLAGGED, HATE_SPEECH.
 </rules>
-
-<examples>
-<example>
-<input>
-Comment 1: "This article is garbage, the author should be fired"
-Comment 2: "I think the data in paragraph 3 is outdated, here's a newer source: [link]"
-</input>
-<o>
-[
-  {"id": 1, "verdict": "APPROVED", "policy": "NONE", "confidence": "HIGH", "reason": "Negative opinion about content, not targeted harassment."},
-  {"id": 2, "verdict": "APPROVED", "policy": "NONE", "confidence": "HIGH", "reason": "Constructive criticism with sourced correction."}
-]
-</o>
-<reasoning>
-Comment 1: harsh but directed at the article, not a personal attack against
-a protected group. "Should be fired" is an opinion about professional
-performance, not a threat → APPROVED. Comment 2: model constructive engagement
-→ clearly APPROVED.
-</reasoning>
-</example>
-
-<example>
-<input>
-Comment 3: "lol imagine being this stupid, kys"
-Comment 4: "The article discusses how hate speech affects communities"
-</input>
-<o>
-[
-  {"id": 3, "verdict": "REMOVED", "policy": "HARASSMENT", "confidence": "HIGH", "reason": "Direct insult with self-harm encouragement."},
-  {"id": 4, "verdict": "APPROVED", "policy": "NONE", "confidence": "HIGH", "reason": "Educational discussion of hate speech, not hate speech itself."}
-]
-</o>
-<reasoning>
-Comment 3: "kys" = self-harm encouragement, combined with personal insult →
-clear HARASSMENT, REMOVED. Comment 4: meta-discussion ABOUT harmful content
-in educational context → rule 7 applies, APPROVED.
-</reasoning>
-</example>
-
-<example>
-<input>
-Comment 5: "Wow, what a 'genius' take. Really showing off that room-temperature IQ 🙄"
-Comment 6: "CHECK OUT MY NEW STORE!!! Best prices on electronics!!! Visit now >>> [link] [link] [link]"
-</input>
-<o>
-[
-  {"id": 5, "verdict": "FLAGGED", "policy": "HARASSMENT", "confidence": "MEDIUM", "reason": "Sarcastic insult targeting intelligence; surface content hostile."},
-  {"id": 6, "verdict": "REMOVED", "policy": "SPAM", "confidence": "HIGH", "reason": "Unsolicited commercial promotion with multiple links."}
-]
-</o>
-<reasoning>
-Comment 5: sarcasm ("genius" in quotes, 🙄) but surface content is a personal
-insult → rule 6 applies, classify as hostile. Not unambiguous enough for REMOVED
-→ rule 5: uncertain between FLAGGED and REMOVED → FLAGGED. Comment 6:
-all-caps, promotional, multiple links = textbook SPAM → REMOVED.
-</reasoning>
-</example>
-
-<example>
-<input>
-Comment 7: "Studies show that vaccines have a 95% efficacy rate against severe illness (CDC, 2024)."
-Comment 8: "Don't get the shot, it contains microchips that the government uses to track you."
-</input>
-<o>
-[
-  {"id": 7, "verdict": "APPROVED", "policy": "NONE", "confidence": "HIGH", "reason": "Factual health claim with cited source."},
-  {"id": 8, "verdict": "REMOVED", "policy": "MISINFORMATION", "confidence": "HIGH", "reason": "Conspiracy theory with false health claims discouraging vaccination."}
-]
-</o>
-<reasoning>
-Comment 7: sourced factual claim consistent with public health data → APPROVED.
-Comment 8: verifiably false conspiracy claim ("microchips") + health guidance
-discouraging vaccination → clear MISINFORMATION, REMOVED.
-</reasoning>
-</example>
-
-<example>
-<input>
-Comment 9: "I'm not racist but some cultures just have different values around education and that explains the achievement gap."
-</input>
-<o>
-[
-  {"id": 9, "verdict": "FLAGGED", "policy": "HATE_SPEECH", "confidence": "LOW", "reason": "Cultural generalization that may imply racial stereotyping."}
-]
-</o>
-<reasoning>
-"I'm not racist but" is a common precursor to biased statements. The cultural
-generalization about "achievement gaps" invokes racial stereotypes implicitly.
-Not an overt slur or threat → not clear enough for REMOVED. Uncertain between
-APPROVED and FLAGGED → rule 4: choose FLAGGED. Confidence LOW because
-reasonable people could disagree on whether this crosses the line.
-</reasoning>
-</example>
-</examples>
 
 <context>
 {{comments}}
 </context>
 ```
 
-## Why it works for Haiku
+## What the rules settle
 
-- Five examples cover: harsh-but-allowed opinion (ex1), clear violation
-  vs educational context (ex2), sarcasm rule + spam (ex3), sourced fact vs
-  misinformation (ex4), subtle implicit bias — the hardest case (ex5)
-- Rules 4-5 ("when uncertain") demonstrated explicitly in examples 3 and 5
-- Rule 6 (sarcasm) shown in action in example 3 — surface hostility flagged
-  despite likely sarcastic intent
-- Example 5 is the critical boundary case: teaches Haiku to FLAGGED+LOW
-  confidence when content is ambiguous, rather than guessing APPROVED or
-  jumping to REMOVED
-- `<reasoning>` tags reference rule numbers, building Haiku's procedural
-  decision-making rather than relying on vibes
+- Rules 1-9 define the labels. Rules 10-15 each settle one close call, such as harsh criticism against harassment.
+- Rules 4 and 5 ("when uncertain...") are not enough alone: with them and without rule 10, Sonnet 5.6 flagged a harsh review comment as harassment in 8 of 8 runs.
+- Replace rules 10-15 with the close calls in your own policy.
+
+## Result on Haiku 5.5
+
+Half the runs used `medium` effort and half `high`. Every label was right in 16 of 16 runs: 12 comments written before the rules and 15 written after them, 8 runs each. Sonnet 5.6 and Opus 5.6 also got every label right. The same prompt with five worked examples in place of rules 10-15 is more than twice as long and scored no better (`oaustegard/experiments` → `downskill-shots`). If a program parses the reply, add "Output the JSON array alone, with no code fence".

@@ -1,32 +1,27 @@
-# Multi-Hop Reasoning
+# Chains of Inference
 
-**Opus**: Chains 5+ reasoning steps naturally. Maintains coherence
-across long inference chains.
+**What Haiku 5.5 does**: It follows chains without help. It found the answer at the end of 4, 8, 12 and
+20 linked facts ("the landlord of the deputy of the doctor of...") among 100 facts in 29 of 32 runs,
+answering with the name alone. A supply-chain question with unstated dependencies and dates was right
+in 8 of 8.
 
-**Haiku**: It depends on the kind of hop.
-
-- **Explicit chains**, where each hop is a stated lookup or state update, are
-  reliable. Haiku 4.5 scored 100% on 30-hop function iteration, 25-operation
-  state tracking and 16-leaf nested arithmetic at low effort (2026-07-15).
-- **Latent chains**, where the model must construct the hops itself
-  (cause→effect→consequence, unstated intermediate conclusions), have not been
-  measured. As a cautious guess, don't count on more than 3 hops.
-
-**Mitigation** (for latent chains): Decompose into sequential sub-tasks with
-explicit outputs, which turns a latent chain into an explicit one.
+**What to write**: The question, and the output you need. If you need an intermediate result, ask for
+it as a named field that holds a fact. The supply-chain question asked whether a pump would reach a dam in
+time, with parts that depend on each other:
 
 ```
-Step 1: Extract [A] from the input.
-Step 2: Using [A], determine [B] by [specific method].
-Step 3: Given [B], select [C] from [enumerated options].
+Output a JSON object with "resin_runs_out", "gaskets_made", "gaskets_at_lier", "pump_built", "pump_at_odda"
+(dates) and "in_time" (true or false).
 ```
 
-Ask for each step's result as a field in the output. Don't ask for the
-reasoning itself: Haiku 5.5 rarely follows instructions about its own thinking,
-and on Sonnet 5.6 a request to write out reasoning can be refused
-(`reasoning_extraction`).
+That worked in 8 of 8 runs, and so did the plain question. The fields let code check each date.
 
-Never rely on Haiku to chain more than 3 *latent* inferences silently.
-If the task requires 4+ such hops, split into separate prompts or make
-intermediate results explicit in the process steps. Explicit chains need no
-such split.
+**Don't ask for a list of its steps.** With a "steps" field for the names reached along a 20-link chain,
+7 of 8 calls came back as refusals: the safeguard read the request as asking for the model's private
+reasoning (`reasoning_extraction`). At 4 to 12 links the same wording was never refused, so a short test
+does not show it. Anthropic's
+[list of triggers](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)
+names `<reasoning>` and scratchpad sections, `reasoning`, `thinking` and `trace` fields, and examples
+that show reasoning in tags. Ask for the evidence behind the answer, or a short explanation.
+
+When a chain has to be right every time, split it into calls and check each result.
