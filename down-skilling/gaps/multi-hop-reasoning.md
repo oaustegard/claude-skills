@@ -10,7 +10,7 @@ across long inference chains.
   state tracking and 16-leaf nested arithmetic at low effort (2026-07-15).
 - **Latent chains**, where the model must construct the hops itself
   (cause→effect→consequence, unstated intermediate conclusions), have not been
-  measured. Don't count on more than 2-3 hops.
+  measured. As a cautious guess, don't count on more than 3 hops.
 
 **Mitigation** (for latent chains): Decompose into sequential sub-tasks with
 explicit outputs, which turns a latent chain into an explicit one.
