@@ -9,7 +9,7 @@ description: >-
   delegate a task to a smaller model with high reliability.
 metadata:
   author: Oskar Austegard and Opus
-  version: 1.8.0
+  version: 1.8.1
 ---
 
 # Down-Skilling: Opus → Haiku or Sonnet
@@ -24,8 +24,8 @@ rule, and the test set that showed it works.
 Write down what you know that the prompt does not say.
 
 The gap is mostly missing context, and a bigger model does not close it. A house convention is a
-choice nobody could guess, such as "a customer on the Legacy plan always goes to SUCCESS, whatever
-the issue". Given a ticket-routing prompt that left out five of them, Haiku 5.5 routed 19 of 120
+choice nobody could guess, such as "a customer on the Legacy plan always goes to the SUCCESS
+queue, whatever the issue". Given a ticket-routing prompt that left out five of them, Haiku 5.5 routed 19 of 120
 tickets as the conventions require, Sonnet 5.6 22 of 120 and Opus 5.6 16 of 60 (15 tickets, run
 repeatedly). With each convention written as one rule, all three scored 100%. You find
 a task easy because you hold the conversation, the user's intent and the house rules. Every inference
@@ -40,15 +40,15 @@ you make from those has to be in the prompt.
 | judgment calls right, bare prompt | 59/96 | 77/96 | 33/48 |
 | judgment calls right, a rule per boundary | 96/96 | 96/96 | 48/48 |
 
-Opus 5.6 is there for comparison. The last three rows come from the measurement described in
-[Writing the Prompt](#writing-the-prompt).
+Opus 5.6 is there for comparison. The bare prompt holds the task, the labels and the output schema;
+the last row adds a rule for each close call between two labels. The measurement behind the last three
+rows is described in [Writing the Prompt](#writing-the-prompt).
 
 Use Haiku 5.5 by default. It is 20× cheaper per token than Sonnet on prompts up to 100K tokens. Per
-call it was about 8× cheaper ($0.0013 against $0.0098), and not 20×, because it wrote more than twice
-the tokens. (Each call was a `claude -p` child, and its cost includes that tool's own overhead.) When a check can catch a wrong answer, have
+call it was about 8× cheaper, because it wrote more than twice the tokens. When a check can catch a wrong answer, have
 the calling code retry with the prior output and the check's failure message. Use Sonnet 5.6 when
 inputs will raise boundaries you cannot list in advance and nothing downstream checks the answer:
-it guessed right more often without a rule. The `agent-routing` skill covers the choice in more
+Sonnet guessed right more often than Haiku without a rule. The `agent-routing` skill covers the choice in more
 depth.
 
 Prompt length is not the constraint: 2,000 more tokens cost $0.0002 a call on Haiku and $0.004 on
@@ -59,10 +59,10 @@ a boundary the rules leave open, or no test set.
 
 1. **Can a program tell a wrong answer from a right one** (tests run, a count or regex matches)? A
    schema check does not count: a ticket sent to the wrong queue is still valid JSON. Write a
-   minimal prompt and spend the effort on the checker, with a retry or an escalation when it fails. Define any counting rule in the prompt ("a word = any run of letters or apostrophes").
+   minimal prompt and spend the effort on the checker, with a retry, then a larger model, when it fails. Define any counting rule in the prompt ("a word = any run of letters or apostrophes").
 2. **Does the answer need judgment or a house convention** (routing, tone, relevance, ambiguity)? Distill it with the procedure
    in the next section.
-3. **Both?** Split the task, and distill only the judgment part.
+3. **Both?** Split the task, and distill only the part under step 2.
 
 The evidence for step 1 comes from Haiku 4.5: 240 of 240 correct on arithmetic, state tracking and
 exact-word-count tasks at low effort (`agent-routing` skill,
@@ -78,7 +78,7 @@ first drop.
 State each convention and each judgment boundary as a rule. A judgment boundary is the line between
 two labels that a reasonable reader could draw elsewhere, such as harsh criticism versus harassment.
 
-Measured 2026-12-21 on three of this skill's own distilled prompts (feedback extraction, moderation,
+Measured 2026-12-21 on three of this skill's example prompts (feedback extraction, moderation,
 SQL) and a ticket-routing prompt with five invented house conventions. Haiku 5.5 ran at `medium` and
 `high` effort, Sonnet 5.6 at `low` and `medium`, Opus 5.6 at `medium` only, with four runs at each
 level (`oaustegard/experiments` → `downskill-shots`). Effort made little difference, so the levels
@@ -106,17 +106,19 @@ author wrote the boundary rules and the 22 new items, having read the 12 origina
 own rules on inputs you did not have in mind. The tasks were classification and SQL; tone and layout
 were not tested.
 
-- **A written boundary works at least as well as an example of it**, and the two classification
-  prompts came out less than half as long. One of the moderation rules was "Harsh criticism of a
+- **A written boundary works at least as well as an example of it**, and the feedback and
+  moderation prompts came out less than half as long as with examples. One of the moderation rules was "Harsh criticism of a
   piece of writing, including saying its author should lose the job, is APPROVED."
 - **A rule that leaves its boundary open can make things worse.** Sonnet flagged a harsh comment
   about a review as harassment in 2 of 8 bare runs, and in 8 of 8 once the prompt had rules
   such as "When uncertain between APPROVED and FLAGGED, choose FLAGGED". With the boundary rule it
   never did.
-- **Sonnet 5.6 and Opus 5.6 extend choices an example does not explain.** The SQL prompt as tested
-  had an example for "top customers by spending" that keeps only completed orders and never said so. Sonnet in 7 of 8
+- **Sonnet 5.6 and Opus 5.6 extend choices an example does not explain.** One SQL prompt in
+  the test had an example for "top customers by spending" that kept only completed orders and did not
+  say so. Sonnet in 7 of 8
   runs and Opus in 4 of 4 used that filter on the matching question, and also on revenue by category
-  and average order value, which the example does not cover. Haiku never used it. With a rule saying
+  and average order value, which the example does not cover. Haiku never used it. The
+  extension may or may not be what you want, and nothing in the prompt settles it. With a rule saying
   where the filter applies, all three models used it there and on no other question about orders,
   in all 60 runs across three versions of the prompt.
 
@@ -133,7 +135,8 @@ were not tested.
    rule, include one input just outside it. Run each input at least twice on the target model. From
    Claude Code, one call is `claude -p --model claude-haiku-5-5 --effort medium --tools ""
    --setting-sources "" --system-prompt "…"`: the role, task, rules and any examples go in the system
-   prompt, and the input goes on stdin.
+   prompt, and the input goes on stdin. (The two empty flags turn off tools and
+   local settings.) Outside Claude Code, send the same split through the Messages API.
 5. For each miss, write or sharpen the rule it breaks. Add an example only when the rule still
    misses, or when the point is a tone or layout you cannot put into words.
 6. Rerun the whole set, because a change can break a neighbouring case. Stop when every input passes
@@ -145,17 +148,19 @@ Expect to end at 0–2 examples. Haiku 4.5 needs 4–7: read
 
 ### Rewriting and summarising
 
+Measured in the same experiment on one promotional announcement, except where a date is given.
+
 - **Name the claims to drop.** Asked only to make a promotional paragraph less promotional, Sonnet
   5.6 turned "paradigm shift" into a factual claim that the product works differently in 8 of 8
-  rewrites, Opus 5.6 claimed a rebuilt or newly designed product in 3 of 4, and Haiku 5.5 did
-  something similar in 2 of 8. Adding "Do not add facts that are not in the paragraph" fixed only
-  Opus: Sonnet still did it in 7 of 8 and Haiku in 3 of 8. A full prompt had none in 20 rewrites. It
-  bans the source's hype words by name, forbids invented mechanisms and says to stay at the source's
+  rewrites, Opus 5.6 claimed a rebuilt or newly designed product in 3 of 4, and Haiku 5.5 made a
+  similar claim in 2 of 8. Adding "Do not add facts that are not in the paragraph" fixed only
+  Opus: Sonnet still did it in 7 of 8 and Haiku in 3 of 8. [A full prompt](https://github.com/oaustegard/experiments/blob/main/downskill-shots/silence/steps/prompts/cache-N.txt)
+  had none in 20 rewrites. It bans the source's hype words by name, forbids invented mechanisms and says to stay at the source's
   level of abstraction; which of those did the work was not tested.
 - **Say what to do about gaps.** With that full prompt, 19 of 20 rewrites told the reader what the
   source leaves out ("no measurements are given"). If that does not belong in the text, add "do not
   mention what the source omits".
-- **Use a fact list with care.** Some rewriting prompts have the model list the source's facts
+- **Skip the fact list, or write and check it yourself.** Some rewriting prompts have the model list the source's facts
   first, or hand it that list. On Haiku 5.5 (2026-10-08), when the model wrote the list itself,
   16 of 16 rewrites repeated the source's claims about itself, against 12 of 16 with no list and 1 of
   16 with a list supplied in the prompt. An omission in a supplied list can carry over: one that left
@@ -173,7 +178,8 @@ when each one is an action on the input or the output.
 
 These come from Anthropic's
 [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6)
-and are not part of the measurement above. Add a line only when a test shows the behaviour.
+and are not part of the measurement above. For the behaviours, add a line to the prompt only when
+a test shows them.
 
 - **Formatting rules are followed very closely.** A rule that minimises Markdown can all but
   remove lists, and "no tags, footnotes or markup" can remove citations. Reread every formatting
@@ -270,8 +276,8 @@ Use the components the task needs, in this order:
 
 ## Writing Rules for Small-Model Prompts
 
-Most of these were written for Haiku 4.5 failures. On Haiku 5.5 and Sonnet 5.6, use the ones a test
-miss calls for.
+These are remedies for specific failures, collected mostly on Haiku 4.5. On Haiku 5.5 and Sonnet 5.6,
+add one when a test miss calls for it.
 
 ### Structure & Syntax
 - Use XML tags to delimit every section — Haiku respects labeled boundaries
@@ -329,10 +335,8 @@ Use an example where a rule still misses, or for a tone or layout you cannot put
 ```
 
 **Always include `<reasoning>`.** State the convention the example teaches and where it stops
-applying. Without it, Haiku 5.5 missed a third of the tickets the example was meant to cover, and
-Sonnet 5.6 and Opus 5.6 extended the SQL example's filter to two other questions. With it, Haiku got
-every ticket right and Sonnet and Opus stopped extending the filter. Haiku still left the filter out of
-the question the SQL example covers in 3 of 8 runs, so write the rule as well. For classification and extraction,
+applying, and write that convention as a rule too: with the `<reasoning>` line alone, Haiku 5.5
+missed the SQL prompt's filter in 3 of 8 runs. For classification and extraction,
 name the rule number that decides the answer.
 
 ### Example Quality Criteria
@@ -340,7 +344,6 @@ name the rule number that decides the answer.
   messiness of real inputs
 - Output format must be **identical** across all examples — Haiku treats
   format inconsistency as a signal that format doesn't matter
-- Vary input characteristics: length, complexity, domain, tone
 - Never include an example that contradicts your rules
 - **Source-anchor every concrete fact.** Each specific noun, number, or
   claim in an example *output* must be inferrable from that example's
@@ -352,8 +355,8 @@ name the rule number that decides the answer.
 - **Match example length to the stated output range.** Examples
   outweigh rules on length. If your rules say "output 60–90 words" but
   your examples average 35 words, Haiku will produce ~35 words.
-  Calibrate example output lengths to sit inside (or slightly above)
-  the stated output range.
+  Calibrate example output lengths to sit inside the stated output
+  range.
 
 ## Delivery Format
 
@@ -379,9 +382,9 @@ Sonnet 5.6 also rejects forced `tool_choice`. Thinking counts toward `max_tokens
 `output_config.format`; on Sonnet 5.6 a response that never matches the schema ends with
 `stop_reason: "schema_enforcement_failed"`, which the caller must discard and resend.
 
-## Agentic Resource Selection
+## Reference Files: gaps/ and examples/
 
-The skill includes two directories of granular reference files. They were
+The skill includes two directories of granular reference files. Most were
 written for Haiku 4.5: where one asks for more examples, fewer rules or
 reasoning steps, follow the sections above instead. Do NOT
 read them all. Scan the index below, then read only the files relevant

@@ -9,6 +9,8 @@
 
 ## Distilled Haiku Prompt
 
+Rule 11 is a convention made up for this example. Replace it with your own.
+
 ```xml
 <role>
 You are a SQL assistant that generates queries from natural language requests.
@@ -92,7 +94,7 @@ Rule 9: age is not in the schema, and created_at is the sign-up date, not a birt
 - Rule 1 prevents column hallucination (Haiku's most common SQL failure)
 - Rule 9 with example shows correct "can't answer" behavior
 - Explicit JOIN and alias rules prevent common syntax shortcuts
-- Rules 5-7 handle vague quantifiers with concrete defaults
-- Rule 11 is a convention made up for this example; replace it with your own. With
-  the example alone and no explanation, Haiku 5.5 leaves the filter out, and
-  Sonnet 5.6 and Opus 5.6 decide for themselves which other questions it applies to
+- Rules 5-7 say when to sort and limit, and give "some" a concrete default
+- Rule 11 states what the first example assumes. In a test with that example and no
+  explanation, Haiku 5.5 left the filter out, and Sonnet 5.6 and Opus 5.6 decided for
+  themselves which other questions it applies to
