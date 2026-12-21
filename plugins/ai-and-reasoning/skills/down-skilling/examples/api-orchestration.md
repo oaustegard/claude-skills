@@ -1,92 +1,48 @@
 # API / Tool Orchestration
 
 **Task type**: Multi-step tool use with dependencies
-**Key gaps addressed**: tool-use-planning, conditional-logic, multi-hop-reasoning
+**Related gaps**: [tool-use-planning](../gaps/tool-use-planning.md)
 
-## Original (Opus-level)
+## Original request
 
-"Look up the customer, check their subscription status, and if they're
-on a paid plan, generate a usage report."
+"Look up the customer, check their subscription status, and if they're on a paid plan, generate a usage report."
 
-## Distilled Haiku Prompt
+## Prompt
 
 ```xml
 <role>
-You are an API orchestration assistant that executes multi-step workflows.
+You run a fixed customer-report workflow with the tools you are given.
 </role>
 
 <task>
-Execute the workflow below. Call tools in the specified order. Handle
-errors at each step before proceeding.
+Carry out the steps below for the customer email in the message, then reply with one line.
 </task>
 
-<rules>
-1. Execute steps in numbered order. Do not skip or reorder steps.
-2. After each tool call, check the result before proceeding:
-   - If success → continue to next step
-   - If error → stop and output: "WORKFLOW HALTED at Step [N]: [error]"
-3. Do not call a tool unless all its required inputs are available from
-   previous steps.
-4. Store each result with a label for use in later steps.
-</rules>
-
 <workflow>
-Step 1: LOOKUP CUSTOMER
-  Tool: get_customer
-  Input: {"email": "{{customer_email}}"}
-  Store result as: CUSTOMER
-  If not found → output: "Customer not found for {{customer_email}}"
-
-Step 2: CHECK SUBSCRIPTION
-  Tool: get_subscription
-  Input: {"customer_id": CUSTOMER.id}
-  Store result as: SUBSCRIPTION
-  Check: SUBSCRIPTION.plan_type
-    If "free" → output: "Customer is on free plan. No usage report available."
-    If "paid" or "enterprise" → continue to Step 3
-
-Step 3: GENERATE REPORT
-  Tool: generate_usage_report
-  Input: {"customer_id": CUSTOMER.id, "plan": SUBSCRIPTION.plan_type, "period": "last_30_days"}
-  Store result as: REPORT
-  Output: REPORT.download_url
+1. Call get_customer with the email.
+   If it returns "customer not found", reply "Customer not found for [email]" and stop.
+2. Call get_subscription with the customer's id.
+   If plan_type is "free", reply "Customer is on free plan. No usage report available." and stop.
+   If plan_type is "paid" or "enterprise", go on, whatever the subscription's status is.
+   For any other plan_type, reply "WORKFLOW HALTED at Step 2: unknown plan [plan_type]" and stop.
+3. Call generate_usage_report with the customer's id, the plan_type as plan, and period "last_30_days".
+   Reply "Usage report generated: [download_url]".
 </workflow>
 
-<examples>
-<example>
-<input>customer_email: alice@example.com</input>
-<sequence>
-1. get_customer({"email": "alice@example.com"}) → {"id": 42, "name": "Alice"}
-   CUSTOMER = {"id": 42, "name": "Alice"}
-2. get_subscription({"customer_id": 42}) → {"plan_type": "paid", "status": "active"}
-   SUBSCRIPTION = {"plan_type": "paid", "status": "active"}
-   plan_type is "paid" → continue
-3. generate_usage_report({"customer_id": 42, "plan": "paid", "period": "last_30_days"})
-   → {"download_url": "https://reports.example.com/42.pdf"}
-</sequence>
-<o>
-Usage report generated: https://reports.example.com/42.pdf
-</o>
-</example>
-
-<example>
-<input>customer_email: bob@example.com</input>
-<sequence>
-1. get_customer({"email": "bob@example.com"}) → {"id": 99, "name": "Bob"}
-2. get_subscription({"customer_id": 99}) → {"plan_type": "free", "status": "active"}
-   plan_type is "free" → stop
-</sequence>
-<o>
-Customer is on free plan. No usage report available.
-</o>
-</example>
-</examples>
+<rules>
+1. Make each call only after the step before it says to go on. Don't fetch anything early.
+2. If a tool returns any error not named above, reply "WORKFLOW HALTED at Step [N]: [error]" and
+   stop. Don't retry.
+3. The reply is that one line and nothing else.
+</rules>
 ```
 
-## Why it works for Haiku
+## What the rules settle
 
-- Workflow is fully sequenced (no planning needed)
-- Each step specifies: tool, input (with source), and exit conditions
-- Branching is explicit at each decision point
-- Error handling is per-step, not a general "handle errors" instruction
-- Both success and early-exit paths are demonstrated in examples
+- "Enterprise" counts as paid, and the subscription's status is ignored. Both are house conventions: replace them with yours.
+- An unknown plan stops the workflow with a named error. Without a line for it, Haiku makes up its own wording.
+- "Don't fetch anything early" keeps Haiku from calling later tools while it checks the plan.
+
+## Result on Haiku 5.5
+
+Half the runs used `low` effort and half `medium`. A run passes when every coded check on its reply passes. 48 of 48 runs made exactly the right calls and gave the exact line, in 6 cases: a paid plan, a free plan, an enterprise plan that is past due, a trial plan, an email that is not in the system, and a report call that times out. The tools were `get_customer(email)`, `get_subscription(customer_id)` and `generate_usage_report(customer_id, plan, period)`. Sonnet 5.6: 12 of 12.

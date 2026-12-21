@@ -1,35 +1,21 @@
-# Handling Partial or Missing Information
+# Missing Information
 
-**Opus**: Recognizes when input is incomplete. Gracefully distinguishes
-between "not mentioned" and "doesn't exist." Asks for clarification
-or flags gaps appropriately.
+**What Haiku 5.5 does**: It leaves missing fields empty, usually as `null`, and does not make up an
+email or a phone number. The risk is a value from the wrong place: asked for a `start_date` in a
+message that only said "we'd like a demo sometime in May", it answered "May" in 5 of 8 runs. Two other
+messages with missing fields were right in 16 of 16.
 
-**Haiku**: Tends to either fabricate missing information or silently
-skip it. May not distinguish between "unknown" and "not applicable."
-
-**Mitigation**: Define explicit handling for every expected gap.
+**What to write**: What to put in an empty field, and where a value may come from. That gave 24 of 24.
 
 ```
-REQUIRED fields: name, email, date
-OPTIONAL fields: phone, notes
-
-For REQUIRED fields:
-- If missing, output the field with value "MISSING — [field name] required"
-- Do not skip the field. Do not guess.
-
-For OPTIONAL fields:
-- If missing, output the field with value "N/A"
-- Do not skip the field.
+Include every field. Use null when the message does not give a value. Take a value only from the message.
 ```
 
-When input quality varies:
-```
-If the input text is:
-- Empty → output: {"status": "error", "message": "No input provided."}
-- Under 10 words → output: {"status": "warning", "message": "Input too short for reliable analysis."}
-- Otherwise → proceed with analysis.
-```
+These were not measured:
 
-Always provide the full output schema even for error/edge cases.
-Haiku follows "fill in this template" more reliably than "decide
-what to output based on input quality."
+- Define any field whose name could match something else in the text: "start_date is when the project
+  starts, not the date of a demo or a call."
+- If "they said they have none" and "they did not say" need different handling, name both values.
+
+For empty or unreadable input, give the exact object to return: see
+[schema-adherence](schema-adherence.md).

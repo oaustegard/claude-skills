@@ -1,69 +1,48 @@
 # Creative Rewriting / Tone Adaptation
 
 **Task type**: Generative with style constraints
-**Key gaps addressed**: creative-generation, implicit-constraints, output-calibration
+**Related gaps**: [creative-generation](../gaps/creative-generation.md), [output-calibration](../gaps/output-calibration.md)
 
-## Original (Opus-level)
+## Original request
 
-"Rewrite this technical paragraph for a general audience blog post.
-Make it engaging but accurate."
+"Rewrite this technical paragraph for a general audience blog post. Make it engaging but accurate."
 
-## Distilled Haiku Prompt
+## Prompt
 
 ```xml
 <role>
-You are a technical writer who adapts complex content for general audiences.
+You rewrite technical paragraphs for readers of a general-interest blog.
 </role>
 
 <task>
-Rewrite the technical paragraph for a blog post. Maintain factual accuracy
-while making it accessible and engaging to non-experts.
+Rewrite the paragraph so that a reader with no technical background understands what the thing does
+and why someone would want it.
 </task>
 
 <rules>
-1. Reading level: high school graduate (no jargon without explanation)
-2. Length: 80-120 words (original may be shorter or longer)
-3. Begin with a hook — a question, surprising fact, or relatable scenario
-4. Replace technical terms with plain equivalents. If a term must stay,
-   add a brief parenthetical explanation.
-5. Use active voice. Vary sentence length (8-25 words per sentence).
-6. End with a forward-looking statement or implication.
-7. Do not add information not present in the original.
-8. Do not use: "In today's world", "It's important to note", "crucial",
-   "revolutionary", "game-changing".
+1. 80-120 words in one paragraph.
+2. Open with a question or an everyday situation of at most 20 words.
+3. Replace every technical term and product name with what it does. If a name has to stay, explain it
+   in parentheses the first time.
+4. Keep every number and every limitation the source gives. Add no number, benefit, example company or
+   future plan that it does not give.
+5. One comparison to everyday life at most, and it must not add a claim about the system.
+6. End on the most useful fact in the source, not on a prediction or a summary.
+7. Don't use em dashes, exclamation marks, "not just", "imagine", "seamless", "crucial",
+   "revolutionary", "game-changing", "behind the scenes" or "in today's world".
+8. Output the paragraph alone.
 </rules>
 
-<examples>
-<example>
-<input>
-The system employs a microservices architecture with event-driven
-communication via Apache Kafka, enabling horizontal scalability and
-fault isolation across service boundaries.
-</input>
-<o>
-What happens when one part of a massive app breaks? In a well-designed
-system, the answer is: almost nothing. Modern apps split into small,
-independent pieces that talk to each other through a message queue (think
-of it like a post office for data). If one piece fails, the others keep
-running. Need to handle more traffic? Just add more copies of the busy
-pieces. The rest of the system doesn't even notice.
-</o>
-<reasoning>
-Replaced "microservices" with "small independent pieces", "event-driven
-via Kafka" with "message queue" + analogy, "horizontal scalability" with
-"add more copies", "fault isolation" with "others keep running".
-</reasoning>
-</example>
-</examples>
-
-<context>
+<paragraph>
 {{technical_paragraph}}
-</context>
+</paragraph>
 ```
 
-## Why it works for Haiku
+## What the rules settle
 
-- Style exemplar shows the target voice (concrete > descriptive)
-- Banned phrases list prevents generic AI-sounding output
-- Word count range prevents over/under-shooting
-- Rule 7 prevents hallucinated additions
+- Rule 4 protects the limitation in the source (a manual step, a side effect, what a trial did not measure), which a cheerful rewrite is tempted to drop.
+- Rule 6 stops the paragraph from closing with a claim about the future that the source does not make.
+
+## Result on Haiku 5.5
+
+Half the runs used `low` effort and half `medium`. A run passes when every coded check on its reply passes. 27 of 32 runs passed on 4 paragraphs. Three misses were 2-4 words under 80, all at `low` effort, so use `medium` for a length range. Two explained a technical term in the sentence and not in parentheses, as rule 3 asks. Sonnet 5.6: 7 of 8. The checks cover length, banned words, unexplained terms, and whether the required facts and numbers are there. They do not catch every small addition: some passing texts added a phrase such as "lets the business add capacity". Nobody scored how engaging the text is, so read a few.

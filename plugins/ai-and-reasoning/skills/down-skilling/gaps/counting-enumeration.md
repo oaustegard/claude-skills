@@ -1,45 +1,18 @@
-# Counting and Enumeration
+# Counting
 
-**Opus**: Counts items accurately. Generates exactly N items when asked.
-Tracks quantities across sections.
+**What Haiku 5.5 does**: It counts words and items well, and miscounts letters. It counted the fruits in a list of 120 words
+(8 of 8), wrote lists of exactly 25 and 75 different items (16 of 16), and wrote texts of exactly 22,
+35, 60 and 120 words (30 of 32 runs, the other two off by one word), when the prompt said what counts
+as a word.
 
-**Haiku**: Stronger than model-card priors suggested. Calibration
-(2026-07-15, Haiku 4.5): exact-word-count sentence generation hit the
-target 13/13 times at N = 10–14 — under up to four *additional*
-simultaneous constraints — while Sonnet at low effort missed twice on
-the same battery. The decisive factor was **definitional precision**:
-each prompt stated the counting rule explicitly ("a word = any run of
-letters or apostrophes"). Residual risk concentrates in large N (>15,
-unmeasured), counting inside long free-form outputs, and prompts that
-leave the unit of counting ambiguous.
+Asked how often the letter e appears in a sentence, it was right in 1 of 8 runs
+and one or two short in the others.
 
-**Mitigation**: Define the unit of counting exactly, in the prompt.
-Then, for larger N or count-inside-long-output tasks, structure output
-so counting is mechanical, not cognitive — and prefer a deterministic
-post-hoc checker (word counts are free to verify) over prompt
-scaffolding alone.
+**What to write**:
 
-For "generate exactly 5 items":
-```
-Output format:
-1. [item]
-2. [item]
-3. [item]
-4. [item]
-5. [item]
+- Define the unit: "A word is any run of letters, digits, hyphens or apostrophes."
+- Count letters and characters in code. Listing each word with its letter count first gave 4 of 4 at
+  `medium` effort and 0 of 4 at `low`.
+- Check any exact count in the calling code and retry with the number it got.
 
-Number each item. After writing item 5, stop. Do not continue.
-```
-
-For verification tasks ("how many X in the input"):
-```
-Step 1: List each X found, one per line.
-Step 2: Count the lines from Step 1.
-Step 3: Report the count.
-```
-
-Avoid asking Haiku to count-and-generate simultaneously. Decompose:
-first decide WHAT, then ensure the right NUMBER.
-
-For large N (>10), provide the numbered scaffold in the prompt itself
-and have Haiku fill it in.
+A range ("80-120 words") is a different problem: see [output-calibration](output-calibration.md).

@@ -1,31 +1,20 @@
 # Comparative Analysis
 
-**Opus**: Naturally structures comparisons. Weighs trade-offs. Arrives
-at nuanced conclusions that acknowledge context-dependency.
+**What Haiku 5.5 does**: It covers every option and applies the needs you state. Given four vendors
+and three stated needs, it picked the only one that met them in 8 of 8 runs. When the trade-off is
+left open it decides alone: it recommended the cheaper, faster-to-install vendor in 14 of 16 runs
+and the other one in 2, without knowing which mattered more to the reader.
 
-**Haiku**: Comparisons tend toward surface-level listing of differences.
-May not weigh factors or synthesize into a recommendation. Can produce
-unbalanced comparisons (more detail on first item than last).
-
-**Mitigation**: Provide the comparison framework explicitly.
+**What to write**: Which criterion outweighs which. With one line, 16 of 16 runs followed it.
 
 ```
-Compare using EXACTLY these dimensions:
-1. Cost (provide specific numbers if available)
-2. Performance (cite metrics from the data)
-3. Ease of use (based on stated requirements)
-
-For each dimension:
-- State Option A's position in one sentence
-- State Option B's position in one sentence
-- Declare a winner for that dimension: A, B, or TIE
-
-After all dimensions, provide:
-Overall recommendation: A or B
-Reasoning: one sentence citing the decisive factor.
+24/7 support outweighs price, setup time and regions.
 ```
 
-For balanced treatment:
-- Use a table format (enforces equal space per option)
-- Specify equal word counts per option
-- Process options in consistent order across dimensions
+- Put hard limits first ("SOC 2 Type II now, at most $2,000 a month"), then the order of the rest.
+- For a decision that repeats, write an ordered list of tests where the first match wins. See
+  [step-by-step-analysis](../examples/step-by-step-analysis.md).
+- Fix the last line ("Recommendation: <vendor>") if code has to read it.
+
+It covers every dimension without being given a table or a list to fill in (24 of 24 runs). Ask for a table
+when the reader wants a table.

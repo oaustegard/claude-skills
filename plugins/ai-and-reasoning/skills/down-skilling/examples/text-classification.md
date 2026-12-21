@@ -1,139 +1,56 @@
-# Multi-Label Text Classification
+# Text Classification with Two Labels
 
 **Task type**: Classification with decision rubric
-**Key gaps addressed**: nuanced-classification, ambiguity-resolution, self-correction
+**Related gaps**: [nuanced-classification](../gaps/nuanced-classification.md)
 
-## Original (Opus-level)
+## Original request
 
 "Categorize these support tickets by urgency and topic."
 
-## Distilled Haiku Prompt
+## Prompt
 
 ```xml
 <role>
-You are a support ticket classifier.
+You classify support tickets.
 </role>
 
 <task>
-Classify each ticket by urgency and topic. Output a JSON array.
+Give each ticket one urgency and one topic.
 </task>
 
 <rules>
-1. Urgency (exactly one):
-   - CRITICAL: system down, data loss, security breach, blocking all users
-   - HIGH: feature broken for some users, significant degradation
-   - MEDIUM: non-blocking issue, workaround exists
-   - LOW: question, feature request, cosmetic issue
-2. Topic (exactly one):
-   - BILLING | AUTHENTICATION | PERFORMANCE | DATA | UI | INTEGRATION | OTHER
-3. If urgency is ambiguous, classify as the HIGHER urgency level.
-4. If topic is ambiguous, classify as OTHER.
-5. Output: JSON array of {id, urgency, topic, reason}
-6. "reason": one sentence explaining the classification. Max 15 words.
+1. Urgency:
+   - CRITICAL: a whole team or site cannot work; data lost; a security breach; or one person locked
+     out with a deadline today.
+   - HIGH: a feature that fails, always or some of the time; one person locked out; a wrong charge.
+   - MEDIUM: slow or awkward, but the work gets done.
+   - LOW: a question, a request, praise, or something that only looks wrong.
+2. Topic, the first that fits:
+   - BILLING: charges, invoices, seats, plans.
+   - AUTHENTICATION: signing in, passwords, permissions.
+   - INTEGRATION: a connection to a named product from another company.
+   - PERFORMANCE: something is slow, freezes or does not load.
+   - DATA: importing, exporting, or records that are missing or wrong.
+   - UI: how a screen looks, how it is laid out, or how many steps it takes.
+   - OTHER: none of these.
+3. The customer's tone and capital letters don't change the urgency. What happened does.
+4. A ticket with two problems takes the urgency and topic of the more urgent one.
+5. "reason": at most 15 words.
+6. Output a JSON array alone, with no code fence: [{"id": int, "urgency": str, "topic": str, "reason": str}]
 </rules>
 
-<examples>
-<example>
-<input>
-Ticket 1: "Can't log in. Getting 500 error. Need access for client demo in 1 hour."
-Ticket 2: "The font on the settings page looks weird on mobile."
-</input>
-<o>
-[
-  {"id": 1, "urgency": "CRITICAL", "topic": "AUTHENTICATION", "reason": "Login failure blocking user with time-sensitive need."},
-  {"id": 2, "urgency": "LOW", "topic": "UI", "reason": "Cosmetic rendering issue on mobile."}
-]
-</o>
-<reasoning>
-Ticket 1: "Can't log in" = AUTHENTICATION. Time pressure ("1 hour") + complete
-access failure → CRITICAL. Ticket 2: "looks weird" = cosmetic, no functional
-impact → LOW + UI.
-</reasoning>
-</example>
-
-<example>
-<input>
-Ticket 3: "We're being charged for 50 seats but only have 12 users."
-Ticket 4: "Is there a way to export data to Salesforce?"
-</input>
-<o>
-[
-  {"id": 3, "urgency": "HIGH", "topic": "BILLING", "reason": "Overcharge affecting customer billing."},
-  {"id": 4, "urgency": "LOW", "topic": "INTEGRATION", "reason": "Feature inquiry about Salesforce export."}
-]
-</o>
-<reasoning>
-Ticket 3: active overcharge = significant but not system-down → HIGH + BILLING.
-Ticket 4: question about a capability, no reported issue → LOW. Salesforce =
-external system → INTEGRATION, not DATA.
-</reasoning>
-</example>
-
-<example>
-<input>
-Ticket 5: "Dashboard hasn't loaded for any of our team members since the update this morning. We're completely blocked."
-</input>
-<o>
-[
-  {"id": 5, "urgency": "CRITICAL", "topic": "PERFORMANCE", "reason": "Complete dashboard outage blocking all team members."}
-]
-</o>
-<reasoning>
-"Any of our team members" + "completely blocked" = affecting all users →
-CRITICAL per rule 1. Dashboard not loading is a PERFORMANCE issue, not UI
-(functional failure, not cosmetic).
-</reasoning>
-</example>
-
-<example>
-<input>
-Ticket 6: "Reports are loading slowly — takes about 45 seconds. Usable but frustrating."
-Ticket 7: "When I click 'Export CSV' sometimes nothing happens, other times it works fine."
-</input>
-<o>
-[
-  {"id": 6, "urgency": "MEDIUM", "topic": "PERFORMANCE", "reason": "Slow report loading with workaround available."},
-  {"id": 7, "urgency": "HIGH", "topic": "DATA", "reason": "Intermittent export failure affecting data access."}
-]
-</o>
-<reasoning>
-Ticket 6: slow but "usable" = workaround exists → MEDIUM. Ticket 7: intermittent
-failure could mean HIGH or MEDIUM. "Sometimes nothing happens" = feature broken
-for some attempts → HIGH per rule 3 (classify ambiguous urgency higher). Export
-= DATA, not UI.
-</reasoning>
-</example>
-
-<example>
-<input>
-Ticket 8: "Just wanted to say — really loving the new calendar view! Any chance you'd add a weekly layout too?"
-</input>
-<o>
-[
-  {"id": 8, "urgency": "LOW", "topic": "UI", "reason": "Positive feedback with feature request for weekly view."}
-]
-</o>
-<reasoning>
-Praise + feature request, no issue reported → LOW. Calendar view is a UI
-element → UI. Could also be OTHER but UI is a closer match since the request
-is about the calendar interface.
-</reasoning>
-</example>
-</examples>
-
-<context>
+<tickets>
 {{tickets}}
-</context>
+</tickets>
 ```
 
-## Why it works for Haiku
+## What the rules settle
 
-- Five examples covering: clear high/low contrast (ex1), billing vs
-  question (ex2), "all users blocked" = CRITICAL (ex3), ambiguous urgency
-  resolved by rule 3 (ex4), positive feedback edge case (ex5)
-- `<reasoning>` tags explicitly reference rule numbers, teaching Haiku
-  the decision procedure rather than just showing the answer
-- Example 4 demonstrates rule 3 in action (ambiguous → classify higher)
-- Example 5 handles input that isn't really a ticket — graceful
-  classification without inventing problems
-- Urgency levels mapped to concrete symptoms, not abstract severity
+- Urgency is defined by what happened: who is blocked, and whether the work still gets done.
+- Topics are listed in priority order, so a ticket that fits two has one answer.
+- Rule 3 covers shouting about a small thing and calm reports of a serious one.
+- A deadline today turns one locked-out person from HIGH into CRITICAL. That is a convention: replace it if yours differs.
+
+## Result on Haiku 5.5
+
+Half the runs used `low` effort and half `medium`. A run passes when every coded check on its reply passes. Every label was right in 16 of 16 runs, on 26 tickets in two batches. Sonnet 5.6: 4 of 4.

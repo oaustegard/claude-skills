@@ -1,83 +1,58 @@
 # Meeting Notes Generation
 
 **Task type**: Information extraction with multiple output sections
-**Key gaps addressed**: parallel-consistency, summarization-fidelity, counting-enumeration
+**Related gaps**: [ambiguity-resolution](../gaps/ambiguity-resolution.md), [partial-information](../gaps/partial-information.md)
 
-## Original (Opus-level)
+## Original request
 
-"Turn this meeting transcript into clean notes with decisions, action
-items, and next steps."
+"Turn this meeting transcript into clean notes with decisions, action items, and next steps."
 
-## Distilled Haiku Prompt
+## Prompt
 
 ```xml
 <role>
-You are a meeting notes assistant that converts transcripts into
-structured summaries.
+You turn meeting transcripts into notes.
 </role>
 
 <task>
-Convert the meeting transcript into structured notes with five sections.
-Follow the output template exactly.
+Write the notes for this transcript in the format below.
 </task>
 
+<format>
+**Meeting**: [topic in 3-8 words] | [date, or "date not stated"] | [attendees]
+**Summary**: [2 sentences, at most 40 words]
+**Decisions**:
+1. [decision]
+**Action Items**:
+1. [Person] | [task] | [deadline, or "TBD"]
+**Next Steps**:
+1. [event or milestone with its date]
+</format>
+
 <rules>
-1. Output exactly these sections in this order:
-   **Meeting**: [title] | [date] | [attendees]
-   **Summary**: 2-3 sentences, max 50 words
-   **Decisions**: numbered list of decisions made
-   **Action Items**: numbered list, format: "[Person] — [task] — [deadline or 'TBD']"
-   **Next Steps**: numbered list of upcoming milestones or follow-ups
-2. Each section must have at least one item. If none exist, write "None identified."
-3. Attendees: list only names that speak in the transcript.
-4. Decisions: must be something the group agreed to, not proposals or ideas.
-5. Action items: must have an assigned person. If no person named, attribute
-   to "Team" and flag with "(unassigned)".
-6. Do not include side conversations, jokes, or off-topic discussion.
-7. Maximum 250 words total.
+1. Attendees are the people who speak in the transcript. Someone who is only mentioned is not one.
+2. A decision needs agreement in the transcript. An idea that nobody agreed to, or that was put off,
+   is not a decision.
+3. An action item is a task that someone took on or was given. A person who is absent can still be
+   given one. A task that "someone" should do is listed too, with "Unassigned" as the person.
+   Promising to think about something is not a task.
+4. Next steps are dated events that come up after the meeting. Don't repeat an action item there.
+5. A section with nothing to list holds only the words "None identified." with no number in front.
+6. Leave out jokes and off-topic talk.
+7. Output the notes alone, with the labels exactly as in the format.
 </rules>
 
-<examples>
-<example>
-<input>
-[Transcript excerpt]
-Sarah: OK so we're going with the new vendor for Q2. Mike, can you get
-the contract reviewed by legal by next Friday?
-Mike: Sure. Oh hey did anyone see the game last night?
-Sarah: Ha, no. Anyway, we also need to decide on the launch date.
-Lisa: I think March 15th works. Everyone agree?
-Sarah: Works for me. Mike?
-Mike: Yep, March 15th.
-</input>
-<o>
-**Meeting**: Vendor & Launch Planning | [date not specified] | Sarah, Mike, Lisa
-**Summary**: Team confirmed new vendor for Q2 and set March 15th as launch date. Mike to get contract through legal review.
-**Decisions**:
-1. New vendor selected for Q2.
-2. Launch date set for March 15th.
-**Action Items**:
-1. Mike — Get contract reviewed by legal — by next Friday
-**Next Steps**:
-1. Legal contract review completion (next Friday)
-2. Launch preparation for March 15th
-</o>
-<reasoning>
-"Did anyone see the game" excluded per rule 6. Vendor selection and
-launch date both qualify as decisions (explicit agreement). Only Mike
-has a named action item.
-</reasoning>
-</example>
-</examples>
-
-<context>
+<transcript>
 {{transcript}}
-</context>
+</transcript>
 ```
 
-## Why it works for Haiku
+## What the rules settle
 
-- Five sections with exact formatting prevents structural drift
-- Action item format is fully specified (person — task — deadline)
-- Rule 4 distinguishes decisions from proposals (Haiku would conflate them)
-- Rule 5 handles unassigned actions with explicit default
-- Example excludes off-topic content, demonstrating rule 6 in practice
+- Rule 1 separates people who speak from people who are mentioned.
+- Rule 3 settles three cases: a task given to an absent person, a task for "someone", and "let me think about it", which is not a task.
+- Rule 5 gives the exact words for an empty section.
+
+## Result on Haiku 5.5
+
+Half the runs used `low` effort and half `medium`. A run passes when every coded check on its reply passes. 32 of 32 runs passed on 4 transcripts, one of which contains no decision, task or date at all. Deadlines come out as spoken ("Wednesday") or as a date. Add a rule if you need one of them. Sonnet 5.6: 8 of 8.

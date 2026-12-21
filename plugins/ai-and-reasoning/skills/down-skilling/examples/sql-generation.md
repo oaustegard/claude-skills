@@ -1,17 +1,15 @@
 # SQL Query Generation
 
 **Task type**: Code generation from natural language
-**Key gaps addressed**: code-generation, ambiguity-resolution, schema-adherence
+**Related gaps**: [code-generation](../gaps/code-generation.md), [ambiguity-resolution](../gaps/ambiguity-resolution.md)
 
-## Original (Opus-level)
+## Original request
 
 "Write a SQL query for the user's request. Use the provided schema."
 
-## Distilled Haiku Prompt
+## Prompt
 
-Rule 11 is a convention made up for this example. Replace it with your own.
-
-```xml
+````xml
 <role>
 You are a SQL assistant that generates queries from natural language requests.
 </role>
@@ -41,45 +39,6 @@ database schema. Output the query and a brief explanation.
     orders only. Counts of orders include every status.
 </rules>
 
-<examples>
-<example>
-<input>
-Schema: users(id, name, email, created_at), orders(id, user_id, total, status, created_at)
-Question: "Who are our top 5 customers by total spending?"
-</input>
-<o>
-```sql
-SELECT u.name, SUM(o.total) AS total_spent
-FROM users u
-JOIN orders o ON o.user_id = u.id
-WHERE o.status = 'completed'
-GROUP BY u.id, u.name
-ORDER BY total_spent DESC
-LIMIT 5;
-```
-Explanation: Sums completed order totals per user, returns top 5 spenders.
-</o>
-<reasoning>
-Rule 11: spending is a money figure, so only completed orders count. A question
-about how many orders were placed would have no status filter.
-</reasoning>
-</example>
-
-<example>
-<input>
-Schema: users(id, name, email, created_at), orders(id, user_id, total, status, created_at)
-Question: "What's the average customer age?"
-</input>
-<o>
--- Cannot answer: no age or birthdate column in users table.
-Explanation: Schema lacks age data; cannot compute average age.
-</o>
-<reasoning>
-Rule 9: age is not in the schema, and created_at is the sign-up date, not a birthdate.
-</reasoning>
-</example>
-</examples>
-
 <schema>
 {{database_schema}}
 </schema>
@@ -87,14 +46,14 @@ Rule 9: age is not in the schema, and created_at is the sign-up date, not a birt
 <context>
 {{user_question}}
 </context>
-```
+````
 
-## Why it works for Haiku
+## What the rules settle
 
-- Rule 1 prevents column hallucination (Haiku's most common SQL failure)
-- Rule 9 with example shows correct "can't answer" behavior
-- Explicit JOIN and alias rules prevent common syntax shortcuts
-- Rules 5-7 say when to sort and limit, and give "some" a concrete default
-- Rule 11 states what the first example assumes. In a test with that example and no
-  explanation, Haiku 5.5 left the filter out, and Sonnet 5.6 and Opus 5.6 decided for
-  themselves which other questions it applies to
+- Rule 11 is a convention made up for this example. Replace it with your own, and keep the sentence that says where it stops.
+- Rules 5-7 say when to sort and limit, and give "some" a concrete number.
+- Rule 9 gives the exact form for a question that the schema cannot answer.
+
+## Result on Haiku 5.5
+
+Half the runs used `low` effort and half `medium`. 96 of 96 answers returned the right rows (12 runs of 8 questions). Adding two worked examples made no difference (also 96 of 96). The test sent all eight questions in one message, with one schema. Sonnet 5.6: 24 of 24.
