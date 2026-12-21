@@ -2,6 +2,12 @@
 
 All notable changes to the `down-skilling` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.8.1] - 2026-12-21
+
+### Other
+
+- down-skilling 1.8.1: clearer wording after a newcomer's read
+
 ## [1.8.0] - 2026-12-21
 
 ### Other
