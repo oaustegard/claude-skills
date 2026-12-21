@@ -2,6 +2,18 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.12.1] - 2026-12-21
+
+### Other
+
+- agent-routing 2.12.1: list 5.6 prices, fix the coordinator comparison
+
+## [2.12.1] - 2026-12-21
+
+### Changed
+
+- Price table lists the 5.6 models. The coordinator advice compares Opus 5.6 with Sonnet 5.6 and says it is unmeasured.
+
 ## [2.12.0] - 2026-12-21
 
 ### Other

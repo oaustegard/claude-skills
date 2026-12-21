@@ -4,24 +4,27 @@ description: "Decides which model, effort level and cascade a subagent gets, rou
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.12.0"
+  version: "2.12.1"
 ---
 
 # Agent Routing — model, effort, and cascade selection
 
-## Current prices, and what changed in 2026-10
+## Current prices
 
 | model | $/MTok in | out | cache read | one Agent-tool spawn, small seeded repo | one spawn, SWE-bench Verified |
 |---|---|---|---|---|---|
 | Haiku 5.5 | $0.10 | $0.50 | $0.01 | **$0.005–0.011** | **$0.024–0.037** |
-| Sonnet 5.5 | $2 | $10 | $0.20 | **$0.17** | **$0.23–0.35** |
-| Opus 5.5 | $4 | $20 | $0.20 | ~$0.34 (2× Sonnet, not measured) | — |
+| Sonnet 5.6, 5.5 | $2 | $10 | $0.20 | **$0.17** | **$0.23–0.35** |
+| Opus 5.6, 5.5 | $4 | $20 | $0.20 | ~$0.34 (2× Sonnet, not measured) | — |
 
-Sonnet 5.6 and Opus 5.6 (2026-12-21) cost the same per token as their 5.5 versions. The spawn costs
-and measurements in this file are from 5.5 and earlier models.
+The Sonnet and Opus spawn costs were measured on 5.5, and so was the routing advice below, except
+where it names an older model. Nothing here has been measured on Sonnet 5.6 or Opus 5.6 (released
+2026-12-21). Use the advice as a starting point on them, and re-measure before relying on a figure.
 
-Do not route to `fable`. In Anthropic's published score-versus-cost charts, Opus 5.6 scores higher
-than Fable 5.2 and costs less per task at every effort level.
+The Agent tool also accepts `fable` (Fable 5.2, $8 in and $40 out). Do not route to it: in
+[Anthropic's score-versus-cost charts](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+(FrontierCode 2.0, the Artificial Analysis index, computational materials science), Opus 5.6 scores
+higher and costs less per task at every effort level.
 
 Haiku 5.5 is **20× under Sonnet 5.5 on every token class** (Haiku 4.5 was 2–5×), and its
 prices hold for prompts up to 100K tokens ($0.50/$2.50 beyond). On the 14-repo
@@ -106,13 +109,14 @@ audit-and-update goal, it listed findings, raised doubts and stopped to ask, and
 moved that session to Opus 5.5 mid-task (2026-10-07; one session, an observation, not a
 measurement).
 
-**For coordination, start on Sonnet and move to Opus 5.6 when Sonnet's coordination fails.**
-The Prime Radiant capability guide (primeradiant.com/model-capabilities, 2026-12-09; pooled public
-benchmarks, not our tasks) rates Sonnet 5.5 above Opus 5.5 on orchestration (S against A) and on
-long-horizon work (A* against B*), so on 5.5 models Opus is not a step up for this. Opus 5.6 is
-newer than that guide. Its published agentic scores are well above Opus 5.5's (AutomationBench 1.5:
-63% against 27%; Terminal-Bench 4.1: 73% against 69%), but neither benchmark measures coordinating
-subagents. Replace this when a measurement exists.
+**For coordinating subagents, start on Sonnet, and move to Opus when Sonnet loses track of the
+work**: it drops a subagent's result, repeats a finished task or stops before the goal is met. This
+is a guess from general benchmarks, because nobody has measured either 5.6 model at coordinating.
+Opus 5.6 leads Sonnet 5.6 on
+[Anthropic's published agentic scores](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+(AutomationBench 1.5: 63% against 50%; Terminal-Bench 4.1: 73% against 68%). On 5.5, stay on Sonnet:
+the Prime Radiant guide (primeradiant.com/model-capabilities, 2026-12-09), which pools public
+benchmarks, grades Sonnet 5.5 above Opus 5.5 on both orchestration and long-horizon work.
 
 ## Routing table
 
@@ -127,7 +131,7 @@ subagents. Replace this when a measurement exists.
 | Judging / scoring another model's output | `sonnet`+ | `medium` | — (judge ≠ worker) |
 | Ambiguity resolution, novel synthesis, architecture, taste | `sonnet`/`opus` | `high` | human or panel |
 | Long-horizon multi-step agentic work, cross-file reasoning | `sonnet`/`opus` | `high`/`xhigh` | milestone checks |
-| Coordinating subagents (the orchestrator loop itself) | `sonnet`; `opus` (5.6) when Sonnet's coordination fails | `high` | milestone checks |
+| Coordinating subagents (the orchestrator loop itself) | `sonnet`; `opus` when Sonnet loses track of the work | `high` | milestone checks |
 | **Improving a program against an automatic scorer, small budget** | **`haiku` swarm: proposers + writer** (`evolving-with-swarms`) | proposers `low`, writer `medium` | the scorer, plus a bound it cannot exceed |
 | Same, when the last 0.1% matters and $3+ and wall-clock time are both on the table | `sonnet` loop | per problem: measure `medium` and `high` | the scorer |
 
