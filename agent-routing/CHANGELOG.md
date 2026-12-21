@@ -2,6 +2,13 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.12.0] - 2026-12-21
+
+### Changed
+
+- Fable is no longer a routing option. The step up for a coordinator is Opus 5.6.
+- Prices note that Sonnet 5.6 and Opus 5.6 cost the same per token as 5.5.
+
 ## [2.11.1] - 2026-12-20
 
 ### Other
