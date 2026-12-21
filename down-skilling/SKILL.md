@@ -1,212 +1,242 @@
 ---
 name: down-skilling
 description: >-
-  Distill Opus-level reasoning into optimized instructions for Haiku 5.5
-  (and Sonnet). Generates explicit, procedural prompts with n-shot examples
-  that maximize smaller model performance on a given task. Use when user says
-  "down-skill", "distill for Haiku", "optimize for Haiku", "make this work
-  on Haiku", "generate Haiku instructions", or needs to delegate a task to
-  a smaller model with high reliability.
+  Distill Opus-level reasoning into optimized instructions for Haiku 5.5 or
+  Sonnet 5.6. Generates explicit prompts whose rules and test set make a
+  smaller model reliable on a given task. Use when user says
+  "down-skill", "distill for Haiku", "optimize for Haiku" or "for Sonnet",
+  "make this work on Haiku", "generate Haiku instructions", or needs to
+  delegate a task to a smaller model with high reliability.
 metadata:
   author: Oskar Austegard and Opus
-  version: 1.7.1
+  version: 1.8.0
 ---
 
-# Down-Skilling: Opus → Haiku Distillation
+# Down-Skilling: Opus → Haiku or Sonnet
 
-Translate your reasoning capabilities into explicit, structured instructions
-that Haiku 5.5 can execute reliably. You are a compiler: your input is
-context, intent, and domain knowledge; your output is a Haiku-ready prompt
-with decision procedures and diverse examples.
+Turn what you know about a task into a prompt that Haiku 5.5 or Sonnet 5.6
+can execute reliably. Your input is context, intent and domain knowledge.
+Your output is a prompt that states every convention and judgment boundary as a
+rule, and the test set that showed it works.
 
 ## Core Principle
 
-Opus infers from WHY. Haiku executes from WHAT and HOW.
+Write down what you know that the prompt does not say.
 
-Your job: convert implicit reasoning, contextual judgment, and domain
-expertise into explicit procedures, concrete decision trees, and
-demonstrative examples. Every inference you would make silently, Haiku
-needs stated explicitly.
+The gap is mostly missing context, and a bigger model does not close it. A house convention is a
+choice nobody could guess, such as "a customer on the Legacy plan always goes to SUCCESS, whatever
+the issue". Given a ticket-routing prompt that left out five of them, Haiku 5.5 routed 19 of 120
+tickets as the conventions require, Sonnet 5.6 22 of 120 and Opus 5.6 16 of 60 (15 tickets, run
+repeatedly). With each convention written as one rule, all three scored 100%. You find
+a task easy because you hold the conversation, the user's intent and the house rules. Every inference
+you make from those has to be in the prompt.
 
-## Economics: Why Examples Are Free
+## Choosing the Target
 
-Opus 5.5 costs 40× Haiku 5.5 on both sides ($4/$20 vs $0.10/$0.50 per MTok
-for prompts up to 100K tokens; 2026-10 pricing), and Sonnet 5.5 costs 20×. A task that costs
-$1.00 on Opus costs ~$0.025 on Haiku, so retries no longer erase the saving: Haiku
-can fail and retry a dozen times and still cost less than one Opus attempt. (At Haiku
-4.5's $1/$5 it was 5×, and one retry halved the saving.) What a misfire costs now is
-mostly *silent* error, a plausible wrong answer no verifier caught, not dollars.
+| | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 |
+|---|---|---|---|
+| $/MTok in, out (2026-12) | $0.10, $0.50 (up to 100K-token prompts, then $0.50, $2.50) | $2, $10 | $4, $20 |
+| cost of one call | $0.001 | $0.010 | $0.019 |
+| judgment calls right, bare prompt | 59/96 | 77/96 | 33/48 |
+| judgment calls right, a rule per boundary | 96/96 | 96/96 | 48/48 |
 
-**The math that matters:**
-- Input tokens are cheap (Haiku 5.5: $0.10/MTok input vs $0.50/MTok output)
-- Adding 2,000 tokens of examples costs ~$0.0002 per call
-- Give the orchestrator a verifier and an informed retry (the prior output plus
-  the check's failure output). On a 2026-10-07 repair battery, Haiku 5.5 rescued
-  every rung-1 miss that way (`agent-routing`)
-- What prevents the misfires a verifier cannot see is a test set run before shipping,
-  not a larger example block (see Start Bare below)
+Opus 5.6 is there for comparison. The last three rows come from the measurement described in
+[Writing the Prompt](#writing-the-prompt).
 
-**What this means for prompt design:**
-- If you're sending an 8K token document, you can afford 3-4K tokens of
-  examples — the examples cost less than the document itself
-- Lengthy input prompts don't inflate output costs — output pricing is
-  independent of input length
-- The constraint is not token cost but diminishing returns: after 5-7
-  examples, additional examples rarely improve performance
+Use Haiku 5.5 by default. It is 20× cheaper per token than Sonnet on prompts up to 100K tokens. Per
+call it was about 8× cheaper ($0.0013 against $0.0098), and not 20×, because it wrote more than twice
+the tokens. (Each call was a `claude -p` child, and its cost includes that tool's own overhead.) When a check can catch a wrong answer, have
+the calling code retry with the prior output and the check's failure message. Use Sonnet 5.6 when
+inputs will raise boundaries you cannot list in advance and nothing downstream checks the answer:
+it guessed right more often without a rule. The `agent-routing` skill covers the choice in more
+depth.
 
-**Bottom line:** At 5.5 prices, tokens are no longer the constraint. The
-expensive mistakes are a judgment rule shipped without the example that
-calibrates it, and examples standing in for a test set. Both cost you a wrong
-answer that ships.
+Prompt length is not the constraint: 2,000 more tokens cost $0.0002 a call on Haiku and $0.004 on
+Sonnet. The expensive mistake is a wrong answer that ships, which comes from an unstated convention,
+a boundary the rules leave open, or no test set.
 
-## Haiku 5.5: Start Bare, Then Add Only What a Miss Asks For
+## Triage: Does the Task Need Distilling?
 
-Measured 2026-10-07 on three of this skill's own distilled prompts (feedback
-extraction, moderation, SQL), each run as shipped, with its `<examples>`
-stripped, and bare (task, label names and output schema only); two replicates
-(`oaustegard/experiments` → `downskill-shots`):
+1. **Can a program tell a wrong answer from a right one** (tests run, a count or regex matches)? A
+   schema check does not count: a ticket sent to the wrong queue is still valid JSON. Write a
+   minimal prompt and spend the effort on the checker, with a retry or an escalation when it fails. Define any counting rule in the prompt ("a word = any run of letters or apostrophes").
+2. **Does the answer need judgment or a house convention** (routing, tone, relevance, ambiguity)? Distill it with the procedure
+   in the next section.
+3. **Both?** Split the task, and distill only the judgment part.
 
-| arm | rule-determined items | items an example settles |
-|---|---|---|
-| shipped (rules + examples) | 40/40 | 22/24 |
-| bare (no rules, no examples) | 38/40 | 20/24 |
-| rules without examples | 40/40 | **15/24** |
+The evidence for step 1 comes from Haiku 4.5: 240 of 240 correct on arithmetic, state tracking and
+exact-word-count tasks at low effort (`agent-routing` skill,
+`references/calibration-2026-07-15.md`).
 
-Three things follow. Haiku 5.5 does not need examples to apply a rule. Rules
-written for an example-heavy prompt mislead it once the examples are gone, because
-it reads them literally: "surface content hostile → flag" flagged a harsh opinion
-about an article, which the example had shown as APPROVED. And a house convention the
-model would not guess (spending counts completed orders only) transferred through its
-example in 1 of 2 runs, so state it as a rule.
+Don't ask the model to improve its own output in a loop without a check. In the same calibration
+Haiku 4.5 left correct answers alone, and the one answer it did change got worse. If you iterate,
+score every version with an outside checker or judge, keep the best-scoring one, and stop at the
+first drop.
 
-**Procedure on Haiku 5.5:**
+## Writing the Prompt
+
+State each convention and each judgment boundary as a rule. A judgment boundary is the line between
+two labels that a reasonable reader could draw elsewhere, such as harsh criticism versus harassment.
+
+Measured 2026-12-21 on three of this skill's own distilled prompts (feedback extraction, moderation,
+SQL) and a ticket-routing prompt with five invented house conventions. Haiku 5.5 ran at `medium` and
+`high` effort, Sonnet 5.6 at `low` and `medium`, Opus 5.6 at `medium` only, with four runs at each
+level (`oaustegard/experiments` → `downskill-shots`). Effort made little difference, so the levels
+are pooled, and Opus has half as many answers.
+
+| what the prompt holds | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 |
+|---|---|---|---|
+| **Judgment calls** (12 items) | | | |
+| task, labels and schema only (the bare prompt) | 59/96 | 77/96 | 33/48 |
+| rules that leave the boundary open | 65/96 | 72/96 | 36/48 |
+| the same rules and 2–5 worked examples | 79/96 | 93/96 | 48/48 |
+| the same rules and one rule per boundary | **96/96** | **96/96** | **48/48** |
+| **Judgment calls in new wording** (22 items) | | | |
+| rules that leave the boundary open | 153/176 | 160/176 | 76/88 |
+| the same rules and 5 worked examples | 175/176 | 176/176 | 88/88 |
+| the same rules and one rule per boundary | **176/176** | **176/176** | **88/88** |
+| **House conventions** (15 tickets) | | | |
+| bare prompt | 19/120 | 22/120 | 16/60 |
+| one example each, unexplained | 81/120 | 120/120 | 60/60 |
+| one example each, with `<reasoning>` | 120/120 | 120/120 | 60/60 |
+| one rule each, no examples | **120/120** | **120/120** | **60/60** |
+
+Repeat runs mostly gave the same answers, so the item counts matter more than the denominators. One
+author wrote the boundary rules and the 22 new items, having read the 12 original ones, so test your
+own rules on inputs you did not have in mind. The tasks were classification and SQL; tone and layout
+were not tested.
+
+- **A written boundary works at least as well as an example of it**, and the two classification
+  prompts came out less than half as long. One of the moderation rules was "Harsh criticism of a
+  piece of writing, including saying its author should lose the job, is APPROVED."
+- **A rule that leaves its boundary open can make things worse.** Sonnet flagged a harsh comment
+  about a review as harassment in 2 of 8 bare runs, and in 8 of 8 once the prompt had rules
+  such as "When uncertain between APPROVED and FLAGGED, choose FLAGGED". With the boundary rule it
+  never did.
+- **Sonnet 5.6 and Opus 5.6 extend choices an example does not explain.** The SQL prompt as tested
+  had an example for "top customers by spending" that keeps only completed orders and never said so. Sonnet in 7 of 8
+  runs and Opus in 4 of 4 used that filter on the matching question, and also on revenue by category
+  and average order value, which the example does not cover. Haiku never used it. With a rule saying
+  where the filter applies, all three models used it there and on no other question about orders,
+  in all 60 runs across three versions of the prompt.
+
+**Procedure:**
 
 1. Write the bare prompt: role, task, every valid label, the output schema.
-2. Write 10–20 test inputs with expected outputs, at least a third of them at
-   decision boundaries. Run the bare prompt on them.
-3. For each miss, add the smallest thing that fixes it:
-   - an unstated default or house convention ("some" means `LIMIT 10`; spending
-     counts completed orders) → one explicit rule;
-   - a judgment boundary (opinion versus harassment, MIXED versus NEGATIVE) → one
-     example at that boundary, with its `<reasoning>`. Never a judgment rule
-     without the example that calibrates it.
-4. Rerun. Stop when the test set passes; typical-case examples add nothing here.
-5. For rewriting and summarisation, keep an explicit no-invention rule: without
-   one, 3 of 8 rewrites stated facts the source does not ("We tested it across a
-   range of workloads"). Don't count on a fact-listing step against invention. On
-   5.5, 0 of 64 rewrites invented a technical detail whether that step was hidden in
-   the process, a visible `<facts>` block, a list supplied in the prompt, or absent
-   (retested 2026-10-08). The anti-invention examples
-   ([model the silence](#when-the-input-could-be-abstract-model-the-silence)) are
-   optional too: the set that drove Haiku 4.5 to 19 of 20 produced 0 of 8 on 5.5.
-6. A fact list decides what the rewrite carries over, so choose it on purpose:
-   - A list Haiku writes itself records the source's claims about itself as facts
-     ("the team describes it as a paradigm shift"), and the rewrite repeats them
-     (8/8). If those should go, say so as a rule.
-   - A list supplied in the prompt is followed omissions and all: a supplied list
-     that left out "it is launching" produced 2 of 8 rewrites calling the product
-     "in beta". Supply one only when it has been checked against the source.
-7. Don't instruct Haiku 5.5's reasoning ("think in 3-5 steps", "in your reasoning,
-   first list..."). Anthropic's system card measures it near 0% at following
-   instructions about the content of its own thinking (figure 6.4.2.4.A). Put any
-   step whose result you need into the visible output, where it can be checked, and
-   set reasoning length with the effort parameter.
+2. List the conventions you know and the prompt does not say, and ask the user for any the
+   conversation leaves open: defaults ("some" means `LIMIT 10`),
+   thresholds, exceptions, who gets what. Add each as one rule, with its limit ("money figures count
+   completed orders only; counts of orders include every status").
+3. List the pairs of labels an input could fall between, and add one rule per boundary that says
+   which side it lands on.
+4. Write 10–20 test inputs with expected outputs, at least a third of them at boundaries. For each
+   rule, include one input just outside it. Run each input at least twice on the target model. From
+   Claude Code, one call is `claude -p --model claude-haiku-5-5 --effort medium --tools ""
+   --setting-sources "" --system-prompt "…"`: the role, task, rules and any examples go in the system
+   prompt, and the input goes on stdin.
+5. For each miss, write or sharpen the rule it breaks. Add an example only when the rule still
+   misses, or when the point is a tone or layout you cannot put into words.
+6. Rerun the whole set, because a change can break a neighbouring case. Stop when every input passes
+   in every run. If one still fails after a rule and an example, move to Sonnet 5.6 or report the
+   failing case to the user.
 
-Typically this ends at 0–3 examples, not 4–7. The rest of this file is the
-Haiku 4.5 method. Use it for Haiku 4.5, and for the boundary examples step 3 calls for.
+Expect to end at 0–2 examples. Haiku 4.5 needs 4–7: read
+[references/haiku-4-5.md](references/haiku-4-5.md) for that model only.
 
-## Before Distilling: Check Whether the Task Needs It (2026-07 calibration)
+### Rewriting and summarising
 
-This skill's gap catalog was originally derived from model-card priors.
-A 2026-07-15 empirical calibration (300 measured Haiku 4.5 calls; data in
-the `agent-routing` skill's `references/calibration-2026-07-15.md`) found
-Haiku 4.5 substantially stronger than those priors on **mechanically
-checkable** work: 240/240 on nested modular arithmetic (16-leaf expression
-trees), 30-hop function chains, 25-operation state tracking, trap-laden
-word math, and 5-simultaneous-constraint sentence generation (exact word
-counts, required/forbidden tokens, a lipogram) — at `effort: low`, and in
-one control with chain-of-thought suppressed entirely. On the same battery
-Sonnet at low effort scored 17/20, missing exact-count constraints Haiku
-satisfied.
+- **Name the claims to drop.** Asked only to make a promotional paragraph less promotional, Sonnet
+  5.6 turned "paradigm shift" into a factual claim that the product works differently in 8 of 8
+  rewrites, Opus 5.6 claimed a rebuilt or newly designed product in 3 of 4, and Haiku 5.5 did
+  something similar in 2 of 8. Adding "Do not add facts that are not in the paragraph" fixed only
+  Opus: Sonnet still did it in 7 of 8 and Haiku in 3 of 8. A full prompt had none in 20 rewrites. It
+  bans the source's hype words by name, forbids invented mechanisms and says to stay at the source's
+  level of abstraction; which of those did the work was not tested.
+- **Say what to do about gaps.** With that full prompt, 19 of 20 rewrites told the reader what the
+  source leaves out ("no measurements are given"). If that does not belong in the text, add "do not
+  mention what the source omits".
+- **Use a fact list with care.** Some rewriting prompts have the model list the source's facts
+  first, or hand it that list. On Haiku 5.5 (2026-10-08), when the model wrote the list itself,
+  16 of 16 rewrites repeated the source's claims about itself, against 12 of 16 with no list and 1 of
+  16 with a list supplied in the prompt. An omission in a supplied list can carry over: one that left
+  out "it is launching" produced 2 of 8 rewrites calling the product "in beta".
 
-**Triage before investing in a full distillation:**
+### Haiku 5.5 only
 
-1. **Output mechanically checkable** (schema validates, tests run, counts
-   count, regex matches)? → A minimal prompt + a deterministic verifier +
-   retry-or-escalate-on-fail is cheaper and more reliable than an
-   example-heavy prompt with no verifier. Spend your effort writing the
-   checker, not the examples. Precision constraints ("exactly N words")
-   held reliably when the prompt defined the counting rule explicitly
-   ("a word = any run of letters or apostrophes") — definitional
-   precision, not scaffolding volume, did the work.
-2. **Output requires judgment** (tone, relevance, quality, ambiguity
-   resolution)? → This is what the rest of this skill is for. Distill
-   fully: procedures, rubrics, n-shot examples.
-3. **Mixed?** → Split the task. Route the checkable part per (1); distill
-   only the judgment part.
+Don't instruct its reasoning ("think in 3-5 steps", "in your reasoning, first list..."). Anthropic's
+system card measures it near 0% at following instructions about the content of its own thinking
+(figure 6.4.2.4.A). Put any step whose result you need into the visible output, where it can be
+checked, and set reasoning length with the effort parameter. Numbered steps in `<process>` are fine
+when each one is an action on the input or the output.
 
-**Iteration warning (measured, same calibration):** never ask Haiku to
-blindly re-improve its own output in a loop. On correct answers,
-re-application returned the identity (0 changes in 96 loop-pairs); on the
-one output that did change, quality *regressed* on the second pass and
-then froze on the degraded text for all remaining passes. If you iterate,
-score every iteration with an out-of-band checker or judge, keep
-`argmax`, and stop at the first regression.
+### Sonnet 5.6 only
+
+These come from Anthropic's
+[prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6)
+and are not part of the measurement above. Add a line only when a test shows the behaviour.
+
+- **Formatting rules are followed very closely.** A rule that minimises Markdown can all but
+  remove lists, and "no tags, footnotes or markup" can remove citations. Reread every formatting
+  rule carried over from an older prompt.
+- **Don't ask it to write out its reasoning.** That can return a `reasoning_extraction` refusal.
+  Ask for the intermediate result as a field (the matching rule number, a score per criterion).
+  The `<reasoning>` inside an example is safe: no run in the measurement above was refused or
+  copied it into the answer.
+- **Rules belong in the system prompt.** A user can often override a short rule placed in the
+  first user message.
+- **Agent work:** it can stop to ask, make changes nobody asked for, or leave details out of its
+  final report. The guide has tested wording for each.
+
+### When the author is Opus 5.6
+
+Anthropic's guide says it writes concisely and can go slightly over a word limit. So keep the
+list of conventions and boundaries (steps 2 and 3 of the procedure above) as a separate note, and
+check that each one survived into the prompt. Count the words in any example written for a length-bound task.
 
 ## Activation
 
 When triggered, perform these steps:
 
-1. **Extract task context** from the conversation: what is the user trying
+1. **[Triage](#triage-does-the-task-need-distilling)** the task. If a program can tell a wrong answer
+   from a right one, write the minimal prompt and the checker, and deliver those.
+
+2. **Extract task context** from the conversation: what is the user trying
    to accomplish? What domain knowledge applies? What quality criteria
-   matter?
+   matter? Which model is the target (Haiku 5.5 unless the user or
+   [Choosing the Target](#choosing-the-target) says otherwise)?
 
-2. **Identify the reasoning gaps** — what would Opus infer automatically
-   that Haiku needs spelled out? Common gaps:
-   - Ambiguity resolution (Opus picks the sensible interpretation; Haiku
-     needs a decision rule)
-   - Quality judgment (Opus knows "good enough"; Haiku needs explicit
-     criteria)
-   - Edge case handling (Opus reasons through novel situations; Haiku
-     needs enumerated cases)
-   - Output calibration (Opus matches tone/length intuitively; Haiku
-     needs explicit constraints)
+3. **List what you would infer** that the prompt has to say. Common gaps:
+   - House conventions: defaults, thresholds and exceptions nobody could guess
+   - Judgment boundaries: which side of the line each close case lands on
+   - Ambiguity resolution: which reading to take, as a decision rule
+   - Quality judgment: what "good enough" means, as explicit criteria
+   - Edge cases: what to do with each kind, enumerated
+   - Output calibration: tone and length, as explicit constraints
 
-3. **Generate the distilled prompt** following the structure in
-   [Prompt Architecture](#prompt-architecture)
+4. **Write the prompt and its test set** following [Prompt Architecture](#prompt-architecture)
+   and the [Writing the Prompt](#writing-the-prompt)
+   procedure, and run the test set on the target model after each change.
 
-4. **Add examples.** On Haiku 5.5, only at the boundaries a bare run missed
-   (see [Start Bare](#haiku-55-start-bare-then-add-only-what-a-miss-asks-for)),
-   usually 0–3. On Haiku 4.5, generate 4–7 diverse examples per
-   [Example Design](#example-design); that was the highest-leverage step there.
+5. **Audit every example, if there are any.** All three checks must pass:
+   - **Source-anchoring**: every concrete fact in the example output (named
+     technology, number, comparison, quoted phrase) can be inferred from that
+     example's input. Otherwise the model can copy the invention at runtime.
+   - **No unexplained choices**: every filter, default or exclusion the output
+     makes is stated in a rule, and the example's `<reasoning>` names it.
+   - **Length calibration**: example lengths sit inside the stated range. If
+     the rule says "60–90 words" and the examples average 35, expect about 35.
 
-5. **Audit your example set before delivering.** Two checks, both must pass:
-   - **Source-anchoring**: for each example output, every concrete fact
-     (named technology, number, comparison, quoted phrase) is inferrable
-     from that example's input. If you can't reproduce the output knowing
-     only the input, either add the detail to the input or remove it from
-     the output. Invented facts in examples cause Haiku to copy the
-     invention pattern at runtime.
-   - **Length calibration**: example output lengths sit inside the stated
-     output range. If your rule says "60–90 words" but your examples
-     average 35, the rule will not hold — Haiku follows the example
-     central tendency.
-
-   If either check fails, regenerate the offending examples before
-   delivering. Examples beat rules; misaligned examples beat aligned
-   rules.
-
-6. **Deliver** the complete Haiku-ready prompt as a copyable artifact or
-   file, including system prompt and user prompt components as appropriate
+6. **Deliver** the complete prompt as a copyable artifact or file, including
+   system prompt and user prompt components as appropriate, with the test
+   set and its result.
 
 ## Prompt Architecture
 
-Structure every distilled prompt with these components in this order.
-Haiku responds best to this specific sequencing:
+Use the components the task needs, in this order:
 
 ```
 <role>
-[Single sentence: who Haiku is and what it does]
+[Single sentence: who the model is and what it does]
 </role>
 
 <task>
@@ -224,14 +254,12 @@ Haiku responds best to this specific sequencing:
 
 <process>
 [Numbered steps. Maximum 7 steps. Each step is one action.]
-[Include validation checkpoints: "Before proceeding, verify X"]
+[Put checks in the output: "Add a field with the matching rule number"]
 [Include decision points: "If X, do Y. If Z, do W."]
 </process>
 
 <examples>
-[Haiku 5.5: 0-3 boundary examples, each calibrating a judgment rule]
-[Haiku 4.5: 4-7 diverse examples; the LARGEST part of the prompt]
-[See Example Design section for distribution requirements]
+[0-2 examples, only where a rule still misses or cannot be put into words, each with <reasoning>]
 </examples>
 
 <context>
@@ -240,9 +268,10 @@ Haiku responds best to this specific sequencing:
 </context>
 ```
 
-## Haiku Optimization Rules
+## Writing Rules for Small-Model Prompts
 
-Apply these when generating any Haiku-targeted prompt:
+Most of these were written for Haiku 4.5 failures. On Haiku 5.5 and Sonnet 5.6, use the ones a test
+miss calls for.
 
 ### Structure & Syntax
 - Use XML tags to delimit every section — Haiku respects labeled boundaries
@@ -256,15 +285,11 @@ Apply these when generating any Haiku-targeted prompt:
   BAD: "Assess whether the code is production-ready"
   GOOD: "Check: (a) no TODO comments, (b) all functions have error
   handling, (c) no hardcoded secrets. Score pass/fail per item."
-- Bound reasoning depth: "Think in 3-5 steps, then give your answer" (Haiku 4.5; on 5.5 this lands in reasoning it does not take instructions about, see step 7 above)
 - Provide a fallback for uncertainty: "If you cannot determine X,
   respond with: 'UNCERTAIN: [brief reason]'"
 
 ### Context Management
 - Front-load critical instructions (Haiku attends strongly to position)
-- Budget rule of thumb (Haiku 4.5): instructions + rules ≤ 800 tokens, examples get
-  the rest. For a task processing an 8K document, 3-4K tokens of examples
-  is well within budget and pays for itself in reliability
 - Pass only the 1-3 most relevant context snippets, not full documents
 - Use explicit delimiters between context and instructions
 
@@ -279,45 +304,13 @@ Apply these when generating any Haiku-targeted prompt:
   - **Hallucination**: "Use ONLY information from the provided context.
     If the answer is not in the context, say 'Not found in sources.'"
   - **Verbosity**: "Maximum 150 words. Do not add preamble or caveats."
-  - **Format drift**: Include the output schema in both rules and examples
+  - **Format drift**: State the output schema in the rules, and match it in any example
   - **Instruction skipping**: Number all constraints; reference them in
     the process steps: "Apply rules 2-4 from <rules>"
 
 ## Example Design
 
-**On Haiku 4.5, examples were the single highest-leverage investment.** On Haiku 5.5
-their job narrows to calibrating judgment rules and showing what to leave unsaid; see
-[Start Bare](#haiku-55-start-bare-then-add-only-what-a-miss-asks-for). The rest of this
-section is the 4.5 method.
-Rules tell Haiku what to do; examples show it what "done right" looks
-like. When rules and examples conflict, Haiku follows the examples.
-When rules are ambiguous, Haiku extrapolates from examples. This makes
-examples the primary steering mechanism — not a supplement to rules, but
-the dominant signal.
-
-Given the economics (see [Economics](#economics-why-examples-are-free)),
-you should invest heavily here. A prompt with 800 tokens of rules and
-3,000 tokens of examples will outperform one with 2,000 tokens of rules
-and 500 tokens of examples almost every time.
-
-### Minimum Example Count: 4 (Haiku 4.5)
-
-For Haiku 4.5, generate **4-7 diverse examples** per distilled prompt. Fewer than 4 is
-under-investing. The marginal cost of each example is negligible compared
-to the reliability improvement. Use this distribution:
-
-| # | Role | Purpose |
-|---|------|---------|
-| 1 | **Typical case** | The most common, straightforward input. Establishes the baseline pattern. |
-| 2 | **Second typical variant** | A different but common input — varies length, domain, or structure from #1. Prevents Haiku from over-fitting to a single pattern. |
-| 3 | **Edge case** | Unusual but valid input: empty fields, very long text, special characters, boundary conditions, ambiguous phrasing. |
-| 4 | **Negative case (tagged BAD/GOOD pair)** | For tasks where Haiku could output something plausible-but-wrong (rewriting, summarization, NL→command, anything that rewards confident specificity), include an example pair tagged "BAD output:" and "GOOD output:" that demonstrates the *specific* failure mode you want to prevent for this task — invented architecture details, invented CLI flags, invented numbers, etc. A generic "bad output" example is much less effective than one that names the failure category Haiku is most likely to fall into. |
-| 5+ | **Tricky/boundary cases** | Inputs near decision boundaries where Haiku is most likely to fail. The cases you'd use for a test suite. |
-
-**Why the second typical case matters:** With only one typical example,
-Haiku may latch onto incidental features of that example (its length,
-word choice, domain). A second typical case from a different angle shows
-Haiku which features are task-relevant and which are coincidental.
+Use an example where a rule still misses, or for a tone or layout you cannot put into words.
 
 ### Example Format
 ```xml
@@ -326,88 +319,29 @@ Haiku which features are task-relevant and which are coincidental.
 [Realistic input data — use real-world length and complexity]
 </input>
 <output>
-[Exact format Haiku should produce — not a description, the actual output]
+[Exact format the model should produce — not a description, the actual output]
 </output>
 <reasoning>
 [1-2 sentences: WHY this output is correct. Which rules applied.
- What Haiku might have gotten wrong without this example.]
+ Where the rule stops applying.]
 </reasoning>
 </example>
 ```
 
-**The `<reasoning>` tag is not optional for complex tasks.** It acts as
-a chain-of-thought anchor, showing Haiku the reasoning pattern to follow.
-For classification and extraction tasks, reasoning should reference the
-specific rule numbers that drive the decision.
-
-### When the input could be abstract: model the silence
-
-Some tasks (rewriting, summarization, voice/register editing,
-explanation-from-source) take inputs where the source content is
-*itself* abstract — marketing copy, vague descriptions, high-level
-summaries. These tasks are uniquely prone to a failure mode where
-Haiku invents concrete details that *sound right for the domain* but
-aren't in the source.
-
-**Symptom:** an output that confidently mentions specifics — algorithm
-names, technology choices, percentile numbers, version comparisons —
-not present in the input.
-
-**Fix:** include an example pair where the input is genuinely abstract
-and the output **explicitly acknowledges what is unspecified**, rather
-than filling the gap with plausible-sounding inferences. Pattern:
-
-```xml
-<example>
-<input>
-"We're excited to release our new search backend. We think it's a
-massive upgrade over the old one."
-</input>
-<output>
-New search backend released. The announcement does not specify the
-underlying changes — whether they affect indexing, ranking, query
-parsing, or operational characteristics is not stated. Migration
-guidance will follow. The old search path remains available during
-transition.
-</output>
-<reasoning>
-The source provides only one factual claim ("released") and one
-unverifiable claim ("upgrade"). The output stays at the source's
-level of abstraction and explicitly names the categories of
-information the source omits, rather than inventing plausible
-specifics (algorithm changes, performance numbers, technology names).
-</reasoning>
-</example>
-```
-
-Pair this with the tagged BAD/GOOD negative example (row 4 in the
-distribution table above) that demonstrates the exact invention you
-want to prevent. On a voice-rewrite task, switching from un-anchored
-examples to this pattern dropped Haiku's architectural-hallucination
-rate from 95% to 0% (n=25 across two probes).
-
-### Example Sizing Guidance (Haiku 4.5)
-
-| Task processing... | Recommended example budget |
-|---------------------|---------------------------|
-| Short inputs (<500 tokens) | 1,500-2,500 tokens of examples (4-5 examples) |
-| Medium inputs (500-4K tokens) | 2,500-4,000 tokens of examples (4-6 examples) |
-| Long inputs (4K-8K tokens) | 3,000-5,000 tokens of examples (5-7 examples) |
-
-Context is no constraint here: Haiku 5.5 has a 1M window, though a prompt
-over 100K tokens is billed at 5× on both sides ($0.50/$2.50 per MTok). The limit is diminishing returns: after 7 examples the marginal benefit
-drops sharply unless the task has a very large classification space.
+**Always include `<reasoning>`.** State the convention the example teaches and where it stops
+applying. Without it, Haiku 5.5 missed a third of the tickets the example was meant to cover, and
+Sonnet 5.6 and Opus 5.6 extended the SQL example's filter to two other questions. With it, Haiku got
+every ticket right and Sonnet and Opus stopped extending the filter. Haiku still left the filter out of
+the question the SQL example covers in 3 of 8 runs, so write the rule as well. For classification and extraction,
+name the rule number that decides the answer.
 
 ### Example Quality Criteria
 - Examples must be realistic, not toy data — match the complexity and
   messiness of real inputs
 - Output format must be **identical** across all examples — Haiku treats
   format inconsistency as a signal that format doesn't matter
-- Include the hardest case you expect Haiku to handle
 - Vary input characteristics: length, complexity, domain, tone
 - Never include an example that contradicts your rules
-- Order examples from simplest to most complex — this progressive
-  difficulty helps Haiku build up its understanding
 - **Source-anchor every concrete fact.** Each specific noun, number, or
   claim in an example *output* must be inferrable from that example's
   *input*. If your example output invents a plausible architectural
@@ -429,20 +363,27 @@ section markers. Include:
 1. **System prompt** (if applicable): role + persistent rules
 2. **User prompt template**: with {{placeholders}} for variable content
 3. **Examples**: embedded in the prompt or as a separate few-shot section
-4. **Usage notes**: any caveats about when this prompt may fail and what
-   to watch for
+4. **Test set and result**: inputs, expected outputs, and the pass count on the target
+5. **Usage notes**: when this prompt may fail
 
-When generating for API use, include the model parameter and recommended
-settings:
-```
-model: claude-haiku-4-5-20251001
-max_tokens: [appropriate for task]
-temperature: 0 (for deterministic tasks) or 0.3 (for creative tasks)
-```
+For API use, include the request settings:
+
+| | Haiku 5.5 | Sonnet 5.6 |
+|---|---|---|
+| `model` | `claude-haiku-5-5` | `claude-sonnet-5-6` |
+| `output_config.effort` | `medium` (the default); `low` for short checkable output, to save cost | `low` for short output, to save cost; `medium` (the default) otherwise |
+| `thinking` | omit (adaptive) | omit; it cannot be turned off |
+
+Both reject assistant prefill and any non-default `temperature`, `top_p` or `top_k` with a 400, and
+Sonnet 5.6 also rejects forced `tool_choice`. Thinking counts toward `max_tokens`, so leave room for it. For JSON, use
+`output_config.format`; on Sonnet 5.6 a response that never matches the schema ends with
+`stop_reason: "schema_enforcement_failed"`, which the caller must discard and resend.
 
 ## Agentic Resource Selection
 
-The skill includes two directories of granular reference files. Do NOT
+The skill includes two directories of granular reference files. They were
+written for Haiku 4.5: where one asks for more examples, fewer rules or
+reasoning steps, follow the sections above instead. Do NOT
 read them all. Scan the index below, then read only the files relevant
 to the current task.
 
@@ -498,12 +439,9 @@ the current task domain.
 ## Self-Check
 
 Before delivering, verify the distilled prompt against these criteria:
-- [ ] Every Opus inference is made explicit
-- [ ] All constraints are numbered and cross-referenced
-- [ ] 4+ diverse examples with consistent output format
-- [ ] Examples include: 2 typical, 1+ edge case, 1+ negative/rejection case
-- [ ] Example tokens ≥ 2× rule tokens (examples should be the bulk of the prompt)
-- [ ] No instruction assumes Haiku will "figure it out"
-- [ ] Decision points have explicit branches, not open-ended judgment
-- [ ] Output format is demonstrated, not just described
-- [ ] `<reasoning>` tags explain WHY each example output is correct
+- [ ] Every convention and default you relied on is written as a rule, with its limit
+- [ ] Every judgment boundary has a rule that says which side it lands on
+- [ ] No example makes a choice that a rule does not state
+- [ ] Decision points have explicit branches
+- [ ] Output format is defined once and identical in every example
+- [ ] The test set passes on the target model, a third of it at decision boundaries

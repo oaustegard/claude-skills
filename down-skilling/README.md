@@ -1,22 +1,22 @@
 # down-skilling
 
-Distills Opus-level reasoning into explicit, procedural prompts with
-n-shot examples so Haiku (or Sonnet) can execute a task reliably. Use
-when the user says "down-skill", "distill for Haiku", or wants to
-delegate a task to a smaller model with high reliability.
+Turns what Opus knows about a task into an explicit prompt that Haiku 5.5 or
+Sonnet 5.6 can execute reliably. Use when the user says "down-skill", "distill
+for Haiku", or wants to delegate a task to a smaller model with high reliability.
 
-Before distilling anything, the skill now triages: if the task's output
-is mechanically checkable (schema validates, tests pass, a count is a
-count), a minimal prompt plus a deterministic verifier beats a
-heavy example-laden distillation — save the n-shot investment for
-outputs that genuinely need judgment. That triage step, the per-gap
-mitigations, and the pricing in the Economics section were all recalibrated
-against measured Haiku 4.5 data on 2026-07-15 (see `agent-routing`'s
-[calibration reference](../agent-routing/references/calibration-2026-07-15.md)) —
-several model-card-era priors turned out to understate Haiku, most notably
-on counting/enumeration and multi-hop reasoning over *explicit* chains.
+The skill first checks whether the task needs distilling: if a program can tell a
+wrong answer from a right one (tests pass, a count matches), it writes a minimal
+prompt and that check instead.
 
-Full prompt architecture, the gap catalog (`gaps/`), worked
-before/after examples (`examples/`), and the self-check checklist live in
-**[SKILL.md](./SKILL.md)**. Version history in
-**[CHANGELOG.md](./CHANGELOG.md)**.
+Otherwise it writes every house convention and every judgment boundary as a rule
+("harsh criticism of a piece of writing is APPROVED"), runs the prompt on a small
+test set, and adds a worked example only where a rule still misses. These
+choices were tested on Haiku 5.5, Sonnet 5.6 and Opus 5.6 on 2026-12-21
+([`downskill-shots`](https://github.com/oaustegard/experiments/blob/main/downskill-shots/RESULTS.md)).
+Haiku 4.5 needs many worked examples; its method is in
+[references/haiku-4-5.md](./references/haiku-4-5.md).
+
+[SKILL.md](./SKILL.md) holds the full prompt architecture and the self-check
+checklist. `gaps/` lists tasks where Haiku falls short of Opus and what to do about
+each, and `examples/` has worked before/after prompts. Version history is in
+[CHANGELOG.md](./CHANGELOG.md).
