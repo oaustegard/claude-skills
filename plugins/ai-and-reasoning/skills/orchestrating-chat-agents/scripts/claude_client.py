@@ -71,7 +71,7 @@ _BLOCKED_KWARGS = {
 # parameters entirely. Only the legacy families below still accept them.
 _SAMPLING_PARAMS = ("temperature", "top_p", "top_k")
 _LEGACY_SAMPLING_MARKERS = (
-    "-4-6", "-4-5", "-4-1", "-4-2025", "claude-3", "haiku-4-5",
+    "-4-6", "-4-5", "-4-1", "-4-2025", "claude-3",
 )
 
 
@@ -1184,7 +1184,6 @@ def get_available_models() -> list[str]:
         "claude-opus-5-5",                  # Opus 5.5 (highest capability), $4/$20 per MTok
         "claude-haiku-5-5",                 # Haiku 5.5 (fast, cheapest), $0.10/$0.50 per MTok, up to 100K-token prompts
         "claude-opus-4-6",                  # Legacy Opus 4.6
-        "claude-haiku-4-5-20251001",        # Legacy Haiku 4.5
         "claude-sonnet-4-5-20250929",       # Legacy Sonnet 4.5
         "claude-sonnet-4-20250514",         # Legacy Sonnet 4
         "claude-opus-4-20250514",           # Legacy Opus 4

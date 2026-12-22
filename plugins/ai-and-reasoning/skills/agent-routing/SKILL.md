@@ -4,7 +4,7 @@ description: "Decides which model, effort level and cascade a subagent gets, rou
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.12.1"
+  version: "2.13.0"
 ---
 
 # Agent Routing — model, effort, and cascade selection
@@ -26,13 +26,11 @@ The Agent tool also accepts `fable` (Fable 5.2, $8 in and $40 out). Do not route
 (FrontierCode 2.0, the Artificial Analysis index, computational materials science), Opus 5.6 scores
 higher and costs less per task at every effort level.
 
-Haiku 5.5 is **20× under Sonnet 5.5 on every token class** (Haiku 4.5 was 2–5×), and its
+Haiku 5.5 is **20× under Sonnet 5.5 on every token class**, and its
 prices hold for prompts up to 100K tokens ($0.50/$2.50 beyond). On the 14-repo
 seeded-bug battery it solved 11/14 at rung 1, which is the pass set Sonnet 5.5 at `low` gets. With
 the same-model informed retry it solved **14/14 for $0.12 in total, less than one Sonnet 5.5 spawn**
-(`oaustegard/experiments` → `temporal-routing-headroom`, 2026-10-07). Where the Haiku
-4.5 figures below say Haiku loses on cost, rerun the arithmetic at 5.5 prices before
-trusting them.
+(`oaustegard/experiments` → `temporal-routing-headroom`, 2026-10-07).
 
 On real issues the picture holds with a smaller margin. Over 295 SWE-bench Verified tasks
 (django and sympy) Haiku 5.5 resolved **256 (86.8%)** at rung 1 for $7.06 in total. On its
@@ -52,30 +50,25 @@ and count spawns before counting output tokens. Every table further down prices 
 tokens only. That is still right for comparing tiers on long outputs, but it understates
 what a spawn costs.
 
-## The rule that decides everything
+## Cost per completed task
 
-**Cost is output tokens × output price, plus the spawn's prefix.** Prices span ~5× across tiers. Token
-counts span up to **7× within a single tier** depending on task shape. The shape
-therefore decides more than the tier does, and *routing on the per-token discount
-gets the answer backwards*.
+**Cost is output tokens × output price, plus the spawn's prefix.** Compare tiers on measured
+cost per completed task. The per-token price leaves out how many tokens each tier spends and
+how often it has to try again.
 
-Measured 2026-08-17, 14 spec-dense Python modules graded by hidden tests, all
-tiers at equal quality where noted:
+On writing code from a spec, Haiku 5.5 wins that comparison. With up to three rounds against
+visible tests at `low`, it solved 53 of 60 tasks for $0.043 in total. Sonnet 5.5 solved 55 for
+at most $0.89 (`oaustegard/experiments` → `code-lanes`, 2026-11-29).
+
+Measured 2026-08-17 on 14 spec-dense Python modules graded by hidden tests, at that date's
+prices (Sonnet 5 $2/$10, Opus 5 $5/$25 per MTok):
 
 | arm | tok/task | pass | $/task | vs opus |
 |---|---|---|---|---|
-| haiku-solo | 20,051 | 14/14 | $0.1007 | **1.30×** |
-| haiku + concision | 13,342 | 12/14 | $0.0672 | 1.01× |
 | opus-solo | 3,001 | 14/14 | $0.0774 | 1.00× |
 | sonnet-base | 4,687 | 14/14 | $0.0478 | 0.62× |
 | sonnet + concision | 2,951 | 13/14 | $0.0305 | 0.42× |
 | **sonnet cascade** (below) | — | **14/14** | **$0.0315** | **0.41×** |
-
-Haiku 4.5 was 5× cheaper per token and cost **30% more per solved task** than Opus,
-because it emitted 6.7× the tokens. Prices then: Haiku 4.5 $1/$5, Sonnet 5 $2/$10,
-Opus 5 $5/$25 per MTok. At Haiku 5.5's $0.50 output price the same 20,051 tokens would
-cost $0.010 a task, a fifth of Sonnet's $0.048. Whether Haiku 5.5 is as verbose as 4.5
-on generation is unmeasured. It would have to emit about 95K tokens a task to lose on output cost.
 
 ## Two questions before spawning
 
@@ -88,14 +81,12 @@ on generation is unmeasured. It would have to emit about 95K tokens a task to lo
 | **checkable** | `haiku` + verifier | `haiku` + verifier, informed retry on `haiku`, then `sonnet` @ `high` |
 | **judgment** | `sonnet` @ `medium` | `sonnet` @ `high`, or `opus` when the work must be discovered |
 
-On Haiku 4.5, output length was the discriminator, because it is what the verbosity multiplier
-multiplies: Haiku 4.5's premium was invisible on a 200-token JSON object and ruinous on a
-700-token module that cost it 13,000 tokens of thinking. At 5.5 prices verbosity no
-longer decides it, so the checkable column now starts on Haiku at any output length. The
-long-output cell is projected from price and from the repair battery, and has not been
-measured on generation.
+The checkable column starts on Haiku at both lengths. A failed Haiku attempt cost 5 to 10% of
+the Sonnet job it preceded on the repair batteries, and Haiku solved nearly as many spec-to-code
+tasks as Sonnet. The spec-to-code outputs ran to hundreds of tokens each. Haiku 5.5 has not been
+measured on outputs of several thousand tokens, so price one before sending a batch.
 
-The one measurement that has separated Haiku 5.5 from Sonnet 5.5 is judgment without a
+The clearest gap measured between Haiku 5.5 and Sonnet 5.5 is on judgment without a
 stated rule: triage of real private email, 84.7% against 91.7% (McNemar p = 0.0005), in
 the same external study whose two synthetic benchmarks with stated rules did not
 separate them. That the missing rule is the cause is the study's hypothesis, not a
@@ -122,10 +113,10 @@ benchmarks, grades Sonnet 5.5 above Opus 5.5 on both orchestration and long-hori
 
 | Task shape | Model | Effort | Verify with |
 |---|---|---|---|
-| Extraction, classification, format transforms, schema-bound output | `haiku` | n/a | schema / spot-check |
-| Closed-form computation, state tracking, multi-hop lookup | `haiku` | n/a | deterministic check |
-| Constraint-bound generation (exact counts, required tokens, lipograms) | `haiku` | n/a | mechanical checker |
-| Bulk scans/greps, per-file summaries, fan-out reads | `haiku` | n/a | sample audit |
+| Extraction, classification, format transforms, schema-bound output | `haiku` | `medium` (its default) | schema / spot-check |
+| Closed-form computation, state tracking, multi-hop lookup | `haiku` | `medium` (its default) | deterministic check |
+| Constraint-bound generation (exact counts, required tokens, lipograms) | `haiku` | `medium` (its default) | mechanical checker |
+| Bulk scans/greps, per-file summaries, fan-out reads | `haiku` | `medium` (its default) | sample audit |
 | **Code edits with tests available** | **`haiku` → `haiku` informed retry → `sonnet` on a second failure** | session | run the tests (the orchestrator's, not the worker's) |
 | Code generation from a spec; any long structured artifact | `haiku` @ `low` → informed retry → `sonnet` @ `high` on what the retries still fail | `low` | run the tests (code-lanes: Haiku 53/60 vs Sonnet 55, at ~1/20 the cost; best-of-16 sampling added nothing) |
 | Judging / scoring another model's output | `sonnet`+ | `medium` | — (judge ≠ worker) |
@@ -135,28 +126,21 @@ benchmarks, grades Sonnet 5.5 above Opus 5.5 on both orchestration and long-hori
 | **Improving a program against an automatic scorer, small budget** | **`haiku` swarm: proposers + writer** (`evolving-with-swarms`) | proposers `low`, writer `medium` | the scorer, plus a bound it cannot exceed |
 | Same, when the last 0.1% matters and $3+ and wall-clock time are both on the table | `sonnet` loop | per problem: measure `medium` and `high` | the scorer |
 
-Haiku holds the top four rows on merit: 240/240 measured across nested modular
-arithmetic, 30-hop chains, 25-operation state tracking, trap-laden word math, and
-5-constraint generation, some with CoT suppressed
-(references/calibration-2026-07-15.md). Those were Haiku 4.5 runs, which requested
-`effort: low` and ignored it, so the column says n/a. Haiku 5.5 does take effort (see
-below); until it is measured, leave it at its default. **Do not up-tier short checkable work "to be
-safe"**; there is no measured benefit and it costs 3–5×. The burden of proof is on
-routing up.
-
-An independent run on 5.5 agrees (`drknowhow/experiments` →
-`haiku-delegation-bench-hard`, 2026-10-18, pre-registered, 60 items, three reps). Across
-log joins, multi-hop repo navigation, subtle review bugs, multi-file edits, threads where
-later messages supersede earlier values, and unanswerable questions with near-miss
-distractors, Haiku 5.5 scored 0.968 against Sonnet 5.5's 0.994 and Opus 5.5's 1.000, for
-about 1/16 of Sonnet's cost. The gap is 0.026 (95% CI 0.006–0.055); five of six categories
-routed to plain Haiku and the sixth to Haiku with a check. Every item stated its rule and
-had one checkable answer, which is the condition the top rows assume.
-
-Haiku 4.5 lost the generation rows on cost alone, not capability: it scored 14/14 on
-the same suite Opus swept. At 5.5 prices that cost argument is gone (see the top of this
-file), so the generation rows now start on Haiku behind a test verifier, pending a
-generation-suite run on 5.5.
+The best evidence for Haiku on short checkable work is an independent run
+(`drknowhow/experiments` → `haiku-delegation-bench-hard`, 2026-10-18, pre-registered, 60 items,
+three reps). Across log joins, multi-hop repo navigation, subtle review bugs, multi-file edits,
+threads where later messages supersede earlier values, and unanswerable questions with near-miss
+distractors, Haiku 5.5 scored 0.968 against Sonnet 5.5's 0.994 and Opus 5.5's 1.000, for about
+1/16 of Sonnet's cost. The gap is 0.026 (95% CI 0.006–0.055); five of six categories routed to
+plain Haiku and the sixth to Haiku with a check. Every item stated its rule and had one
+checkable answer, which is the condition the top rows assume. The six categories do not include
+extraction, classification, computation or constraint-bound generation. For those there are only
+small tests (`oaustegard/experiments` → `haiku55-gaps`): Haiku 5.5 returned parseable JSON in 40
+of 40 runs once told that a program reads it, classified text correctly in 16 of 16 with written
+rules, answered 37 of 40 chains of linked facts and hit an exact word count in 30 of 32. It met
+stated length ranges in 12 of 12 runs at `medium` and 8 of 12 at `low`, so keep the checker on
+that row. **Do not up-tier short checkable work "to be safe"**: a Sonnet spawn costs about 10
+times a Haiku one on SWE-bench tasks, and more on small ones.
 
 ### Search against a scorer: the Haiku swarm wins small budgets, Sonnet catches up by $3
 
@@ -186,15 +170,8 @@ program first scored 99% of the reference:
 
 ## Effort is model-specific — verify per model before reusing a level
 
-Measured 2026-08-17 via per-message `output_tokens_details.thinking_tokens`,
-thinking as a share of output on identical prompts:
-
-| model | `low` | `medium` |
-|---|---|---|
-| Sonnet 5 | **2.9%** | 47.7% (61.7% without concision) |
-| Haiku 4.5 | **88–91%** | 88–91% |
-
-`low` was a near kill-switch on Sonnet 5: it dropped 14/14 → 10/14. **Sonnet 5.5 is
+On Sonnet 5, `low` nearly switched thinking off (2.9% of output tokens, against 47.7% at
+`medium`, 2026-08-17) and the pass rate fell from 14/14 to 10/14. **Sonnet 5.5 is
 different.** On the 14-repo seeded-bug battery (2026-09-29, two replicates,
 `temporal-routing-headroom`):
 
@@ -217,19 +194,13 @@ different.** On the 14-repo seeded-bug battery (2026-09-29, two replicates,
 - The token counts are one replicate (budget deltas from r2); thinking share could not
   be measured, because Claude Code omits thinking text.
 
-**Effort does not reach Haiku 4.5.** The Messages API rejects `effort` on it; Claude
-Code's Workflow `agent()` accepts the option and drops it (0 of 12 Haiku probes carried an
-effort tag or a transcript effort field). The identical 88–91% thinking share at `low` and
-`medium` above is that fact seen from the token side, and the ~26% token drop once
-attributed to `low` sits inside the 23% run-to-run gap measured below. Tune Haiku with the
-prompt; the routing table lists its effort as n/a.
-
 **Haiku 5.5 takes effort.** The API accepts `low` through `max` on it, defaults to
 `medium`, and thinks adaptively by default; `budget_tokens` and non-default `temperature`
 are 400s. Through `claude -p` its thinking cannot be switched off: `MAX_THINKING_TOKENS=0`
 and `alwaysThinkingEnabled: false` are ignored, so `--effort low` is the floor; short-idea
-calls at `low` thought 0 tokens 65% of the time (mean 95, 2026-11-09). Whether Claude Code's Workflow `agent({effort})` reaches a Haiku 5.5 subagent,
-and what `low` does to its pass rate, are both unmeasured. The 2026-10-07 ladder ran it at
+calls at `low` thought 0 tokens 65% of the time (mean 95, 2026-11-09). On the `code-lanes` tasks a first attempt solved
+51 of 60 at `low` and 54 with Claude Code's default effort, one run each. Whether Claude Code's Workflow
+`agent({effort})` reaches a Haiku 5.5 subagent is unmeasured. The 2026-10-07 ladder ran it at
 the session's level through the Agent tool.
 
 - **Tune Sonnet with the prompt as well as the knob.** On Sonnet 5, `medium` was the
@@ -265,7 +236,8 @@ Workflow, or headless children), and what the launching costs the parent, is
 
 Adding one instruction — *this is routine work; do not deliberate at length, do not
 enumerate test cases or weigh alternative designs; write it directly* — cut output
-**37% on Sonnet** and **27% on Haiku**, at no quality cost. It composes with effort.
+**37% on Sonnet 5**, for one task fewer passed (13/14 against 14/14). It composes with effort,
+and has not been measured on Haiku 5.5.
 Use it on every long-output generation spawn.
 
 **It does not reach work whose output is small.** On agentic bug repair — a patch plus a
@@ -274,29 +246,16 @@ way. The lever acts on deliberation the model would have written down, so a task
 emits little has little to cut. Measure before carrying it to a new task family; "every
 long-output generation spawn" is the scope, and repair work is not in it.
 
-**Then stop.** Thinking below a model's natural level is load-bearing, and cutting
-into it buys tokens with correctness:
-
-- An engineered suppression prompt (positive framing, bounded budget, n-shot
-  exemplar) cut Haiku 35% and **halved** its pass rate, 8/9 → 4/9. Within that arm,
-  passing runs thought **1.9×** more than failing runs.
-- Sonnet at `low` (2.9% thinking) fell 14/14 → 10/14.
-- Priced per *passing* result the suppressed arms were **more** expensive: 22,143
-  tokens vs 17,126 for the un-engineered prompt.
-
-A targeted checklist ("enumerate the spec's rejection rules first") helps only when
-it names the actual failure mode: it took one validation-heavy task from 15,220 to
-9,634 tokens at equal quality, and took a semantics-heavy task from 3/3 to **0/3**.
-Misnaming the failure mode is worse than not intervening.
+**Then stop.** Cutting thinking below a model's natural level saves tokens and loses correct
+answers. Sonnet 5 at `low`, with 2.9% of its output spent thinking, fell from 14/14 to 10/14.
 
 ## Cascade
 
 **Precondition, checked first: is the cheap tier actually cheaper per task?** The
 first rung is never free, so a cascade pays only when the cheap tier's *measured*
-cost per completed task is below the destination's. Verbosity can erase a price
-discount outright — Haiku 4.5 at $0.067/task against Sonnet's $0.031 made
-`haiku → sonnet` worse than Sonnet alone **regardless of `p_fail`**: the attempt
-cost 2× the destination's entire job. Compute this before designing the ladder.
+cost per completed task is below the destination's. A cheap tier that writes many more
+tokens can lose its price discount, and then the cascade costs more than the destination
+alone **regardless of `p_fail`**. Compute this before designing the ladder.
 
 Haiku 5.5 passes this precondition. A Haiku 5.5 rung-1 spawn cost $0.0077 against $0.17 for a Sonnet 5.5
 spawn, and it solved the same 11 of 14 repairs Sonnet 5.5 solves at `low`. A Haiku first
@@ -422,10 +381,10 @@ says what the orchestrator would say.
 
 **Verify content, not envelope.** Strip fences, preambles, and trailing commentary
 before checking; hard-fail only on semantic content and log envelope deviations as
-soft. Two Haiku runs returned 7/7 and 6/6 correct fields while both wrapping output
-in a markdown fence the prompt forbade — a verifier keying on `raw.startswith('{')`
-would have escalated both for zero content error. Spurious escalation is a cascade
-failure mode, not a safety margin.
+soft. Asked plainly for JSON, Haiku 5.5 added a code fence or prose in 40 of 40 runs
+(`oaustegard/experiments` → `haiku55-gaps`). A verifier keying on `raw.startswith('{')` escalates
+all of those, whatever the fields say. One sentence in the prompt saying that a program parses
+the reply gave raw JSON in 40 of 40.
 
 **Check sentinel answers for premise rejection.** When the contract says to return a
 sentinel such as `NOT_FOUND` for an unanswerable question, Haiku 5.5 sometimes answers
@@ -437,12 +396,9 @@ branches on the sentinel takes the wrong branch. Say in the prompt that a false 
 also gets the sentinel, and have the verifier send any non-sentinel answer to an
 unanswerable-looking question to a check rather than straight to escalation.
 
-**Judgment tasks fail in a shape checkers miss.** Asked to rebut a stakeholder's
-"spend is down 66%" off a partial-month extract, Haiku killed the bad conclusion but
-normalized per calendar day across a 40%-weekend window and missed a model-mix
-confound — while passing every mechanical check available (word count, prose form,
-internal arithmetic consistency). The cheap tier fails as *right headline, missed
-confound*. This is why judgment rows route up rather than cascade.
+**Mechanical checks pass bad judgment.** Word count, prose form and internal arithmetic can all
+be right in an analysis that rejects the wrong conclusion and still misses a confound. This is
+why judgment rows route up rather than cascade.
 
 ## Context handoff — routing picks the tier; the prompt carries the context
 
@@ -473,18 +429,16 @@ surface caches subagent prefixes before relying on it.
 
 ## Loop discipline
 
-Never blind-loop. Re-applying a prompt to a model's own output is the identity at
-best — an LLM call already unrolls its reasoning internally — and
-regression-then-freeze at worst: a re-looped haiku broke its own middle line on
-iteration 2 and froze on the broken text for every iteration after.
+Never blind-loop. Re-applying a prompt to a model's own output gives it no new information, and
+without an outside check nothing tells you whether a changed answer is better or worse.
 
 1. **Loop only with an out-of-band evaluator** — ground truth, mechanical checker, or
    an up-tier judge scoring every iteration.
 2. **Select, don't trust the last:** `final = argmax_r eval(answer_r)`.
-3. **Stop on first regression.** If `eval(r) < eval(r-1)`, stop; loops froze on
-   degraded output rather than recovering.
-4. **Loop for diversity, not depth.** Vary the angle per iteration; identical
-   re-application converges instantly.
+3. **Stop on first regression.** If `eval(r) < eval(r-1)`, stop
+   and keep the earlier answer.
+4. **Loop for diversity, not depth.** Vary the angle per iteration; an
+   identical prompt gives the model no reason to answer differently.
 5. **"Improve this" with no headroom is the danger zone.** It pressures the model to
    change something; without a selector, that change ships.
 
@@ -552,9 +506,9 @@ Operational, not calibrated. Source: Anthropic Managed Agents notebook
 
 ## Measure before trusting this
 
-Everything above is measured on four batteries: a 300-call deterministic calibration
-(references/calibration-2026-07-15.md), a 14-task hidden-test coding suite (2026-08-17,
-~190 subagent runs), and a 14-repo seeded-bug agentic battery (2026-09-03, ~120 subagent
+Most figures above come from four batteries: a 14-task hidden-test coding suite (2026-08-17,
+~190 subagent runs, Sonnet 5 and Opus 5), a 60-task spec-to-code suite (2026-11-29,
+`oaustegard/experiments` → `code-lanes`), a 14-repo seeded-bug agentic battery (2026-09-03, ~120 subagent
 runs, `oaustegard/experiments` → `temporal-routing-headroom`) that measured the cascade
 rungs, the escalation signal, and the tier gap against each other, rerun on 2026-10-07
 with Haiku 5.5 at both rungs and priced per spawn from the subagent transcripts
@@ -562,19 +516,15 @@ with Haiku 5.5 at both rungs and priced per spawn from the subagent transcripts
 graded Docker-free (2026-10-09, ~530 subagent runs, `oaustegard/experiments` →
 `swe-ladder`). Re-measure when:
 
-- **A model or price revision lands.** Both the verbosity multipliers and the
-  cost table above invert on either. Sonnet 5.5 (2026-09-29) and Haiku 5.5 (2026-10, 10×
-  cheaper than Haiku 4.5) are such revisions. Haiku 5.5 is measured here on the seeded-bug battery and
-  SWE-bench Verified, and externally on six stated-rule delegation categories
-  (`haiku-delegation-bench-hard`); its verbosity on the generation suite, and what
-  `effort` does to it, are not. That study found Haiku 5.5 thinking about twice as many
+- **A model or price revision lands.** Token counts per task and the cost tables above can
+  both change. Haiku 5.5 is measured here on the seeded-bug battery, SWE-bench Verified and
+  the spec-to-code suite, and externally on six stated-rule delegation categories
+  (`haiku-delegation-bench-hard`). That study found Haiku 5.5 thinking about twice as many
   tokens per call as Sonnet 5.5 (540 against 261) on short structured answers while
-  still finishing faster. Sonnet
-  5.5's effort levels are measured above on the seeded-bug battery only; the other Sonnet
-  figures in this skill are Sonnet 5 data, and the verbosity multipliers and the
-  generation-suite costs have not been re-run on the 5.5 generation.
-- **The task family is off all four batteries.** No deterministic task has made Haiku
-  fail on correctness yet, so the capability cliff is past what's been probed. Seeded-bug
+  still finishing faster. Sonnet 5.5's effort levels are measured above on the seeded-bug
+  battery only. The concision figures and the 14-task suite's costs are Sonnet 5 and Opus 5
+  data and have not been re-run on a later generation.
+- **The task family is off all four batteries.** Seeded-bug
   repair in a small module is now measured as *not* tier-separating: three probe shapes
   aimed at thoroughness, at ambiguity the tests underdetermine, and at a repo with no test
   suite at all, and `sonnet` @ `low` solved all six cells against `opus` @ `high`. Real

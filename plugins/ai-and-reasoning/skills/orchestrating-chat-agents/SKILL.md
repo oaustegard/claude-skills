@@ -2,7 +2,7 @@
 name: orchestrating-chat-agents
 description: "Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects: parallel calls with a shared cached context, streaming, long-lived threads, named agent pools, and Gemini delegation through the Cloudflare AI Gateway. Use for a panel of reviewers, multi-perspective analysis or task decomposition from claude.ai, or Python that calls several Claude instances at once."
 metadata:
-  version: 1.1.3
+  version: 1.1.4
 ---
 
 ## SURFACE ROUTING — read first
@@ -25,7 +25,7 @@ decides the row. Everything below is elaboration.
 **Use them. Do not hand-roll from this skill.** The managed runtime gives
 16-concurrent / 1000-agent ceilings, an approval gate, adversarial cross-review,
 and in-session resume — all of which this skill would reimplement worse. Route
-model and effort per **`agent-routing`** (calibrated on 300 measured Haiku calls);
+model and effort per **`agent-routing`**;
 do not re-derive that here.
 
 Which native mechanism to use (Agent tool, Workflow, or headless `claude -p`

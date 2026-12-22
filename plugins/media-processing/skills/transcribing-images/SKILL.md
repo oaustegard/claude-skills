@@ -2,7 +2,7 @@
 name: transcribing-images
 description: "Reads what slides, pages and images show, not just their embedded text: image slides, screenshots, charts, scanned figures and flattened layouts that the pptx and pdf skills read as empty. Use for 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart', or when text extraction returned little from a visual file."
 metadata:
-  version: 0.3.3
+  version: 0.4.0
 ---
 
 # Transcribing Images
@@ -62,9 +62,10 @@ Pick with `--model`:
   Flash model is retired, and the name is kept so existing commands work.)
 - `opus` — for interactive sessions where you want the reading in your own
   context anyway.
-- `haiku` — only if constrained to single-vendor Anthropic; weak at dense
-  transcription (tends to summarize instead of transcribe). That finding is from
-  Haiku 4.5; the alias calls `claude-haiku-5-5`, which has not been measured.
+- `haiku` — claude-haiku-5-5, for a single-vendor Anthropic setup. It read 97–100% of
+  the tokens on 3 dense synthetic screenshots with this skill's prompt (2026-12-22,
+  2 runs each, `oaustegard/experiments` → `haiku55-skill-checks`), at ~$0.0008–0.0025
+  and 7–17s per image. Photos and real slides have not been measured.
 
 Default to `gemini-lite`. Move to `gemini-flash` when a page needs interpreting, and to `opus` when the reading belongs in an interactive conversation.
 

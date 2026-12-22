@@ -139,7 +139,7 @@ the sample overrides the rules.
 ## Model profiles
 
 [`references/models/`](references/models/) says what drafts from Opus 4.6 to 5.5,
-Sonnet 4.6 and 5, Haiku 4.5 and Fable 5.1 tend to carry, and how each model goes wrong when it runs
+Sonnet 4.6 and 5, Haiku 5.5 and Fable 5.1 tend to carry, and how each model goes wrong when it runs
 the pass itself.
 
 ## Sources
