@@ -57,6 +57,12 @@
 - Section header context pointers
 - Parallel execution via orchestrating-agents
 
+## [0.4.5] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
 ## [0.4.4] - 2026-12-22
 
 ### Other

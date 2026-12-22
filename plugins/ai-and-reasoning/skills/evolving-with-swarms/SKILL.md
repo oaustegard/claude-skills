@@ -2,7 +2,7 @@
 name: evolving-with-swarms
 description: "Improves a program against an automatic scorer with rounds of cheap Haiku 5.5 swarms (proposers suggest ideas, a writer turns them into a new program, an archive keeps the scored ones) under a dollar cap via headless claude -p. Use for 'evolve this program against my evaluator', 'optimize this score cheaply', OpenEvolve- or AlphaEvolve-style search on a small budget."
 metadata:
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # Evolving with swarms
@@ -115,11 +115,14 @@ minutes per launch, or relaunch on the completion notice.
 
 | knob (`[swarm]`, `[budget]`) | default | measured |
 |---|---|---|
-| `K`, `N` | 4, 8 | K=2,N=16 and K=8,N=4 did no better on circle packing; N=0 nearly tied |
-| `proposer_effort` | low | the floor; Haiku still thinks on about a third of calls |
+| `K` swarms per round, `N` proposers per swarm | 4, 8 | K=2,N=16 and K=8,N=4 did no better on circle packing; N=0 nearly tied |
+| `proposer_effort` | low | `low` is the lowest level; Haiku thinks on about a third of calls at it |
 | `writer_effort` | medium | low helped on circle packing, hurt on hexagon and Heilbronn |
-| `writer_model` | haiku | Sonnet 5.5 (one seed): 99% at $0.11 on circle packing, between swarm and loop |
+| `writer_model` | haiku | Sonnet 5.5 as writer (one seed) reached 99% of the reference score on circle packing for $0.11, between the default swarm and the Sonnet loop in "When it pays" |
 | `cap_usd`, `wall_minutes` | 1.0, 60 | the swarm spent $0.9–1.4 an hour on 4 vCPUs |
+
+`writer_model` takes `haiku`, `sonnet` (Sonnet 5.6), `opus` (Opus 5.6) or a full model id. `--cap` and
+`--wall` override `cap_usd` and `wall_minutes`.
 
 On a new problem, run the default and an N=0 control at the same cap before a long run.
 
