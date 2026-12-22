@@ -2,7 +2,7 @@
 name: mapping-documents
 description: "Generates navigable semantic maps of PDF documents: sections from font analysis, then per-section LLM extraction of claims, symbols and dependencies, all page-anchored, written as _MAP.md plus a definition index (.symbols.json) and claim anchors. Use for papers, specs or legal docs, 'map this document', 'index this PDF', 'what does this paper say', or when a coding agent needs grounded reference material from a PDF."
 metadata:
-  version: 0.2.2
+  version: 0.2.3
 ---
 
 # Mapping Documents
@@ -124,7 +124,7 @@ Options:
   --structure-only             Skip LLM pass (free, fast)
   --out DIR                    Output directory (default: .)
   --api-key KEY                Anthropic API key
-  --model MODEL                Model (default: claude-sonnet-5-5)
+  --model MODEL                Model (default: claude-sonnet-5-6)
   --workers N                  Parallel workers (default: 4)
   --no-usage-snippet           Skip _USAGE.md generation
   -v                           Verbose structural parsing

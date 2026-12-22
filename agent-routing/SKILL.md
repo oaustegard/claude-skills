@@ -4,7 +4,7 @@ description: "Decides which model, effort level and cascade a subagent gets, rou
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.13.1"
+  version: "2.13.2"
 ---
 
 # Agent Routing — model, effort, and cascade selection
@@ -14,7 +14,7 @@ metadata:
 | model | $/MTok in | out | cache read | one Agent-tool spawn, small seeded repo | one spawn, SWE-bench Verified |
 |---|---|---|---|---|---|
 | Haiku 5.5 | $0.10 | $0.50 | $0.01 | **$0.005–0.011** | **$0.024–0.037** |
-| Sonnet 5.6, 5.5 | $2 | $10 | $0.20 | **$0.17** | **$0.23–0.35** |
+| Sonnet 5.6, 5.5 | $2 | $10 | $0.10 | **$0.17** | **$0.23–0.35** |
 | Opus 5.6, 5.5 | $4 | $20 | $0.20 | ~$0.34 (2× Sonnet, not measured) | — |
 
 The Sonnet and Opus spawn costs were measured on 5.5, and so was the routing advice below, except
@@ -26,7 +26,7 @@ The Agent tool also accepts `fable` (Fable 5.2, $8 in and $40 out). Do not route
 (FrontierCode 2.0, the Artificial Analysis index, computational materials science), Opus 5.6 scores
 higher and costs less per task at every effort level.
 
-Haiku 5.5 is **20× under Sonnet 5.5 on every token class**, and its
+Haiku 5.5 is **20× under Sonnet 5.5 on input, cache writes and output** and 10× on cache reads, and its
 prices hold for prompts up to 100K tokens ($0.50/$2.50 beyond). On the 14-repo
 seeded-bug battery it solved 11/14 at rung 1, which is the pass set Sonnet 5.5 at `low` gets. With
 the same-model informed retry it solved **14/14 for $0.12 in total, less than one Sonnet 5.5 spawn**
@@ -45,7 +45,7 @@ writes a ~55K-token prefix (system prompt, tools, skills list) to the 5-minute c
 first request. On short repair tasks that prefix outweighed everything the subagent
 produced: a Sonnet 5.5 spawn cost $0.17 input-side, 14× the $0.0121 that its output
 tokens cost. Same-model spawns in sequence share the
-cached prefix (reads cost 0.1×), so serialise spawns of one model when they can wait,
+cached prefix (a read costs 0.05× input on Sonnet and Opus, 0.1× on Haiku), so serialise spawns of one model when they can wait,
 and count spawns before counting output tokens. Every table further down prices output
 tokens only, unless it says it prices spawns. That works for comparing tiers on long outputs, but
 it understates what a spawn costs.
