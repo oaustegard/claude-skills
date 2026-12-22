@@ -2,7 +2,7 @@
 name: orchestrating-chat-agents
 description: "Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects: parallel calls with a shared cached context, streaming, long-lived threads, named agent pools, and Gemini delegation through the Cloudflare AI Gateway. Use for a panel of reviewers, multi-perspective analysis or task decomposition from claude.ai, or Python that calls several Claude instances at once."
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 ## SURFACE ROUTING — read first
@@ -107,12 +107,12 @@ from claude_client import invoke_claude
 
 response = invoke_claude(
     prompt="Analyze this code for security vulnerabilities: ...",
-    model="claude-sonnet-5-5"
+    model="claude-sonnet-5-6"
 )
 print(response)
 ```
 
-Default model is `claude-sonnet-5-5` ($2/$10 per MTok); `claude-opus-5-6` ($4/$20) for
+Default model is `claude-sonnet-5-6` ($2/$10 per MTok); `claude-opus-5-6` ($4/$20) for
 open-ended work and `claude-haiku-5-5` ($0.10/$0.50, prompts up to 100K tokens, 1M context)
 for cheap first-pass calls. These models reject non-default sampling parameters, so
 `temperature` / `top_p` / `top_k` are accepted by the wrappers but only sent to legacy
@@ -139,7 +139,7 @@ prompts = [
     }
 ]
 
-results = invoke_parallel(prompts, model="claude-sonnet-5-5")
+results = invoke_parallel(prompts, model="claude-sonnet-5-6")
 
 for i, result in enumerate(results):
     print(f"\n=== Perspective {i+1} ===")

@@ -8,8 +8,8 @@ Detailed API documentation for the orchestrating-chat-agents skill.
 
 | Model | Description | Price (in/out per MTok) | Best For |
 |-------|-------------|-------------------------|----------|
-| claude-sonnet-5-5 | Sonnet 5.5 (default) | $2 / $10 | Balanced speed/intelligence |
-| claude-sonnet-5-6 | Sonnet 5.6 | $2 / $10 | Same uses as Sonnet 5.5; thinks at `medium` effort by default |
+| claude-sonnet-5-6 | Sonnet 5.6 (default) | $2 / $10 | Balanced speed/intelligence |
+| claude-sonnet-5-5 | Sonnet 5.5 | $2 / $10 | Same uses; thinks at `high` effort by default |
 | claude-opus-5-6 | Opus 5.6 | $4 / $20 | Newest Opus; agents, open-ended work |
 | claude-opus-5-5 | Opus 5.5 | $4 / $20 | Agents, open-ended work |
 | claude-haiku-5-5 | Haiku 5.5 | $0.10 / $0.50 up to 100K-token prompts, $0.50 / $2.50 beyond | Fast, cheapest; extraction, classification, first rung of a try/escalate ladder |
@@ -368,7 +368,7 @@ def progress_callback(chunk):
 response = invoke_claude_streaming(
     prompt="Write a comprehensive analysis...",
     callback=progress_callback,
-    model="claude-sonnet-5-5",
+    model="claude-sonnet-5-6",
     max_tokens=4096
 )
 ```
