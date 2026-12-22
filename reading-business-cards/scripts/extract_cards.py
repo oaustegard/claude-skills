@@ -50,7 +50,7 @@ def load_api_key():
 
 # Sampling parameters: Haiku 5.5, Sonnet 5.5 and Opus 5.x return HTTP 400 for any
 # non-default temperature, so it is only sent to legacy families.
-_LEGACY_SAMPLING_MARKERS = ("-4-6", "-4-5", "-4-1", "-4-2025", "claude-3", "haiku-4-5")
+_LEGACY_SAMPLING_MARKERS = ("-4-6", "-4-5", "-4-1", "-4-2025", "claude-3")
 
 
 def _accepts_sampling(model):

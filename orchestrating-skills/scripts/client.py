@@ -26,7 +26,7 @@ API_VERSION = "2023-06-01"
 # Sampling parameters (temperature / top_p / top_k): current models (Sonnet 5.5,
 # Haiku 5.5, Opus 5.x, Sonnet 5, Opus 4.7/4.8, Fable) return HTTP 400 for any
 # non-default value or reject them entirely. Only legacy families accept them.
-_LEGACY_SAMPLING_MARKERS = ("-4-6", "-4-5", "-4-1", "-4-2025", "claude-3", "haiku-4-5")
+_LEGACY_SAMPLING_MARKERS = ("-4-6", "-4-5", "-4-1", "-4-2025", "claude-3")
 
 
 def _accepts_sampling(model: str) -> bool:

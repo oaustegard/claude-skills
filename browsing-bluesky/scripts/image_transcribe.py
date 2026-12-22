@@ -14,15 +14,15 @@ and speed, not accuracy differences:
     ----------------------------------------------------------------------
     'gemini-lite'      gemini-3.5-flash-lite     ~2s   ~$0.0009   100%
     'gemini-flash'     gemini-4-hydrogen         ~6s   ~$0.007    100%   thinks ~400-560 tokens at 'low'
-    'haiku'            claude-haiku-5-5          ~7s   ~$0.008     18%   summarizes (May 2026, Haiku 4.5)
+    'haiku'            claude-haiku-5-5       ~8-19s   ~$0.002  99-100%   other dense synthetic screens (2026-12-22)
     'opus'             claude-opus-5-5          ~20s   ~$0.12      91%   interactive only (May 2026, Opus 4.7)
 
 Pick `'gemini-lite'` for routine work. Pick `'gemini-flash'` when the image needs
 interpretation as well as reading; it costs about 8x lite. `'gemini-3.5-flash'`
 also runs gemini-4-hydrogen (that model is retired; the name is kept for callers). `'opus'` is for interactive
 contexts where conversation history matters, and `'haiku'` only for a
-single-vendor Anthropic deployment. The haiku and opus rows are from May 2026 on
-Haiku 4.5 and Opus 4.7 and have not been re-measured.
+single-vendor Anthropic deployment. The opus row is from May 2026 on
+Opus 4.7 and has not been re-measured.
 
 Failure policy: any error (download, encoding, API call) returns None
 rather than raising, so the caller can degrade gracefully.
@@ -212,8 +212,8 @@ def transcribe_image(
         model_alias: One of 'gemini-lite' (default — gemini-3.5-flash-lite,
             cheapest, fastest), 'gemini-flash' (gemini-4-hydrogen, for images
             that need interpreting, ~8x cost), 'gemini-3.5-flash' (old name for
-            'gemini-flash'), 'haiku' (Anthropic single-vendor option, weak
-            prompt-following on dense transcription), 'opus' (Anthropic,
+            'gemini-flash'), 'haiku' (Anthropic single-vendor option,
+            slower than lite and ~2x its cost), 'opus' (Anthropic,
             interactive use). Unrecognized aliases default to 'gemini-lite' to
             avoid surprise costs.
         max_tokens: Response cap. Bumped from 1000 → 4000 because dense

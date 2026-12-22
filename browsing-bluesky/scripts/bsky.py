@@ -21,7 +21,7 @@ PDS_BASE = "https://bsky.social/xrpc"  # PDS for authenticated requests
 #   'gemini-lite'      — gemini-3.5-flash-lite: cheapest, fastest. Default choice.
 #   'gemini-flash'     — gemini-4-hydrogen: for images that need interpreting, ~8x lite.
 #   'gemini-3.5-flash' — old name for 'gemini-flash'.
-#   'haiku'            — Anthropic single-vendor option, weak prompt-following.
+#   'haiku'            — Anthropic single-vendor option, slower than lite, ~2x cost.
 #   'opus'             — Anthropic, for interactive use where conversation context matters.
 _TRANSCRIBE_ALIASES = {
     "haiku", "opus",

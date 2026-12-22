@@ -27,9 +27,9 @@ every model-free baseline.
 
 Two more measured rules, both in `SKILL.md`. Anchor the prompt on the
 vocabulary's **register**, never on novelty — it is the largest single variable
-in the pattern, and the source post gets it wrong. A Haiku subagent that obeyed
-"never-seen-before" scored 0.100 against a 0.500 no-model control; on a
-distinctive vocabulary the same wording cost 30 points and inverted the verdict.
+in the pattern, and the source post gets it wrong. Haiku 5.5 told to write a
+"never-seen-before" label scored 0.420 against a 0.500 no-model control; with
+gemini-3.5-flash-lite on a distinctive tag vocabulary the same wording cost 30 points and inverted the verdict.
 And pass `--union` for long documents, where the written label and the direct
 embedding are complementary (0.508 and 0.416 alone, 0.672 interleaved).
 

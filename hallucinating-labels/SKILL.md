@@ -2,7 +2,7 @@
 name: hallucinating-labels
 description: "Assigns items to a CLOSED label vocabulary too large to put in a prompt (product taxonomies, category hierarchies, tag lists, ICD/SIC-style code lists): a cheap model writes the label it expects and an embedder snaps it to the nearest legal value, so the schema is never sent. Use for 'classify these into our taxonomy', 'tag these against our tag list', 'the enum is too big to send'. Not for a vocabulary that fits in a prompt."
 metadata:
-  version: 0.1.1
+  version: 0.2.0
 ---
 
 # hallucinating-labels
@@ -64,8 +64,7 @@ label. Never present one as a classification.
 ## Anchor the prompt on REGISTER, not on novelty
 
 This is the correction that matters most, and it is the opposite of what the source post's
-prompt says. Its prompt opens *"create a novel, never-seen-before classification"*. That
-instruction is safe only with a model too weak to follow it.
+prompt says. Its prompt opens *"create a novel, never-seen-before classification"*.
 
 Measured on the same 40 WANDS queries, MiniLM backend:
 
@@ -73,15 +72,18 @@ Measured on the same 40 WANDS queries, MiniLM backend:
 |---|---|---|---|
 | embed the query directly, no model | — | 0.500 | 0.650 |
 | "novel, never-seen-before" | gemini-3.5-flash-lite | 0.575 | 0.675 |
-| "novel, never-seen-before" | Haiku 4.5 subagent | **0.100** | 0.275 |
-| register-anchored (below) | Haiku 4.5 subagent | 0.525 | **0.750** |
+| "novel, never-seen-before" | Haiku 5.5 | **0.420** | 0.625 |
+| register-anchored (below) | Haiku 5.5 | 0.515 | **0.715** |
 
-Haiku obeyed. Asked for novelty it produced novelty — `Hydraulic Styling Thrones`,
-`Weathered Branch-Frame Reflectors`, `Chromatic Comfort Accents` — and scored a fifth of
-what doing nothing scores. Gemini flash-lite half-ignored the same instruction and wrote
-`Salon & Styling Chairs`, `Rustic Wall Mirrors`, which is what the snap needs. The pattern
-wants a novel *instance in the vocabulary's register*, and "never-seen-before" asks for
-novel *wording*. A better instruction-follower is worse at the badly-worded prompt.
+The Haiku rows are means of five runs, 40 queries per call at `medium` effort (2026-12-22,
+`oaustegard/experiments` → `haiku55-skill-checks`). All five novelty runs scored below the
+no-model row on acc@1, and all five register runs scored at or above it.
+
+Asked for novelty, Haiku adds detail to a plain label, and the detail can pull the snap to the
+wrong neighbour. `LED-Lit Bed Frames` snapped to `Bed Frames`, `Dark Gray Dressers` to `Teen Dressers`
+and `Pearl Sheer Living Room Curtains` to `Shower Curtains`. The register prompt got all three
+right in every run (`Beds`, `Dressers & Chests`, `Curtains & Drapes`). The pattern wants a new *instance in the vocabulary's register*, and
+"never-seen-before" asks for new *wording*.
 
 The register prompt also beat the novelty prompt on Gemini across all 468 queries
 (0.564 vs 0.489 acc@1), so it is strictly the better wording. Use this:
@@ -115,14 +117,16 @@ tokens and 1/9 the wall-clock.
 
 Write the labels yourself when the items are already in context — you are the cheap model
 here, and it costs one short generation. **Delegate to a Haiku subagent only in batches,
-and only when the item list is long enough to be worth it.** A subagent invocation carries
-a measured floor of ~32,500 tokens before it reads your prompt: a `general-purpose` Haiku
-subagent asked to output the single word `ok`, with zero tool calls, spent 32,539. Per
-item that floor is 813 tokens at batch 40 and 32,500 at batch 1.
+and only when the item list is long enough to be worth it.** Most of a small subagent's
+input is Claude Code's own system prompt, tools and skills list: Haiku 5.5 subagents on short repair tasks
+wrote 45,000 tokens to the cache each (`oaustegard/experiments` → `temporal-routing-headroom`,
+2026-10-07). Per item that is about 1,100 tokens at batch 40 and 45,000 at batch 1.
 
 Parse the model's numbered reply **back by index**, not by zipping positionally. When the
 model drops item 2 of 40, zipping shifts every later item onto its neighbour's label and
-nothing signals it. A dropped item is an empty label and then a `null`.
+nothing signals it. A dropped item is an empty label and then a `null`. When a number appears
+twice, keep the last one: 2 of 10 Haiku 5.5 replies started the list, corrected themselves and
+began again at 1.
 
 ## Long items want `--union`, not a different pattern
 
