@@ -4,22 +4,25 @@ description: "Decides which model, effort level and cascade a subagent gets, rou
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.13.2"
+  version: "2.13.3"
 ---
 
 # Agent Routing — model, effort, and cascade selection
 
-## Current prices
+## Current prices and spawn costs
 
-| model | $/MTok in | out | cache read | one Agent-tool spawn, small seeded repo | one spawn, SWE-bench Verified |
+| model | $/MTok in | out | cache read | one Agent-tool spawn, small seeded repo | one spawn, SWE-bench Verified (real issues) |
 |---|---|---|---|---|---|
 | Haiku 5.5 | $0.10 | $0.50 | $0.01 | **$0.005–0.011** | **$0.024–0.037** |
-| Sonnet 5.6, 5.5 | $2 | $10 | $0.10 | **$0.17** | **$0.23–0.35** |
-| Opus 5.6, 5.5 | $4 | $20 | $0.20 | ~$0.34 (2× Sonnet, not measured) | — |
+| Sonnet 5.6, 5.5 | $2 | $10 | $0.10 | **$0.17** (5.5) | **$0.23–0.35** (5.5) |
+| Opus 5.6, 5.5 | $4 | $20 | $0.20 | ~$0.34 (estimate: 2× Sonnet) | — |
 
-The Sonnet and Opus spawn costs were measured on 5.5, and so was the routing advice below, except
-where it names an older model. Nothing here has been measured on Sonnet 5.6 or Opus 5.6 (released
-2026-12-21). Use the advice as a starting point on them, and re-measure before relying on a figure.
+Cache writes cost 1.25× the input price for the 5-minute cache and 2× for the 1-hour cache.
+
+The Sonnet spawn costs were measured on Sonnet 5.5, and the Opus one is an estimate. The routing
+advice in this skill comes from runs on the 5.5 models, or on the older model a passage names. None
+of it has been measured on Sonnet 5.6 or Opus 5.6 (released 2026-12-21), so treat it as a starting
+point on them and re-measure before relying on a figure.
 
 The Agent tool also accepts `fable` (Fable 5.2, $8 in and $40 out). Do not route to it: in
 [Anthropic's score-versus-cost charts](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
@@ -27,18 +30,21 @@ The Agent tool also accepts `fable` (Fable 5.2, $8 in and $40 out). Do not route
 higher and costs less per task at every effort level.
 
 Haiku 5.5 is **20× under Sonnet 5.5 on input, cache writes and output** and 10× on cache reads, and its
-prices hold for prompts up to 100K tokens ($0.50/$2.50 beyond). On the 14-repo
-seeded-bug battery it solved 11/14 at rung 1, which is the pass set Sonnet 5.5 at `low` gets. With
-the same-model informed retry it solved **14/14 for $0.12 in total, less than one Sonnet 5.5 spawn**
+prices hold for prompts up to 100K tokens ($0.50/$2.50 beyond).
+
+The results below use a ladder. Rung 1 is the first attempt; rung 2 runs only when the tests fail.
+An informed retry is a rung 2 that is given the failed diff and the failing tests' output.
+
+On 14 small repos with planted bugs, Haiku 5.5 solved 11 at rung 1, the same 11 that Sonnet 5.5
+solves at `low` effort. With an informed retry on Haiku it solved **14/14 for $0.12 in total, less than one Sonnet 5.5 spawn**
 (`oaustegard/experiments` → `temporal-routing-headroom`, 2026-10-07).
 
-On real issues the picture holds with a smaller margin. Over 295 SWE-bench Verified tasks
+On real issues Haiku is still the cheaper first rung, by a smaller margin. Over 295 SWE-bench Verified tasks
 (django and sympy) Haiku 5.5 resolved **256 (86.8%)** at rung 1 for $7.06 in total. On its
 39 misses, rung 2 with the failing tests' output resolved **30 retrying Haiku ($1.43) and
 34 escalating to Sonnet 5.5 ($13.53)**. Sonnet solved every task the Haiku retry did and 4
-more (p = 0.125) (`oaustegard/experiments` → `swe-ladder`, 2026-10-09). Real repair spawns
-run longer than seeded ones, so a spawn costs 3–5× the small-repo figure on Haiku and
-1.5–2× on Sonnet, and a Sonnet spawn costs about 10× a Haiku one there, against about 20× on small repos.
+more, which is not a significant difference on 39 tasks (p = 0.125) (`oaustegard/experiments` → `swe-ladder`, 2026-10-09). Spawns run longer on real issues, so a Sonnet
+spawn costs about 10× a Haiku one on them, against about 20× on small repos.
 
 **In Claude Code, price a subagent per spawn first.** A fresh Agent-tool subagent
 writes a ~55K-token prefix (system prompt, tools, skills list) to the 5-minute cache on its

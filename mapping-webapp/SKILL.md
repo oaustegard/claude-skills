@@ -1,8 +1,8 @@
 ---
 name: mapping-webapp
-description: Generate behavioral/feature documentation for web apps using code-first analysis. Reads source code via tree-sitting to produce _FEATURES.md, with optional visual verification via browser automation. Companion to tree-sitting. Use when documenting app behavior, creating feature inventories, generating behavioral ground truth for agents, or before modifying UI code. Triggers on "map features", "document app behavior", "feature inventory", "what does this app do".
+description: Generate behavioral/feature documentation for web apps using code-first analysis. Reads source code via the `tree-sitting` skill to produce _FEATURES.md, with optional visual verification via browser automation. Use when documenting app behavior, creating feature inventories, generating behavioral ground truth for agents, or before modifying UI code. Triggers on "map features", "document app behavior", "feature inventory", "what does this app do".
 metadata:
-  version: 0.5.2
+  version: 0.5.3
 ---
 
 # Mapping Webapp
