@@ -1,5 +1,11 @@
 # mapping-documents - Changelog
 
+## [0.2.4] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
 ## [0.2.3] - 2026-12-22
 
 ### Other
