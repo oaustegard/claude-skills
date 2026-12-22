@@ -2,6 +2,12 @@
 
 All notable changes to the `declauding` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.22.1] - 2026-12-22
+
+### Other
+
+- Fix contradictions and unclear references in six skills after a newcomer read
+
 ## [0.22.0] - 2026-12-22
 
 ### Other
