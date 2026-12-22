@@ -2,6 +2,12 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.13.0] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
 ## [2.12.1] - 2026-12-21
 
 ### Other

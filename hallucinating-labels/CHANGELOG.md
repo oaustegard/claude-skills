@@ -30,6 +30,12 @@ acc@1 against MiniLM-L6's 0.417, and neither Pleias `Monad` (57M) nor `Baguettot
 (321M) earns a place in the pipeline — 0.425/0.400 as writers and 0.325/0.350 as
 rerankers, against a 0.500 no-model control. In a browser, ship the encoder alone.
 
+## [0.2.0] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
 ## [0.1.1] - 2026-12-20
 
 ### Other
