@@ -61,12 +61,12 @@ except ImportError:
 _BLOCKED_KWARGS = {
     "stream": "use invoke_claude_streaming() or the streaming=True kwarg instead",
     "tools": "not supported — the wrapper reads text blocks only and assumes a text reply",
-    "tool_choice": "requires tools; not supported by the text-only response reader (forced tool_choice also 400s on Sonnet 5.5 / Opus 5.5)",
+    "tool_choice": "requires tools; not supported by the text-only response reader (forced tool_choice also 400s on the 5.5 and 5.6 Sonnet and Opus models)",
     "thinking": "thinking config is not wrapped; budget_tokens / type=enabled return 400 on 5.x models, which think adaptively by default",
 }
 
 
-# Sampling parameters. Current models (Sonnet 5.5, Haiku 5.5, Opus 5.x, Sonnet 5,
+# Sampling parameters. Current models (Sonnet 5.x, Haiku 5.5, Opus 5.x,
 # Opus 4.7/4.8, Fable) return HTTP 400 for any non-default value, or reject the
 # parameters entirely. Only the legacy families below still accept them.
 _SAMPLING_PARAMS = ("temperature", "top_p", "top_k")
@@ -88,7 +88,7 @@ def _accepts_sampling(model: str) -> bool:
 def _extract_text(message) -> str:
     """Join the text blocks of a Messages API response.
 
-    Adaptive-thinking models (Sonnet 5.5, Haiku 5.5, Opus 5.5) may put a
+    Adaptive-thinking models (Sonnet 5.x, Haiku 5.5, Opus 5.x) may put a
     ``thinking`` block (empty text) at content[0], so never index content[0].
     Accepts an SDK Message object or its dict form.
     """
@@ -1181,7 +1181,9 @@ def get_available_models() -> list[str]:
     """
     return [
         "claude-sonnet-5-5",                # Sonnet 5.5 (default), $2/$10 per MTok
-        "claude-opus-5-5",                  # Opus 5.5 (highest capability), $4/$20 per MTok
+        "claude-sonnet-5-6",                # Sonnet 5.6, $2/$10 per MTok
+        "claude-opus-5-6",                  # Opus 5.6 (newest Opus), $4/$20 per MTok
+        "claude-opus-5-5",                  # Opus 5.5, $4/$20 per MTok
         "claude-haiku-5-5",                 # Haiku 5.5 (fast, cheapest), $0.10/$0.50 per MTok, up to 100K-token prompts
         "claude-opus-4-6",                  # Legacy Opus 4.6
         "claude-sonnet-4-5-20250929",       # Legacy Sonnet 4.5
