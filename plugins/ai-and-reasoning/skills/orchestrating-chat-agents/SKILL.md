@@ -2,7 +2,7 @@
 name: orchestrating-chat-agents
 description: "Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects: parallel calls with a shared cached context, streaming, long-lived threads, named agent pools, and Gemini delegation through the Cloudflare AI Gateway. Use for a panel of reviewers, multi-perspective analysis or task decomposition from claude.ai, or Python that calls several Claude instances at once."
 metadata:
-  version: 1.1.4
+  version: 1.2.0
 ---
 
 ## SURFACE ROUTING — read first
@@ -112,7 +112,7 @@ response = invoke_claude(
 print(response)
 ```
 
-Default model is `claude-sonnet-5-5` ($2/$10 per MTok); `claude-opus-5-5` ($4/$20) for
+Default model is `claude-sonnet-5-5` ($2/$10 per MTok); `claude-opus-5-6` ($4/$20) for
 open-ended work and `claude-haiku-5-5` ($0.10/$0.50, prompts up to 100K tokens, 1M context)
 for cheap first-pass calls. These models reject non-default sampling parameters, so
 `temperature` / `top_p` / `top_k` are accepted by the wrappers but only sent to legacy
@@ -355,7 +355,7 @@ pool = AgentPool(shared_system="Code review team")
 
 # Reservation pattern: name is reserved, rolled back on exception
 with pool.reserve("analyst", parent="lead") as res:
-    res.configure(system="You analyze code complexity.", model="claude-opus-5-5")
+    res.configure(system="You analyze code complexity.", model="claude-opus-5-6")
     # If configure or any other work raises, the name is released
 # Agent "analyst" is now live
 

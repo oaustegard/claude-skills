@@ -1,7 +1,7 @@
 {
   "name": "ai-and-reasoning",
   "description": "AI model invocation, multi-agent orchestration, prompt distillation, and structured reasoning frameworks.",
-  "version": "7.94.33",
+  "version": "7.95.29",
   "author": {
     "name": "Oskar Austegard",
     "url": "https://austegard.com"

@@ -28,7 +28,7 @@ invoke_claude(
 - `model`: Claude model to use (default: claude-sonnet-5-5)
 - `system`: Optional system prompt (string or list of content blocks)
 - `max_tokens`: Maximum tokens in response (default: 4096)
-- `temperature`: Randomness 0-1 (default: 1.0). Ignored on current models (Sonnet 5.5, Haiku 5.5, Opus 5.x), which reject non-default sampling parameters
+- `temperature`: Randomness 0-1 (default: 1.0). Ignored on current models (Sonnet 5.5 and 5.6, Haiku 5.5, Opus 5.x), which reject non-default sampling parameters
 - `streaming`: Enable streaming response (default: False)
 - `cache_system`: Add cache_control to system prompt (requires 1024+ tokens, default: False)
 - `cache_prompt`: Add cache_control to user prompt (requires 1024+ tokens, default: False)
