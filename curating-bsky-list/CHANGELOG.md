@@ -27,6 +27,12 @@
   model downloaded on first use, so a routine container needs neither the hub layer nor `/mnt/skills`.
 - 25 offline tests (27 in 0.1.1).
 
+## [0.1.4] - 2026-12-22
+
+### Other
+
+- curating-bsky-list 0.1.4: pin tokenizers to 0.23.3 and replace a 1.x install
+
 ## [0.1.3] - 2026-12-20
 
 ### Other
