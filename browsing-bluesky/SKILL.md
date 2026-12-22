@@ -2,7 +2,7 @@
 name: browsing-bluesky
 description: Browse Bluesky content via API and firehose - search posts, fetch user activity, sample trending topics, read feeds and lists, analyze and categorize accounts. Supports authenticated access for personalized feeds. Use for Bluesky research, user monitoring, trend analysis, feed reading, firehose sampling, account categorization.
 metadata:
-  version: 0.8.3
+  version: 0.8.4
 ---
 
 # Browsing Bluesky
@@ -254,7 +254,8 @@ Anthropic, on two different sets of dense screenshots, so the rows compare neith
 other nor with the Gemini rows on accuracy. `haiku` was measured 2026-12-22 on 3 synthetic screens
 of 34 to 38 lines, two runs each (`oaustegard/experiments` → `haiku55-skill-checks`). `opus`
 was measured in May 2026 on 3 real terminal screenshots, one run each, with Opus 4.7. The
-alias now calls `claude-opus-5-5`, which has not been measured:
+alias calls `claude-opus-5-5`, which has not been measured. The prompt asks for under 250
+words, and `haiku` went over that in four of six replies to keep the whole screen:
 
 | Alias | Measured on | Latency | $/image | Token recall |
 |---|---|---|---|---|

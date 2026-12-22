@@ -2,7 +2,7 @@
 name: reading-business-cards
 description: "Reads photographed sheets of many business cards: slices each photo into overlapping tiles and de-glares them with OpenCV/ImageMagick, extracts fields with cheap parallel Haiku or Sonnet calls, and writes deduplicated contacts to CSV. Use for 'business cards', 'card scan', 'extract contacts', 'read these cards', glare, or many cards per photo."
 metadata:
-  version: 2.3.3
+  version: 2.3.4
 ---
 
 # Reading Business Cards
@@ -121,8 +121,8 @@ tested 2026-06-15 and read these poorly — do not reach for it here.) Steps:
      the full run.
    - Errors, or `high` confidence on wrong text → switch to Sonnet:
      `--model claude-sonnet-5-5`. Sonnet via this same script is far cheaper
-     than reading tiles in-conversation. An earlier Sonnet read messy phone photos
-     accurately; 5.5 has not been measured, so check its sample too.
+     than reading tiles in-conversation. Sonnet 5.5 has not been
+     measured on phone photos either, so check its sample too.
 4. Full run with the chosen model and your real output path:
    ```bash
    python3 scripts/extract_cards.py --work /home/claude/cards_work \
@@ -178,5 +178,4 @@ carry a red `#index` matching the manifest; extract one row per `#index`.
   text-only cards, not as a default.
 - The reading model limits accuracy more than the tiling does. Haiku 5.5 has not been
   measured on phone photos of loose or angled cards, so validate it on a sample (Stage 2)
-  before a full run. Read a few `high` rows against the photo too, because a model can
-  misread a name and still mark it `high`. Use Sonnet when the sample shows errors.
+  before a full run. Use Sonnet when the sample shows errors.

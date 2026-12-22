@@ -2,7 +2,7 @@
 name: hallucinating-labels
 description: "Assigns items to a CLOSED label vocabulary too large to put in a prompt (product taxonomies, category hierarchies, tag lists, ICD/SIC-style code lists): a cheap model writes the label it expects and an embedder snaps it to the nearest legal value, so the schema is never sent. Use for 'classify these into our taxonomy', 'tag these against our tag list', 'the enum is too big to send'. Not for a vocabulary that fits in a prompt."
 metadata:
-  version: 0.2.0
+  version: 0.2.1
 ---
 
 # hallucinating-labels
@@ -72,17 +72,25 @@ Measured on the same 40 WANDS queries, MiniLM backend:
 |---|---|---|---|
 | embed the query directly, no model | — | 0.500 | 0.650 |
 | "novel, never-seen-before" | gemini-3.5-flash-lite | 0.575 | 0.675 |
-| "novel, never-seen-before" | Haiku 5.5 | **0.420** | 0.625 |
+| "novel, never-seen-before" | Haiku 5.5 | 0.420 | 0.625 |
 | register-anchored (below) | Haiku 5.5 | 0.515 | **0.715** |
 
 The Haiku rows are means of five runs, 40 queries per call at `medium` effort (2026-12-22,
 `oaustegard/experiments` → `haiku55-skill-checks`). All five novelty runs scored below the
-no-model row on acc@1, and all five register runs scored at or above it.
+no-model row on acc@1, and all five register runs scored at or above it. With 40
+queries one query is 0.025, so the register prompt's lead over no model is under one query at acc@1
+and larger at acc@3.
 
 Asked for novelty, Haiku adds detail to a plain label, and the detail can pull the snap to the
-wrong neighbour. `LED-Lit Bed Frames` snapped to `Bed Frames`, `Dark Gray Dressers` to `Teen Dressers`
-and `Pearl Sheer Living Room Curtains` to `Shower Curtains`. The register prompt got all three
-right in every run (`Beds`, `Dressers & Chests`, `Curtains & Drapes`). The pattern wants a new *instance in the vocabulary's register*, and
+wrong neighbour. The register prompt got all three of these right in every run:
+
+| query | right label | novel label written | snapped to |
+|---|---|---|---|
+| beds that have leds | `Beds` | `LED-Lit Bed Frames` | `Bed Frames` |
+| large spoon and fork wall decor | `Wall Décor` | `Oversized Cutlery Wall Art` | `Wall Art` |
+| living curtains pearl | `Curtains & Drapes` | `Pearl Sheer Living Room Curtains` | `Shower Curtains` |
+
+The pattern wants a new *instance in the vocabulary's register*, and
 "never-seen-before" asks for new *wording*.
 
 The register prompt also beat the novelty prompt on Gemini across all 468 queries
