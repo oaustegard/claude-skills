@@ -375,7 +375,7 @@ def _format_message_with_cache(
 # @lat: [[orchestration#Claude API Client]]
 def invoke_claude(
     prompt: str | list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     system: str | list[dict] | None = None,
     max_tokens: int = 4096,
     temperature: float = 1.0,
@@ -392,11 +392,11 @@ def invoke_claude(
 
     Args:
         prompt: The user message to send to Claude (string or list of content blocks)
-        model: Claude model to use (default: claude-sonnet-5-5)
+        model: Claude model to use (default: claude-sonnet-5-6)
         system: Optional system prompt to set context/role (string or list of content blocks)
         max_tokens: Maximum tokens in response (default: 4096)
         temperature: Randomness 0-1 (default: 1.0). Ignored (not sent) on current
-            models such as Sonnet 5.5, Haiku 5.5 and Opus 5.x, which reject
+            models such as Sonnet 5.x, Haiku 5.5 and Opus 5.x, which reject
             non-default sampling parameters; only legacy 4.x/3.x ids receive it.
         streaming: Enable streaming response (default: False)
         cache_system: Add cache_control to system prompt (requires 1024+ tokens, default: False)
@@ -567,7 +567,7 @@ def _build_messages(
 def invoke_claude_streaming(
     prompt: str | list[dict],
     callback: callable = None,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     system: str | list[dict] | None = None,
     max_tokens: int = 4096,
     temperature: float = 1.0,
@@ -645,7 +645,7 @@ def invoke_claude_streaming(
 # @lat: [[orchestration#Parallel Execution]]
 def invoke_parallel(
     prompts: list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
     shared_system: str | list[dict] | None = None,
@@ -775,7 +775,7 @@ def invoke_parallel(
 def invoke_parallel_streaming(
     prompts: list[dict],
     callbacks: list[callable] = None,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
     shared_system: str | list[dict] | None = None,
@@ -950,7 +950,7 @@ class InterruptToken:
 def invoke_parallel_interruptible(
     prompts: list[dict],
     interrupt_token: InterruptToken = None,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
     shared_system: str | list[dict] | None = None,
@@ -1039,7 +1039,7 @@ class ConversationThread:
     def __init__(
         self,
         system: str | list[dict] | None = None,
-        model: str = "claude-sonnet-5-5",
+        model: str = "claude-sonnet-5-6",
         max_tokens: int = 4096,
         temperature: float = 1.0,
         cache_system: bool = True,
@@ -1180,8 +1180,8 @@ def get_available_models() -> list[str]:
         list[str]: List of model identifiers
     """
     return [
-        "claude-sonnet-5-5",                # Sonnet 5.5 (default), $2/$10 per MTok
-        "claude-sonnet-5-6",                # Sonnet 5.6, $2/$10 per MTok
+        "claude-sonnet-5-6",                # Sonnet 5.6 (default), $2/$10 per MTok
+        "claude-sonnet-5-5",                # Sonnet 5.5, $2/$10 per MTok
         "claude-opus-5-6",                  # Opus 5.6 (newest Opus), $4/$20 per MTok
         "claude-opus-5-5",                  # Opus 5.5, $4/$20 per MTok
         "claude-haiku-5-5",                 # Haiku 5.5 (fast, cheapest), $0.10/$0.50 per MTok, up to 100K-token prompts
@@ -1220,7 +1220,7 @@ def parse_json_response(raw: str) -> dict:
 
 def invoke_claude_json(
     prompt: str | list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     system: str | list[dict] | None = None,
     max_tokens: int = 4096,
     temperature: float = 1.0,
