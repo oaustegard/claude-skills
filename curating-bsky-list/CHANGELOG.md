@@ -1,5 +1,10 @@
 # curating-bsky-list - Changelog
 
+## 0.1.4 — 2026-12-22
+
+- `deps.py` pins `tokenizers==0.23.3` and replaces an installed 1.x, which removed the `Tokenizer.encode` that
+  `ettin.py` calls.
+
 ## 0.1.2 — 2026-11-08
 
 - `themes` also drops link fragments ("youtu" topped a live check on the 42 exploration members).

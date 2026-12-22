@@ -5,15 +5,24 @@ A routine's container is not composed by the claude-workspace boot, so nothing c
 from __future__ import annotations
 
 import importlib
+import importlib.metadata
 import importlib.util
 import subprocess
 import sys
 
-NEEDED = {"numpy": "numpy", "onnxruntime": "onnxruntime", "tokenizers": "tokenizers", "sklearn": "scikit-learn"}
+NEEDED = {"numpy": "numpy", "onnxruntime": "onnxruntime", "tokenizers": "tokenizers==0.23.3",
+          "sklearn": "scikit-learn"}
+
+
+def _unusable(mod):
+    """Not installed, or a tokenizers 1.x, which removed the Tokenizer.encode that ettin.py calls."""
+    if importlib.util.find_spec(mod) is None:
+        return True
+    return mod == "tokenizers" and int(importlib.metadata.version(mod).split(".")[0]) >= 1
 
 
 def ensure():
-    missing = [pkg for mod, pkg in NEEDED.items() if importlib.util.find_spec(mod) is None]
+    missing = [pkg for mod, pkg in NEEDED.items() if _unusable(mod)]
     if not missing:
         return []
     base = [sys.executable, "-m", "pip", "install", "-q", *missing]
