@@ -23,8 +23,8 @@ except ImportError:
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
 
-# Sampling parameters (temperature / top_p / top_k): current models (Sonnet 5.5,
-# Haiku 5.5, Opus 5.x, Sonnet 5, Opus 4.7/4.8, Fable) return HTTP 400 for any
+# Sampling parameters (temperature / top_p / top_k): current models (Sonnet 5.x,
+# Haiku 5.5, Opus 5.x, Opus 4.7/4.8, Fable) return HTTP 400 for any
 # non-default value or reject them entirely. Only legacy families accept them.
 _LEGACY_SAMPLING_MARKERS = ("-4-6", "-4-5", "-4-1", "-4-2025", "claude-3")
 
@@ -56,13 +56,13 @@ def _get_api_key() -> str:
 def call_claude(
     prompt: str,
     system: str = "",
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     temperature: float = 0.3,
 ) -> str:
     """Single Claude API call. Returns response text.
 
-    ``temperature`` is ignored (not sent) on current models such as Sonnet 5.5,
+    ``temperature`` is ignored (not sent) on current models such as Sonnet 5.x,
     Haiku 5.5 and Opus 5.x, which reject non-default sampling parameters.
     Only text blocks are returned; leading ``thinking`` blocks are skipped.
     """
@@ -94,7 +94,7 @@ def call_claude(
 def call_claude_json(
     prompt: str,
     system: str = "",
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     temperature: float = 0.2,
 ) -> dict:
@@ -108,7 +108,7 @@ def call_claude_json(
 
 def call_parallel(
     prompts: list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
 ) -> list[str]:

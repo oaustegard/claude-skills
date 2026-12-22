@@ -206,7 +206,7 @@ def _get_api_url() -> str:
 def analyze_page(
     page: PageInfo,
     codebase: Path,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> dict:
     """Generate a behavioral description of a page by analyzing its source code.
 
@@ -291,7 +291,7 @@ def analyze_page(
 def analyze_pages(
     pages: list[PageInfo],
     codebase: Path,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> list[dict]:
     """Analyze all pages via code reading.
 

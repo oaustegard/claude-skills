@@ -2,6 +2,12 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.13.2] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
 ## [2.13.1] - 2026-12-22
 
 ### Other

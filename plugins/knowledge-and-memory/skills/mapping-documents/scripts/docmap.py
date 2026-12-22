@@ -372,7 +372,7 @@ Respond ONLY with valid JSON (no fences):
 
 
 def _semantic_extract(section: Section, genre: str, api_key: str,
-                      model: str = "claude-sonnet-5-5") -> dict:
+                      model: str = "claude-sonnet-5-6") -> dict:
     """Call Claude API to extract semantic information from a section."""
     import anthropic
 
@@ -638,7 +638,7 @@ def main():
                         help='Skip LLM semantic extraction')
     parser.add_argument('--out', default='.', help='Output directory')
     parser.add_argument('--api-key', help='Anthropic API key (or set ANTHROPIC_API_KEY / API_KEY)')
-    parser.add_argument('--model', default='claude-sonnet-5-5',
+    parser.add_argument('--model', default='claude-sonnet-5-6',
                         help='Model for semantic extraction')
     parser.add_argument('--workers', type=int, default=4,
                         help='Parallel workers for semantic extraction')

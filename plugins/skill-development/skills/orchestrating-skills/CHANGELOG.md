@@ -57,6 +57,12 @@
 - Section header context pointers
 - Parallel execution via orchestrating-agents
 
+## [0.4.4] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
 ## [0.4.3] - 2026-12-22
 
 ### Other

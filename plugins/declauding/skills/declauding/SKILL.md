@@ -2,7 +2,7 @@
 name: declauding
 description: "Load unasked for any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and run it on the draft before publishing: it removes model-written constructions and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to challenging."
 metadata:
-  version: 0.22.1
+  version: 0.22.2
 ---
 
 # Declauding

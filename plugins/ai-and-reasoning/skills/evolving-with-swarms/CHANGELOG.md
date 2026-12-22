@@ -2,6 +2,12 @@
 
 All notable changes to the `evolving-with-swarms` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.1.4] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
 ## [0.1.3] - 2026-12-20
 
 ### Other
