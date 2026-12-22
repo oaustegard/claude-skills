@@ -2,7 +2,7 @@
 name: reasoning-semiformally
 description: Apply semi-formal certificate reasoning to code analysis — patch verification, fault localization, patch equivalence. Use when reviewing patches, hunting bugs across scopes, comparing fixes, or when code reasoning requires tracing execution across files/modules. Triggers on code review, bug localization, patch comparison, name shadowing, scope analysis, regression checking.
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Semi-Formal Code Reasoning

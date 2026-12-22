@@ -2,7 +2,7 @@
 name: declauding
 description: "Load unasked for any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and run it on the draft before publishing: it removes model-written constructions and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to challenging."
 metadata:
-  version: 0.22.0
+  version: 0.22.1
 ---
 
 # Declauding
@@ -92,7 +92,7 @@ drafts, and what to check in your own rewrite when you are that model.
 | Opus 4.6, 4.8 | `models/opus-4.md` | Closers, em dashes, one metaphor reused across paragraphs |
 | Sonnet 4.6, 5 | `models/sonnet.md` | Em dashes and negation-first reversals |
 | Haiku 5.5 | `models/haiku.md` | Contents-list openings, "What we…" headers and bolded leads |
-| Sonnet 5.5 | not yet profiled | Use the same tier's file as a prior and expect drift. Sonnet 5.5 writes ", which means" tails at the rate of the other Claude models (entry 61) |
+| Sonnet 5.5, Sonnet 5.6, Opus 5.6 | not yet profiled | Use the same tier's file as a prior and expect drift. Sonnet 5.5 writes ", which means" tails at the rate of the other Claude models (entry 61) |
 | Fable 5.1 | `models/fable.md` | Bolded list leads and takeaways |
 
 When you are cleaning your own draft, your file covers both sections; run step

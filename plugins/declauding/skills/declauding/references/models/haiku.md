@@ -2,6 +2,9 @@
 
 ## Editing a draft Haiku wrote
 
+The counts come from six posts that Haiku 5.5 wrote to one prompt. Entry numbers refer to
+`references/register.md`.
+
 1. Cut the sentence near the top that lists what the post covers (entry 42):
    *This post covers what we built, what the numbers showed, why the cache made
    the tail worse, and what we did instead.* Five of six drafts had one, or
@@ -22,8 +25,8 @@ Em dashes did not appear in any draft, and participle tails were rare.
 
 ## Running the pass as Haiku
 
-Not observed. Check your rewrite for the bolded leads in item 3, which the
-linter will not catch, and run step 5.
+Haiku 5.5 has not been observed editing a draft with this skill. Check your rewrite
+for bolded leads, which the linter does not catch, and do step 5 of the workflow in `SKILL.md`.
 
 Evidence: `oaustegard/experiments` `haiku55-skill-checks/` (six samples, one
 prompt, `medium` effort).

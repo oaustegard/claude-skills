@@ -4,7 +4,7 @@ description: "Decides which model, effort level and cascade a subagent gets, rou
 compatibility: Designed for Claude Code / Claude Code on the Web — assumes an orchestrator with Agent/Workflow subagent tools. Only the Workflow tool sets a subagent's effort; the Agent tool sets its model. Not applicable to claude.ai chat use.
 metadata:
   author: Oskar Austegard and Claude
-  version: "2.13.0"
+  version: "2.13.1"
 ---
 
 # Agent Routing — model, effort, and cascade selection
@@ -38,17 +38,17 @@ On real issues the picture holds with a smaller margin. Over 295 SWE-bench Verif
 34 escalating to Sonnet 5.5 ($13.53)**. Sonnet solved every task the Haiku retry did and 4
 more (p = 0.125) (`oaustegard/experiments` → `swe-ladder`, 2026-10-09). Real repair spawns
 run longer than seeded ones, so a spawn costs 3–5× the small-repo figure on Haiku and
-1.5–2× on Sonnet; the ratio between the tiers stays near 10×.
+1.5–2× on Sonnet, and a Sonnet spawn costs about 10× a Haiku one there, against about 20× on small repos.
 
 **In Claude Code, price a subagent per spawn first.** A fresh Agent-tool subagent
 writes a ~55K-token prefix (system prompt, tools, skills list) to the 5-minute cache on its
 first request. On short repair tasks that prefix outweighed everything the subagent
-produced: a Sonnet 5.5 spawn cost $0.17 input-side, 14× the $0.0121 output-only figure
-this skill used to quote per completed task. Same-model spawns in sequence share the
+produced: a Sonnet 5.5 spawn cost $0.17 input-side, 14× the $0.0121 that its output
+tokens cost. Same-model spawns in sequence share the
 cached prefix (reads cost 0.1×), so serialise spawns of one model when they can wait,
 and count spawns before counting output tokens. Every table further down prices output
-tokens only. That is still right for comparing tiers on long outputs, but it understates
-what a spawn costs.
+tokens only, unless it says it prices spawns. That works for comparing tiers on long outputs, but
+it understates what a spawn costs.
 
 ## Cost per completed task
 
@@ -57,11 +57,12 @@ cost per completed task. The per-token price leaves out how many tokens each tie
 how often it has to try again.
 
 On writing code from a spec, Haiku 5.5 wins that comparison. With up to three rounds against
-visible tests at `low`, it solved 53 of 60 tasks for $0.043 in total. Sonnet 5.5 solved 55 for
+visible tests at `low`, it solved 53 of 60 tasks for $0.043 in total. Those were headless
+`claude -p` calls with no tools, which skip the 55K-token prefix of an Agent-tool spawn. Sonnet 5.5 solved 55 for
 at most $0.89 (`oaustegard/experiments` → `code-lanes`, 2026-11-29).
 
-Measured 2026-08-17 on 14 spec-dense Python modules graded by hidden tests, at that date's
-prices (Sonnet 5 $2/$10, Opus 5 $5/$25 per MTok):
+For Sonnet against Opus there is an older comparison, measured 2026-08-17 on 14 spec-dense Python
+modules graded by hidden tests, at that date's prices (Sonnet 5 $2/$10, Opus 5 $5/$25 per MTok):
 
 | arm | tok/task | pass | $/task | vs opus |
 |---|---|---|---|---|
@@ -81,14 +82,14 @@ prices (Sonnet 5 $2/$10, Opus 5 $5/$25 per MTok):
 | **checkable** | `haiku` + verifier | `haiku` + verifier, informed retry on `haiku`, then `sonnet` @ `high` |
 | **judgment** | `sonnet` @ `medium` | `sonnet` @ `high`, or `opus` when the work must be discovered |
 
-The checkable column starts on Haiku at both lengths. A failed Haiku attempt cost 5 to 10% of
+The checkable row starts on Haiku at both lengths. A failed Haiku attempt cost 5 to 10% of
 the Sonnet job it preceded on the repair batteries, and Haiku solved nearly as many spec-to-code
 tasks as Sonnet. The spec-to-code outputs ran to hundreds of tokens each. Haiku 5.5 has not been
 measured on outputs of several thousand tokens, so price one before sending a batch.
 
 The clearest gap measured between Haiku 5.5 and Sonnet 5.5 is on judgment without a
 stated rule: triage of real private email, 84.7% against 91.7% (McNemar p = 0.0005), in
-the same external study whose two synthetic benchmarks with stated rules did not
+an external study (`drknowhow/experiments`) whose two synthetic benchmarks with stated rules did not
 separate them. That the missing rule is the cause is the study's hypothesis, not a
 measurement. Until someone tests it, treat "the prompt states the rule and the answer
 is checkable" as the condition for the checkable row, and route rule-less sorting,
@@ -138,9 +139,9 @@ extraction, classification, computation or constraint-bound generation. For thos
 small tests (`oaustegard/experiments` → `haiku55-gaps`): Haiku 5.5 returned parseable JSON in 40
 of 40 runs once told that a program reads it, classified text correctly in 16 of 16 with written
 rules, answered 37 of 40 chains of linked facts and hit an exact word count in 30 of 32. It met
-stated length ranges in 12 of 12 runs at `medium` and 8 of 12 at `low`, so keep the checker on
-that row. **Do not up-tier short checkable work "to be safe"**: a Sonnet spawn costs about 10
-times a Haiku one on SWE-bench tasks, and more on small ones.
+stated length ranges in 12 of 12 runs at `medium` and 8 of 12 at `low`, so keep the mechanical
+checker on constraint-bound generation. **Do not up-tier short checkable work "to be safe"**: a
+Sonnet spawn costs about 10 times a Haiku one on SWE-bench tasks, and more on small ones.
 
 ### Search against a scorer: the Haiku swarm wins small budgets, Sonnet catches up by $3
 
@@ -238,7 +239,7 @@ Adding one instruction — *this is routine work; do not deliberate at length, d
 enumerate test cases or weigh alternative designs; write it directly* — cut output
 **37% on Sonnet 5**, for one task fewer passed (13/14 against 14/14). It composes with effort,
 and has not been measured on Haiku 5.5.
-Use it on every long-output generation spawn.
+Use it on long-output generation spawns on Sonnet, and measure it before using it on Haiku.
 
 **It does not reach work whose output is small.** On agentic bug repair — a patch plus a
 paragraph — the same instruction cut Sonnet output **2.9%**, at no quality change either
@@ -246,7 +247,7 @@ way. The lever acts on deliberation the model would have written down, so a task
 emits little has little to cut. Measure before carrying it to a new task family; "every
 long-output generation spawn" is the scope, and repair work is not in it.
 
-**Then stop.** Cutting thinking below a model's natural level saves tokens and loses correct
+**Do not cut further.** Cutting thinking below a model's natural level saves tokens and loses correct
 answers. Sonnet 5 at `low`, with 2.9% of its output spent thinking, fell from 14/14 to 10/14.
 
 ## Cascade
@@ -259,7 +260,7 @@ alone **regardless of `p_fail`**. Compute this before designing the ladder.
 
 Haiku 5.5 passes this precondition. A Haiku 5.5 rung-1 spawn cost $0.0077 against $0.17 for a Sonnet 5.5
 spawn, and it solved the same 11 of 14 repairs Sonnet 5.5 solves at `low`. A Haiku first
-rung now pays even when it fails often. A failed attempt is about 5% of the Sonnet job it
+rung pays even when it fails often. A failed attempt is about 5% of the Sonnet job it
 precedes.
 
 **Second precondition: no verifier ⇒ no cascade.** Route by the table instead;
@@ -317,16 +318,17 @@ ladder has. Read the informed-retry rows as the ceiling for whatever verifier th
 orchestrator holds; the Haiku-versus-Sonnet gap between them is a fair comparison, because
 both arms got identical input.
 
-**Rung 2 is the same model one effort step up. A tier jump is the exception you justify.**
-Measured twice. On a second battery (14 seeded-bug repos, 2026-09-03) rung 2 ran from an
-identical failed attempt at both settings: `sonnet` @ `medium` and `opus` @ `high` rescued
-the same 4 of 5 tasks and both missed the same fifth, at 11,691 against 32,504 output
-tokens. Composed over the same rung 1, the same-model cascade cost **0.31×** always-`opus`
-and the tier jump **0.76×**. The tier jump costs 2.5× and buys nothing.
+**Between Sonnet and Opus, rung 2 is the same model one effort step up, and a tier jump is the
+exception you justify.** This was measured on Sonnet 5 and Opus 5 with seeded bugs. On one
+battery (14 seeded-bug repos, 2026-09-03) rung 2 ran from an identical failed attempt at both
+settings: `sonnet` @ `medium` and `opus` @ `high` rescued the same 4 of 5 tasks and both missed
+the same fifth, at 11,691 against 32,504 output tokens. Composed over the same rung 1, the
+same-model cascade cost **0.31×** always-`opus` and the tier jump **0.76×**. The tier jump costs
+2.5× and buys nothing.
 
 Those rungs are Sonnet 5. On Sonnet 5.5, `low` and `medium` solved the same tasks at the
 same cost, so the step that changes anything is `low` → `high`: `high` is where the
-paired traps started getting caught (see the effort table above). The cascade itself has
+paired traps started getting caught (see the effort table above). A Sonnet-only cascade has
 not been run on 5.5.
 
 **A cascade can beat the frontier solo arm on correctness, not only on cost.** In that run
@@ -354,9 +356,6 @@ subagent resumed after five idle minutes rebuilds its whole prefix (about 54k to
 bare general-purpose agent). Resume a subagent for a quick retry; after a longer gap, start
 a fresh one, since same-model agents share a cached prefix (32 of 36 fresh probes read from
 cache on their first request).
-
-Every figure in this skill prices output tokens only; input and cache effects sit outside
-its cost model.
 
 **Carry the prior attempt and the raw failure output into the retry.** Informed retry
 fixed **12/12**; a blind re-attempt fixed **9/12** and failed one task *identically
@@ -389,7 +388,7 @@ the reply gave raw JSON in 40 of 40.
 **Check sentinel answers for premise rejection.** When the contract says to return a
 sentinel such as `NOT_FOUND` for an unanswerable question, Haiku 5.5 sometimes answers
 in prose that rejects the question's premise instead ("A canary never pages at any p99
-latency"). In the external benchmark above, that one item produced all three of Haiku's
+latency"). In `haiku-delegation-bench-hard`, that one item produced all three of Haiku's
 inventions and Sonnet's single one; no reply stated a fact the source lacked. A verifier
 that tests `answer == "NOT_FOUND"` scores these as confident answers, and code that
 branches on the sentinel takes the wrong branch. Say in the prompt that a false premise
@@ -525,7 +524,7 @@ graded Docker-free (2026-10-09, ~530 subagent runs, `oaustegard/experiments` →
   battery only. The concision figures and the 14-task suite's costs are Sonnet 5 and Opus 5
   data and have not been re-run on a later generation.
 - **The task family is off all four batteries.** Seeded-bug
-  repair in a small module is now measured as *not* tier-separating: three probe shapes
+  repair in a small module does not separate the tiers: three probe shapes
   aimed at thoroughness, at ambiguity the tests underdetermine, and at a repo with no test
   suite at all, and `sonnet` @ `low` solved all six cells against `opus` @ `high`. Real
   repair separates the tiers modestly: on SWE-bench Verified, Sonnet 5.5 alone is
