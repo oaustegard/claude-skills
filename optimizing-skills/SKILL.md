@@ -2,7 +2,7 @@
 name: optimizing-skills
 description: Improves an EXISTING skill from a model's failed attempts at using it, and ships a version only when it scores better on tasks its editor never saw. Includes a script that runs the attempts, grades them and has a stronger model edit the skill. Use when a skill underperforms (observed failures, drift, complaints), when a skill should work on a cheaper model such as Haiku, when asked to optimize, tune or iteratively rewrite a skill, or when versioning-skills / creating-skill defer to it before applying edits. Not for authoring a brand-new skill from scratch (use creating-skill) or one-off prose.
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Optimizing Skills
@@ -26,7 +26,9 @@ improvement from a confident guess.
 
 The target model tries the skill on practice tasks, a stronger model reads the failures and edits the skill, and
 held-out tasks decide whether the new version ships. `scripts/skill_loop.py` runs each step with headless Claude Code
-(`claude -p`). Use it when a command can grade the result. When only judgment can, use the gate in the next section.
+(`claude -p`). The method follows acumen (Badia-i-Mompel et al., arXiv:2612.27552), which optimizes skills for software packages from
+agents' failures on training tasks. acumen also has a separate validation split to pick the best version, and tests on several models. This script has neither.
+Use it when a command can grade the result. When only judgment can, use the gate in the next section.
 
 In `oaustegard/experiments` → `downskill-agent-skill`, one round with Opus 5.6 at `low` effort as editor took Haiku 5.5
 from 10 to 15 and from 12 to 17 passes in 18 held-out runs, with two skills for a document format. The editor cost about $1.20 a skill. A

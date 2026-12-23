@@ -2,6 +2,12 @@
 
 All notable changes to the `optimizing-skills` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.4.1] - 2026-12-23
+
+### Added
+
+- Credit for the source of the rewrite loop added in 0.4.0: [acumen](https://arxiv.org/abs/2612.27552) (Badia-i-Mompel et al., 2026), and how the script differs from it.
+
 ## [0.4.0] - 2026-12-23
 
 ### Other
