@@ -4,6 +4,12 @@ All notable changes to the `optimizing-skills` skill are documented in this file
 
 ## [0.4.0] - 2026-12-23
 
+### Other
+
+- optimizing-skills 0.4.0: rewrite a skill from a model's failed attempts
+
+## [0.4.0] - 2026-12-23
+
 ### Added
 
 - **Rewrite from failed attempts**, with `scripts/skill_loop.py`: `run` tries a skill in fresh headless sessions and grades
