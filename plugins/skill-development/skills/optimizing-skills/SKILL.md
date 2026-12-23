@@ -1,11 +1,13 @@
 ---
 name: optimizing-skills
-description: Disciplined, validation-gated revision of an EXISTING skill so each edit is a measured improvement rather than a guess. Use when editing, revising, or tuning a skill that already exists and there is evidence it underperforms (observed failures, drift, complaints) — invoke by name, or have versioning-skills / creating-skill defer to it before applying edits. Not for authoring a brand-new skill from scratch (use creating-skill) or one-off prose.
+description: Improves an EXISTING skill from a model's failed attempts at using it, and ships a version only when it scores better on tasks its editor never saw. Includes a script that runs the attempts, grades them and has a stronger model edit the skill. Use when a skill underperforms (observed failures, drift, complaints), when a skill should work on a cheaper model such as Haiku, when asked to optimize, tune or iteratively rewrite a skill, or when versioning-skills / creating-skill defer to it before applying edits. Not for authoring a brand-new skill from scratch (use creating-skill) or one-off prose.
 metadata:
-  version: 0.3.0
+  version: 0.4.0
 ---
 
 # Optimizing Skills
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Treat the skill document as the parameter under optimization: change it only
 when the change **demonstrably beats the version you already ship**. This is
@@ -20,11 +22,80 @@ on a held-out check. Most edits that *feel* like improvements don't move the
 needle, and some quietly regress. The gate below is what separates a real
 improvement from a confident guess.
 
+## Rewrite from failed attempts
+
+The target model tries the skill on practice tasks, a stronger model reads the failures and edits the skill, and
+held-out tasks decide whether the new version ships. `scripts/skill_loop.py` runs each step with headless Claude Code
+(`claude -p`). Use it when a command can grade the result. When only judgment can, use the gate in the next section.
+
+In `oaustegard/experiments` → `downskill-agent-skill`, one round with Opus 5.6 at `low` effort as editor took Haiku 5.5
+from 10 to 15 and from 12 to 17 passes in 18 held-out runs, with two skills for a document format. The editor cost about $1.20 a skill. A
+rewrite without the attempts was not run for comparison, and practice and held-out tasks were of the same six kinds. That editor also had the
+`down-skilling` instructions. The script's editor has a one-page prompt with the main steps, and has been tested on one small skill
+(0 of 6 held-out passes before, 6 of 6 after).
+
+1. **Write pairs of tasks.** Each kind of request gets one `practice` and one `held_out` version, with different names,
+   numbers and wording. The failure that started the revision goes in `practice`, and a request of the same kind in
+   `held_out`. Four to eight pairs are enough to start.
+
+   ```json
+   [{"name": "p1", "split": "practice", "prompt": "Shift card for Quayside. Cal loads 2pm to 10pm."},
+    {"name": "h1", "split": "held_out", "prompt": "Shift card for Harlow North. Eli loads 9pm to 5am."}]
+   ```
+
+2. **Write the grader**: a command called as `CMD TASK_NAME WORK_DIR`. It exits 0 for a pass, and 1 for a fail with one
+   problem per line on stdout. Check everything the request asked for, with the real consumer's own parser if there is one. Before any
+   model run, grade two correct answers per task, written differently, and several with one deliberate mistake. If grading runs code you did not write,
+   the command must run it in a sandbox.
+
+3. **Score the current skill on both splits.** `best` is the folder of the skill you ship today. Also run practice without
+   `--skill`. If the model passes without it, the tasks are too easy to measure anything.
+
+   ```bash
+   python3 ${CLAUDE_SKILL_DIR}/scripts/skill_loop.py run --skill best --tasks tasks.json --split practice \
+       --grader "python3 grade.py" --hide "$PWD" --out r0-practice
+   python3 ${CLAUDE_SKILL_DIR}/scripts/skill_loop.py run --skill best --tasks tasks.json --split held_out --reps 3 \
+       --grader "python3 grade.py" --hide "$PWD" --out r0-held
+   ```
+
+   `--hide FOLDER` makes a folder empty inside the sessions, so that they cannot read the grader, the held-out tasks or
+   earlier runs. It needs Linux and root. Without it, keep those files out of reach some other way, and look in `steps.md` for
+   a run that read one.
+
+   The defaults are Haiku 5.5 at `high` effort, two tries per task, file tools only, $0.50 and 25 minutes a session. Change them with
+   `--model`, `--effort`, `--reps`, `--tools` (a skill with scripts needs `Bash` added), `--budget` and `--timeout`. Run one task first
+   with `--only NAME --reps 1` and multiply its cost by the number of runs.
+
+4. **Read the failing documents yourself** in `r0-practice/<task>-<n>/work/`. When every run fails the same check, suspect the
+   grader first: in the experiment above, a grader that misread one arrow label failed correct diagrams, which looked like
+   a gap in the skill.
+
+5. **Edit from the practice failures.** `--source` is the folder that holds the truth about the subject (docs, schema,
+   source code). The script refuses a run folder that includes held-out tasks. The editor can read and edit files and cannot run code.
+
+   ```bash
+   python3 ${CLAUDE_SKILL_DIR}/scripts/skill_loop.py edit --skill best --attempts r0-practice --source docs \
+       --hide "$PWD" --out candidate
+   ```
+
+6. **Read the diff.** Remove anything copied from a practice request, and any fact you cannot find in the source.
+
+7. **Score the candidate on practice**, with step 3's first command, `--skill candidate` and a new `--out`. If it still misses, repeat steps 4 to 7
+   with `candidate` as the skill and new folder names. Stop when practice passes, or when a round
+   brings no gain.
+
+8. **Score it on held-out once**, with step 3's second command and the same `--reps`. Ship only if it beats `best`. With few runs, a
+   difference of one or two passes can be chance: add runs to both versions before deciding. The report leaves out what went wrong in
+   held-out runs. If you read those failures and edit because of them, the tasks have become practice, and you need new held-out ones.
+9. **Record the outcome** in the [ledger](#recording-rejected-proposals), shipped or not.
+
+The report counts a run as passed or failed as a whole. The problems in each `result.json` show which requirement failed. It also names runs that never opened the skill and any extra plugin that was loaded. Both mean that the score does not measure the skill.
+
 ## The gate — run it every revision
 
 1. **Assemble a held-out check set.** 3–8 representative tasks/prompts the skill
    should handle well, and it **must include the failure(s) that prompted this
-   revision**. Keep the set fixed across the revision so before/after scores are
+   revision** (in the rewrite loop, a new request of the same kind). Keep the set fixed across the revision so before/after scores are
    comparable.
 2. **Hold two versions.** `best` = what you currently ship (never let it
    silently degrade). `candidate` = `best` + your proposed edits.
@@ -62,7 +133,9 @@ can explore, but the shipped skill only ever ratchets upward.
 
 Cap edits per revision — **default ~4** distinct add/replace/delete operations,
 fewer as the skill matures. Large speculative rewrites drift and destroy your
-ability to attribute a regression to a cause. If a revision wants more edits
+ability to attribute a regression to a cause. A round of
+[Rewrite from failed attempts](#rewrite-from-failed-attempts) may exceed the cap when the practice runs show more separate failures,
+with one edit per failure. If a revision wants more edits
 than the budget, rank and keep the top ones (below) and let the rest wait.
 
 ## Reflect: failures first, then successes
@@ -101,7 +174,7 @@ boundaries — the same idea, manual cadence.)
 
 ## Recording rejected proposals
 
-**FIRST action of any revision, before you score anything:**
+**FIRST action once you have a candidate, before you score it:**
 
 ```bash
 python3 scripts/skill_ledger.py check --skill <name> --before best.md --after candidate.md
@@ -155,7 +228,8 @@ and verify each edit landed before scoring.
 
 ## Checklist
 
-- [ ] Held-out check set assembled (includes the triggering failure), fixed for the revision
+- [ ] If a command can grade the result: the rewrite loop was run, and its editor saw practice attempts only
+- [ ] Held-out check set assembled (includes the triggering failure, or in the rewrite loop a request of the same kind), fixed for the revision
 - [ ] Edits bounded (~4 max), each generalizable and non-duplicative
 - [ ] Failure patterns addressed before success reinforcement
 - [ ] Candidate scored per-criterion against `best`; accept decided by the triggering-failure criterion, others as regression guards; shipped only if strictly better
