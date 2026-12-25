@@ -27,6 +27,12 @@
   model downloaded on first use, so a routine container needs neither the hub layer nor `/mnt/skills`.
 - 25 offline tests (27 in 0.1.1).
 
+## [0.1.5] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [0.1.4] - 2026-12-22
 
 ### Other
