@@ -2,6 +2,27 @@
 
 All notable changes to the `configuring` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.0.1] - 2026-12-25
+
+### Added
+
+- add mapping-features skill for behavioral web app documentation (#432)
+
+### Changed
+
+- use configuring skill for TURSO_URL with protocol-agnostic config
+
+### Fixed
+
+- script bugs
+
+### Other
+
+- Deprecate mapping-codebases; adopt ruff 0.16.0 baseline (#747)
+- Remove _MAP.md files, direct agents to tree-sitting for code navigation (#545)
+- Regenerate _MAP.md files after @lat: backlink insertion (#504)
+- Lattice v2: bidirectional source-anchored knowledge graph (#503)
+
 ## [2.0.0] - 2026-01-22
 
 ### Added
