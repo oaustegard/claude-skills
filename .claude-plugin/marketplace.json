@@ -71,7 +71,7 @@
       "name": "data-and-visualization",
       "description": "Data analysis, charting, forecasting, and interactive visualization tools.",
       "source": "./plugins/data-and-visualization",
-      "version": "0.10.14",
+      "version": "0.10.15",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",
