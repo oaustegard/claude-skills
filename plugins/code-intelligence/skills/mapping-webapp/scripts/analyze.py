@@ -109,8 +109,12 @@ def _find_source_files(codebase: Path, page_path: str) -> list[Path]:
         for ref in script_refs + style_refs:
             if ref.startswith(("http://", "https://", "//")):
                 continue  # Skip external resources
-            ref_path = (sources[0].parent / ref).resolve()
-            if ref_path.exists() and ref_path not in sources:
+            ref = ref.split("?", 1)[0].split("#", 1)[0]
+            # A leading "/" means the site root, not the filesystem root.
+            base = codebase if ref.startswith("/") else sources[0].parent
+            ref_path = (base / ref.lstrip("/")).resolve()
+            if (ref_path.is_relative_to(codebase) and ref_path.is_file()
+                    and ref_path not in sources):
                 sources.append(ref_path)
 
     return sources[:8]  # Cap total files

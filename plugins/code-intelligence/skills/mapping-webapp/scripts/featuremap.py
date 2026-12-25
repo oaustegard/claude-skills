@@ -151,7 +151,7 @@ def _parse_routes(routes_arg: str | None, app_url: str) -> list[PageInfo]:
 
     pages = []
     for route in route_strings:
-        url = urljoin(app_url.rstrip("/") + "/", route.lstrip("/") or "/")
+        url = urljoin(app_url.rstrip("/") + "/", route.lstrip("/"))
         path = route if route.startswith("/") else "/" + route
         pages.append(PageInfo(url=url, path=path))
 
@@ -221,7 +221,7 @@ def main() -> int:
     # ================================================================
     # Phase 2: ANALYZE (code-first)
     # ================================================================
-    old_manifest = load_manifest(codebase) if args.incremental else {}
+    old_manifest = load_manifest(codebase) if args.incremental or args.verify_only else {}
     all_descriptions: list[dict] = []
 
     if args.verify_only:
@@ -385,6 +385,9 @@ def main() -> int:
 
     # Sort descriptions: documented first, then errors
     all_descriptions.sort(key=lambda d: (bool(d.get("error")), d.get("path", "")))
+    labels = {p.path: p.label for p in pages}
+    for d in all_descriptions:
+        d["label"] = labels.get(d["path"], "")
 
     write_features_md(
         all_descriptions,

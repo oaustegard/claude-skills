@@ -2,7 +2,7 @@
 name: svg-portrait-mode
 description: 'Portrait Mode for SVGs — foveated vectorization with 4-zone selective detail. Combines vision annotations, MediaPipe segmentation/landmarks, and optional saliency. Like phone portrait mode, but vectorized. Use when vectorizing a portrait or photo where subject detail should outrank background detail.'
 metadata:
-  version: 0.7.1
+  version: 0.7.2
 ---
 
 # SVG Portrait Mode

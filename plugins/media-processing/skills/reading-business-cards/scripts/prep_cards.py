@@ -289,12 +289,26 @@ def target_for_model(h, w, card_px, floor):
 
 def gather_inputs(path):
     if os.path.isdir(path):
-        files = []
-        for ext in ("*.jpg","*.jpeg","*.png","*.webp","*.tif","*.tiff","*.bmp",
-                    "*.JPG","*.JPEG","*.PNG","*.HEIC","*.heic"):
-            files += glob.glob(os.path.join(path, ext))
-        return sorted(files)
+        exts = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp", ".heic")
+        return sorted(f for f in glob.glob(os.path.join(glob.escape(path), "*"))
+                      if f.lower().endswith(exts))
     return [path]
+
+def sheet_names(paths):
+    """Map each path to a unique sheet name: its stem, plus the extension
+    (and a counter if needed) when two inputs share a stem."""
+    stems = [os.path.splitext(os.path.basename(p))[0] for p in paths]
+    names, used = {}, set()
+    for p, stem in zip(paths, stems):
+        name = stem
+        if stems.count(stem) > 1:
+            name = f"{stem}_{os.path.splitext(p)[1][1:]}"
+        base, n = name, 2
+        while name in used:
+            name, n = f"{base}_{n}", n + 1
+        used.add(name)
+        names[p] = name
+    return names
 
 def main():
     ap = argparse.ArgumentParser(description="Segment + de-glare business-card sheets.")
@@ -338,6 +352,7 @@ def main():
     inputs = gather_inputs(args.input)
     if not inputs:
         sys.exit(f"No images found at {args.input}")
+    names = sheet_names(inputs)
 
     # ---- TILE MODE (DEFAULT): tiles are the read units. Grid is auto-derived
     # per image unless --tiles overrides. Falls through to grid-slice/contour
@@ -353,7 +368,7 @@ def main():
             if bgr is None:
                 print(f"  ! could not read {sheet_path}, skipping", file=sys.stderr)
                 continue
-            sheet_name = os.path.splitext(os.path.basename(sheet_path))[0]
+            sheet_name = names[sheet_path]
             h, w = bgr.shape[:2]
             if args.tiles:
                 try:
@@ -407,7 +422,7 @@ def main():
         if bgr is None:
             print(f"  ! could not read {sheet_path}, skipping", file=sys.stderr)
             continue
-        sheet_name = os.path.splitext(os.path.basename(sheet_path))[0]
+        sheet_name = names[sheet_path]
         if args.rows and args.cols:
             crops = slice_grid(bgr, args.rows, args.cols)
             mode = f"grid {args.rows}x{args.cols}"
@@ -416,7 +431,8 @@ def main():
             mode = "contour-detect"
         print(f"{sheet_name}: {len(crops)} cards ({mode})")
         for j, crop in enumerate(crops):
-            clean = deglare(crop, do_inpaint=args.inpaint, do_binarize=args.binarize)
+            clean = crop if args.no_deglare else deglare(
+                crop, do_inpaint=args.inpaint, do_binarize=args.binarize)
             fname = f"{sheet_name}__{gidx:03d}.png"
             fpath = os.path.join(cards_dir, fname)
             cv2.imwrite(fpath, clean)

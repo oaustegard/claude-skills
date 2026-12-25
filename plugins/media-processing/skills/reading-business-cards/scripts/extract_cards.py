@@ -132,7 +132,8 @@ def process_tile(rec, api_key, system_prompt, model):
     for c in cards:
         row = {"sheet": rec["sheet"], "tile": os.path.basename(rec["tile"])}
         for k in FIELDS:
-            row[k] = str(c.get(k, "")).strip()
+            value = c.get(k)
+            row[k] = "" if value is None else str(value).strip()
         rows.append(row)
     return rows
 
