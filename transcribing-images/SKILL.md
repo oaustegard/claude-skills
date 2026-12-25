@@ -2,7 +2,7 @@
 name: transcribing-images
 description: "Reads what slides, pages and images show, not just their embedded text: image slides, screenshots, charts, scanned figures and flattened layouts that the pptx and pdf skills read as empty. Use for 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart', or when text extraction returned little from a visual file."
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Transcribing Images
@@ -88,8 +88,9 @@ loose text with no page anchoring.
 ## Interactive shortcut
 
 In an interactive session you can often skip the model call entirely:
-rasterize with `scripts/transcribe_pages.py … --json` to get the page PNGs, or
-just convert and `view` each page image yourself — Claude reads images natively.
+rasterize with `pdftoppm -png -r 150 file.pdf page` (for a deck, first
+`libreoffice --headless --convert-to pdf deck.pptx`) and `view` each page image
+yourself — Claude reads images natively. The script deletes its own page PNGs.
 The script's vision-model path exists for batch and autonomous runs where no
 human-in-loop reader is available, or when a deck has more pages than is
 practical to view one by one.
