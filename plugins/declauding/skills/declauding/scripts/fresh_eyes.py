@@ -152,7 +152,7 @@ def changed_lines(patch: str, path_text) -> dict[str, tuple[set[int], int]]:
 
 def _git(repo: Path, *args: str) -> str:
     try:
-        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=10, check=False)
+        r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True, text=True, timeout=10, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return r.stdout if r.returncode == 0 else ""
@@ -224,7 +224,7 @@ def changed_in_repos(t0: float, roots: list[Path]) -> list[dict]:
     items = []
     for repo in roots:
         own, committed = _commits_since(repo, t0)
-        dirty = {p for p in _git(repo, "diff", "HEAD", "--name-only", *GLOBS).split()
+        dirty = {p for p in _git(repo, "diff", "HEAD", "--name-only", *GLOBS).splitlines()
                  if (repo / p).exists() and (repo / p).stat().st_mtime >= t0}
         files = sorted(p for p in committed | dirty if (repo / p).exists())
         if files:
@@ -240,7 +240,7 @@ def changed_in_repos(t0: float, roots: list[Path]) -> list[dict]:
             else:                       # no commit from before the turn in this clone: read the files whole
                 items += [it for p in files if _DOC.search(p) and not _SKIP.search(p)
                           for it in [_whole(repo, p)] if it]
-        for p in _git(repo, "ls-files", "--others", "--exclude-standard", *GLOBS).split():
+        for p in _git(repo, "ls-files", "--others", "--exclude-standard", *GLOBS).splitlines():
             if _DOC.search(p) and not _SKIP.search(p) and (repo / p).stat().st_mtime >= t0:
                 it = _whole(repo, p)
                 if it:

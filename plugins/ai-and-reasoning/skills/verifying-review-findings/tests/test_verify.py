@@ -1,4 +1,5 @@
 """Offline tests for verify.py: grounding, windows, policy, gate, reply parsing. No network."""
+import http.client
 import json
 import sys
 from pathlib import Path
@@ -252,3 +253,92 @@ def test_metrics_counts():
     m = verify.metrics(rows)
     assert (m["real_kept"], m["false_dropped"], m["ungrounded_dropped"]) == ("1/1", "1/1", "1/1")
     assert m["top_answer_accuracy"] == 1.0
+
+
+# ---------------------------------------------------------------- regressions
+
+def _write_findings(path, *findings):
+    path.write_text(json.dumps(list(findings)))
+    return str(path)
+
+
+def _git(repo, *args):
+    import subprocess
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                   check=True, capture_output=True)
+
+
+@pytest.mark.parametrize("extra", [["--ref", "no-such-ref"], ["--repo", "no-such-dir"]])
+def test_bad_ref_or_repo_is_bad_input_not_dropped_findings(repo, tmp_path, extra):
+    _git(repo, "init", "-q")
+    _git(repo, "add", "src")
+    _git(repo, "commit", "-qm", "x")
+    f = _write_findings(tmp_path / "f.json", finding())
+    args = ["emit", f, "--out", str(tmp_path / "b.json"), "--repo", str(repo)]
+    assert verify.main(args + extra) == 2
+
+
+@pytest.mark.parametrize("content", [None, "", "{not json"])
+def test_unreadable_findings_exit_2_not_gate_tripped(tmp_path, content):
+    p = tmp_path / "f.json"
+    if content is not None:
+        p.write_text(content)
+    assert verify.main(["emit", str(p), "--out", str(tmp_path / "b.json")]) == 2
+
+
+def test_apply_given_a_findings_list_exits_2(tmp_path):
+    f = _write_findings(tmp_path / "f.json", finding())
+    assert verify.main(["apply", f, f]) == 2
+
+
+@pytest.mark.parametrize("exc", [ConnectionResetError("reset"), http.client.IncompleteRead(b"")])
+def test_dropped_connection_leaves_finding_unverified(repo, monkeypatch, exc):
+    def boom(*a, **k):
+        raise exc
+    monkeypatch.setattr(verify.urllib.request, "urlopen", boom)
+    monkeypatch.setenv("TYPESAFE_API_KEY", "stub")
+    found = verify.prepare(verify.load_findings([finding()]), repo, None, None)
+    out = verify.verify(found, "jev", verify.jev_transport, 0.7, 0.7)
+    assert out[0]["status"] == "unverified"
+
+
+def test_long_lines_do_not_truncate_away_the_quoted_code(tmp_path):
+    body = "".join(f"    x{i} = '{'a' * 200}'\n" for i in range(150))
+    (tmp_path / "m.py").write_text("def f():\n" + body + "    return BUG\n" + body)
+    found = verify.prepare(verify.load_findings([{"file": "m.py", "code_quote": "return BUG"}]),
+                           tmp_path, None, None)
+    code = found[0]["request"]["state"]["code"]
+    assert any(ln.startswith(">") and "return BUG" in ln for ln in code.splitlines())
+    assert len(code) <= verify.MAX_CHARS + 100
+
+
+def test_form_feed_does_not_shift_the_marked_line(tmp_path):
+    (tmp_path / "m.py").write_text("a = 1\n\x0c\nb = 2\n\x0c\nc = BUG\n")
+    found = verify.prepare(verify.load_findings([{"file": "m.py", "code_quote": "c = BUG"}]),
+                           tmp_path, None, None)
+    marked = [ln for ln in found[0]["request"]["state"]["code"].split("\n") if ln.startswith(">")]
+    assert len(marked) == 1 and "c = BUG" in marked[0]
+
+
+def test_diff_hunks_for_non_ascii_path():
+    diff = ('diff --git "a/caf\\303\\251.py" "b/caf\\303\\251.py"\n'
+            '--- "a/caf\\303\\251.py"\n+++ "b/caf\\303\\251.py"\n@@ -1 +1 @@\n-old\n+new\n')
+    assert "+new" in (verify.diff_hunks(diff, "café.py") or "")
+
+
+def test_diff_hunks_keep_removed_and_added_lines_that_look_like_headers():
+    diff = ("diff --git a/q.sql b/q.sql\nindex 1..2 100644\n--- a/q.sql\n+++ b/q.sql\n"
+            "@@ -1,3 +1,3 @@\n select 1;\n--- tenant guard\n+++ counter;\n-where tenant = 1\n+where true\n"
+            "diff --git a/z b/z\n--- a/z\n+++ b/z\n@@ -1 +1 @@\n-zz\n+yy\n")
+    hunks = verify.diff_hunks(diff, "q.sql")
+    for want in ("--- tenant guard", "+++ counter;", "+where true"):
+        assert want in hunks
+    assert "+yy" not in hunks and "b/z" not in hunks
+
+
+def test_ref_reads_a_non_utf8_file(tmp_path):
+    (tmp_path / "l.py").write_bytes(b"# caf\xe9\nx = BUG\n")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "l.py")
+    _git(tmp_path, "commit", "-qm", "x")
+    assert "x = BUG" in verify.read_source(tmp_path, "l.py", "HEAD")

@@ -72,7 +72,8 @@ def schema_errors(value, schema: dict, path: str = "$") -> list[str]:
     """Errors from the type/required/properties/items/enum subset of JSON Schema."""
     t = schema.get("type")
     if t:
-        ok = isinstance(value, _TYPES[t]) and not (t in ("integer", "number") and isinstance(value, bool))
+        ok = any(isinstance(value, _TYPES[x]) and not (x in ("integer", "number") and isinstance(value, bool))
+                 for x in (t if isinstance(t, list) else [t]))
         if not ok:
             return [f"{path}: expected {t}, got {type(value).__name__}"]
     errs = []
@@ -106,7 +107,7 @@ def check_out(out: str, schema: dict | None) -> str | None:
 
 def load_tasks(path: Path) -> list[dict]:
     tasks, seen = [], set()
-    for n, line in enumerate(path.read_text().splitlines(), 1):
+    for n, line in enumerate(path.read_text().split("\n"), 1):
         if not line.strip():
             continue
         t = json.loads(line)
@@ -312,6 +313,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("work", type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "status":
+        if not a.work.is_dir():
+            print(f"{a.work}: no such run directory", file=sys.stderr)
+            return 1
         return status(a.work)
     return Run(a, load_tasks(a.tasks)).go()
 

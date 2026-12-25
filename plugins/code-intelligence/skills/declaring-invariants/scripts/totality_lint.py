@@ -76,11 +76,12 @@ SKIP_DIRS = {
     ".ruff_cache",
 }
 
-#: A path is a test file if any of these appear in it. Registries are read from
+#: A path is a test file if it sits under one of TEST_DIRS or a `test_*`
+#: directory, or is named `test_*`, `*_test.py` or `conftest.py`. Registries are read from
 #: NON-test files only: a list defined in a test file and looped by that same
 #: test file is a fixture, not a copied domain, and treating it as a registry is
 #: the single largest source of false positives.
-TEST_MARKERS = ("test_", "_test.", "/tests/", "/test/", "conftest.py")
+TEST_DIRS = {"tests", "test"}
 
 #: Fewer members than this and a "domain" is a pair of examples, not an
 #: enumeration. Raising it trades recall for precision; 3 keeps
@@ -200,8 +201,9 @@ def _const_members(node: ast.AST) -> frozenset | None:
 
 
 def _is_test_path(path: str) -> bool:
-    p = path.replace("\\", "/")
-    return any(m in p for m in TEST_MARKERS)
+    *dirs, name = path.replace("\\", "/").split("/")
+    return (name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py"
+            or any(d in TEST_DIRS or d.startswith("test_") for d in dirs))
 
 
 def _registries_py(tree: ast.Module, path: str) -> list[Registry]:
@@ -549,7 +551,7 @@ def _nearest_registry(d, regs) -> tuple | None:
 def scan(root: pathlib.Path) -> tuple[list[Finding], dict]:
     src_files, test_files = [], []
     for p in sorted(root.rglob("*.py")):
-        if any(part in SKIP_DIRS for part in p.parts):
+        if any(part in SKIP_DIRS for part in p.relative_to(root).parts):
             continue
         rel = str(p.relative_to(root))
         (test_files if _is_test_path(rel) else src_files).append((p, rel))

@@ -73,7 +73,10 @@ class Gate:
         written down decays into a golden value, and a golden value only ever
         tells you the code still does what it did.
         """
-        rel = abs(measured - published) / abs(published) if published else float("inf")
+        if published:
+            rel = abs(measured - published) / abs(published)
+        else:
+            rel = 0.0 if measured == 0 else float("inf")
         return self.check(
             rel < rel_tol, f"{label} [anchor: {source}]",
             f"measured={measured:.6g} published={published:.6g} "
@@ -191,8 +194,8 @@ class Gate:
         substantive = [c for c in self.checks if c.kind != "known-bad"]
         if any(kb.covers for kb in self.known_bads):
             claimed = [t for kb in self.known_bads for t in kb.covers]
-            reached = {c.label for c in substantive
-                       if any(t in c.label for t in claimed)}
+            reached = [c.label for c in substantive
+                       if any(t in c.label for t in claimed)]
             unreached = [c.label for c in substantive if c.label not in reached]
             print(f"\n  known-bad reach: {len(reached)}/{len(substantive)} "
                   f"checks exercised by a known-bad", file=w)
