@@ -197,3 +197,67 @@ def test_publish_refuses_when_validation_fails(work, capsys):
         json.dump(r, f)
     assert rxiv.main(["publish", work, "--yes"]) == 1
     assert not os.path.exists(os.path.join(work, "published.json"))
+
+
+def as_blob(work, path="paper.md"):
+    """Rewrite version.json so `path` is stored as a blob, as published papers store it."""
+    p = os.path.join(work, "version.json")
+    with open(p) as f:
+        ver = json.load(f)
+    for fl in ver["value"]["source"]["files"]:
+        if fl["path"] == path and "text" in fl:
+            del fl["text"]
+            fl["blob"] = {"ref": {"$link": rxiv.raw_cid(PAPER.encode())}}
+    with open(p, "w") as f:
+        json.dump(ver, f)
+    return ver
+
+
+def test_quotes_are_grounded_in_a_document_stored_as_a_blob(work):
+    as_blob(work)
+    assert run(work, good())[0] == []
+    r = good()
+    r["findings"][0]["target"] = {"exact": "words the paper never says"}
+    assert any("not found in paper.md" in e for e in run(work, r)[0])
+
+
+def test_no_blobs_still_downloads_the_documents(work, monkeypatch):
+    ver = as_blob(work)
+    fetched = []
+    monkeypatch.setattr(rxiv, "locate", lambda t: dict(ver, did="did:plc:aaa", pds="https://pds.invalid"))
+    monkeypatch.setattr(rxiv, "http", lambda url, **k: fetched.append(url) or PAPER.encode())
+    out = os.path.join(work, "out")
+    assert rxiv.main(["fetch", "h/demo", "--out", out, "--no-blobs"]) == 0
+    assert os.path.exists(os.path.join(out, "paper.md"))
+    assert not os.path.exists(os.path.join(out, "fig.png")) and len(fetched) == 1
+
+
+def test_reviews_lists_records_that_break_the_lexicon(monkeypatch, capsys):
+    # the PDS does not check this lexicon, so anyone's record may lack required fields
+    values = {"a": {"checks": [{"claim": "c"}, "text"], "respondsTo": "x"},
+              "b": {"subject": "x", "reviewer": "me", "scope": [], "kind": "review", "createdAt": 5},
+              "c": {"subject": {"uri": UC}, "kind": "audit"}}
+    monkeypatch.setattr(rxiv, "locate", lambda t: {"uri": UC, "paper_uri": "at://did:plc:aaa/p/demo"})
+    monkeypatch.setattr(rxiv, "constellation_links",
+                        lambda t, p: [{"did": "did:plc:ccc", "rkey": k} for k in values])
+    monkeypatch.setattr(rxiv, "pds_of", lambda did: "https://pds.invalid")
+    monkeypatch.setattr(rxiv, "get_record",
+                        lambda pds, did, coll, rkey: {"uri": f"at://{did}/{coll}/{rkey}", "value": values[rkey]})
+    assert rxiv.main(["reviews", "h/demo"]) == 0
+    out = capsys.readouterr().out
+    assert all(f"com.minomobi.rxiv.review/{k}" in out for k in values) and "audit" in out
+
+
+@pytest.mark.parametrize("body", ["", "{not json"])
+def test_unparseable_review_json_exits_2(work, body):
+    with open(os.path.join(work, "review.json"), "w") as f:
+        f.write(body)
+    assert rxiv.main(["validate", work]) == 2
+
+
+@pytest.mark.parametrize("field,value", [("checks", ["x"]), ("findings", {"id": "F01"}),
+                                         ("subject", "at://x"), ("reviewer", "me"), ("scope", [])])
+def test_wrongly_shaped_review_is_reported_not_raised(work, field, value):
+    r = good()
+    r[field] = value
+    assert any("expected" in e for e in run(work, r)[0])

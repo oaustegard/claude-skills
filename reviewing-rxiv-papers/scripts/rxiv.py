@@ -191,7 +191,7 @@ def cmd_fetch(a):
             ok = "inline"
             if fl.get("sha256"):
                 ok = "sha256 ok" if hashlib.sha256(data).hexdigest() == fl["sha256"] else "SHA256 MISMATCH"
-        elif a.no_blobs:
+        elif a.no_blobs and fl.get("role") != "document" and path != val["source"]["entry"]:
             print(f"  {path:36} {fl.get('role', ''):12} {'-':>8}  skipped (--no-blobs)")
             continue
         else:
@@ -224,6 +224,16 @@ def constellation_links(target, path):
             return out
 
 
+def as_dict(v):
+    """v if it is an object, else an empty one."""
+    return v if isinstance(v, dict) else {}
+
+
+def as_list(v):
+    """v if it is an array, else an empty one."""
+    return v if isinstance(v, list) else []
+
+
 def cmd_reviews(a):
     v = locate(a.target)
     found = {}
@@ -240,22 +250,26 @@ def cmd_reviews(a):
         except RxivError as e:
             print(f"at://{did}/{REVIEW_NSID}/{rkey}\n  unreadable: {e}\n")
             continue
-        r = rec["value"]
-        rv = r.get("reviewer") or {}
+        # other people's records: the PDS does not check this lexicon, so trust no shape
+        r = as_dict(rec["value"])
+        rv = as_dict(r.get("reviewer"))
         who = rv.get("name") or "(repository owner)"
         if rv.get("kind") == "agent":
             who += f" [agent: {rv.get('model') or 'model unnamed'}; operator {rv.get('operator') or 'NOT NAMED'}]"
         tally = {}
-        for c in r.get("checks", []):
-            tally[c["status"]] = tally.get(c["status"], 0) + 1
+        for c in as_list(r.get("checks")):
+            status = str(as_dict(c).get("status", "no status"))
+            tally[status] = tally.get(status, 0) + 1
         print(rec["uri"])
         print(f"  {r.get('kind')} / {r.get('verdict', 'no verdict')} by {who}")
-        print(f"  of {r['subject']['uri'].rsplit('/', 1)[1]}  {r.get('createdAt', '')[:10]}")
-        print(f"  checks {tally or 'none'}; findings {len(r.get('findings', []))}"
-              + (f"; answers {r['respondsTo']['uri']}" if r.get("respondsTo") else ""))
-        nc = (r.get("scope") or {}).get("notCovered")
+        subject = str(as_dict(r.get("subject")).get("uri", "unnamed version"))
+        print(f"  of {subject.rsplit('/', 1)[-1]}  {str(r.get('createdAt', ''))[:10]}")
+        answers = as_dict(r.get("respondsTo")).get("uri")
+        print(f"  checks {tally or 'none'}; findings {len(as_list(r.get('findings')))}"
+              + (f"; answers {answers}" if answers else ""))
+        nc = as_list(as_dict(r.get("scope")).get("notCovered"))
         if nc:
-            print(f"  not covered: {', '.join(nc)}")
+            print(f"  not covered: {', '.join(map(str, nc))}")
         print()
     return 0
 
@@ -474,12 +488,16 @@ def check_quotes(rec, d, ver, errs, warns):
         if fp not in files:
             errs.append(f"{where}.target.file: '{fp}' is not a file of this version")
             continue
-        if "text" not in files[fp]:
-            errs.append(f"{where}.target.file: '{fp}' is a blob, not text")
-            continue
         if fp not in cache:
-            with open(safe_path(d, fp), encoding="utf-8") as f:
-                cache[fp] = f.read()
+            # published papers store even their documents as blobs: read the fetched file
+            try:
+                with open(safe_path(d, fp), encoding="utf-8") as f:
+                    cache[fp] = f.read()
+            except (OSError, UnicodeDecodeError):
+                cache[fp] = files[fp].get("text")
+        if cache[fp] is None:
+            errs.append(f"{where}.target.file: '{fp}' is a blob that is not fetched or not UTF-8 text")
+            continue
         key = (fp, ws(tgt["exact"]), ws(tgt.get("prefix", "")), ws(tgt.get("suffix", "")))
         if key in claimed:
             warns.append(f"{where}.target: same quote as {claimed[key]}; the reader marks one note per "
@@ -502,13 +520,18 @@ def validate(d, online=False):
     rp = os.path.join(d, "review.json")
     if not os.path.exists(rp):
         raise RxivError(f"{rp} missing: run `template` first")
-    with open(rp) as f:
-        rec = json.load(f)
+    try:
+        with open(rp, encoding="utf-8") as f:
+            rec = json.load(f)
+    except ValueError as e:
+        raise RxivError(f"{rp} is not valid JSON: {e}")
     lex = load_lexicons()
     walk(rec, {"type": "ref", "ref": "#main"}, "$", REVIEW_NSID, lex, errs, warns)
     todos = []
     find_todos(rec, "$", todos)
     errs += [f"{p}: placeholder TODO left in" for p in todos]
+    if any(": expected " in e for e in errs):  # the checks below assume these shapes
+        return errs, warns, "shape errors: fix them, then validate again"
     if rec.get("subject", {}).get("uri") != ver["uri"] or rec.get("subject", {}).get("cid") != ver["cid"]:
         errs.append("subject: does not match version.json (uri and cid of the version you fetched)")
     if rec.get("paper") != ver["value"].get("paper"):
