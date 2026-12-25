@@ -2,6 +2,12 @@
 
 All notable changes to the `ocring-pdfs` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.1.2] - 2026-12-25
+
+### Fixed
+
+- gating, hallucinating-labels, ocring-pdfs, generating-patches script bugs
+
 ## [0.1.1] - 2026-12-20
 
 ### Other
