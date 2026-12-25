@@ -2,7 +2,7 @@
 name: seeing-images
 description: Augmented vision tools for analyzing images beyond native visual capabilities. Use when tasked with describing images in detail, reproducing images as SVGs, identifying subtle features, comparing image regions, reading degraded text, or any task requiring careful visual inspection. Also use when the image-to-svg skill needs ground truth about colors, shapes, or boundaries.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Seeing Images

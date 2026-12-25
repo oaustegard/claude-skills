@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 OUT_DIR = "/home/claude"
 
 def _out(name):
+    os.makedirs(OUT_DIR, exist_ok=True)
     return os.path.join(OUT_DIR, f"see_{name}.png")
 
 def _load(path):
@@ -39,7 +40,8 @@ def grid(path, rows=3, cols=3, labels=True):
     """Split image into labeled grid cells. Returns path to composite."""
     img = _load(path)
     W, H = img.size
-    cell_w, cell_h = W // cols, H // rows
+    # Ceiling division: the last row/column is short rather than pixels dropped
+    cell_w, cell_h = -(-W // cols), -(-H // rows)
     
     # Create composite with borders and labels
     pad = 4
@@ -157,7 +159,7 @@ def histogram(path, region=None, channel='all'):
             l_hist[lum] += 1
     
     # Draw histogram
-    hist_w, hist_h = 520, 200
+    hist_w, hist_h = 540, 200
     vis = Image.new('RGB', (hist_w, hist_h + 30), (30, 30, 30))
     vd = ImageDraw.Draw(vis)
     font = _font(9)
@@ -447,10 +449,13 @@ def count_elements(path, region=None, color_range=None, min_size=3):
                 if len(pixels) >= min_size:
                     cx_avg = sum(p[0] for p in pixels) / len(pixels)
                     cy_avg = sum(p[1] for p in pixels) / len(pixels)
+                    center = (int(cx_avg), int(cy_avg))
+                    # A ring or L shape has its centroid outside itself
+                    probe = center if center in set(pixels) else pixels[0]
                     components.append({
                         'centroid': (int(cx_avg), int(cy_avg)),
                         'size': len(pixels),
-                        'color': img.getpixel((int(cx_avg), int(cy_avg)))
+                        'color': img.getpixel(probe)
                     })
     
     # Visualize
@@ -507,7 +512,7 @@ def palette(path, n=8, region=None):
     
     # Quantize to n colors
     quantized = img.quantize(colors=n, method=Image.Quantize.MEDIANCUT)
-    palette_data = quantized.getpalette()[:n*3]
+    palette_data = quantized.getpalette()[:n*3]  # shorter if < n colors
     
     # Count pixels per color
     pixels = list(quantized.getdata())
@@ -516,7 +521,7 @@ def palette(path, n=8, region=None):
     
     # Build results
     colors = []
-    for i in range(n):
+    for i in range(len(palette_data) // 3):
         r, g, b = palette_data[i*3], palette_data[i*3+1], palette_data[i*3+2]
         count = counts.get(i, 0)
         pct = (count / total) * 100 if total > 0 else 0
