@@ -41,6 +41,12 @@
 - Why a skill: the Muninn `bsky` tool has no generic create-record operation, and
   the quote and length rules are easy to get wrong without a validator.
 
+## [0.1.3] - 2026-12-25
+
+### Other
+
+- Fix 4 reviewing-rxiv-papers bugs (0.1.3)
+
 ## [0.1.2] - 2026-12-14
 
 ### Fixed
