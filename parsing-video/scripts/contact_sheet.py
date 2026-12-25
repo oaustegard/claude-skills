@@ -50,7 +50,10 @@ def probe(path: str) -> dict:
     video = [s for s in info.get("streams", []) if s.get("codec_type") == "video"]
     if not video:
         sys.exit(f"No video stream in {path}")
+    num, _, den = video[0].get("avg_frame_rate", "0/0").partition("/")
+    fps = float(num) / float(den) if float(den or 0) else 0
     return {
+        "frame_interval": 1 / fps if fps else 0.0,
         "duration": float(info["format"].get("duration", 0) or 0),
         "width": video[0].get("width"),
         "height": video[0].get("height"),
@@ -82,7 +85,8 @@ def find_font() -> str | None:
     return None
 
 
-def extract_frame(src: str, ts: float, dest: Path, tile_width: int, font: str | None) -> bool:
+def extract_frame(src: str, ts: float, dest: Path, tile_width: int, font: str | None,
+                  frame_interval: float = 0.0) -> bool:
     """Extract one frame at ts, scaled to tile_width and stamped with its timestamp.
 
     Returns True on success, False if extraction failed (e.g. ts past EOF).
@@ -95,15 +99,19 @@ def extract_frame(src: str, ts: float, dest: Path, tile_width: int, font: str | 
         + f":fontsize={fontsize}:fontcolor=white:borderw=2:bordercolor=black"
         + ":x=6:y=h-th-6"
     )
-    cmd = [
-        "ffmpeg", "-v", "error", "-y",
-        "-ss", f"{ts:.3f}", "-i", src,
-        "-frames:v", "1",
-        "-vf", f"scale={tile_width}:-2,{draw}",
-        str(dest),
-    ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    return result.returncode == 0 and dest.exists()
+    # A seek inside the last frame's interval yields nothing: retry one frame earlier.
+    for seek in (ts, max(0.0, ts - frame_interval)):
+        cmd = [
+            "ffmpeg", "-v", "error", "-y",
+            "-ss", f"{seek:.3f}", "-i", src,
+            "-frames:v", "1",
+            "-vf", f"scale={tile_width}:-2,{draw}",
+            str(dest),
+        ]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode == 0 and dest.exists():
+            return True
+    return False
 
 
 def assemble(frames_dir: Path, cols: int, rows: int, sheet_pattern: Path) -> None:
@@ -184,7 +192,7 @@ def main() -> None:
         with ThreadPoolExecutor(max_workers=4) as pool:
             ok = list(pool.map(
                 lambda it: extract_frame(str(src), it[1], tmp / f"f_{it[0]:04d}.png",
-                                         args.tile_width, font),
+                                         args.tile_width, font, meta["frame_interval"]),
                 enumerate(timestamps),
             ))
         n_ok = sum(ok)
