@@ -188,6 +188,32 @@ def _read_local(path: str) -> tuple[bytes, str] | None:
     return data, ctype
 
 
+def _model_registry() -> dict:
+    """Model alias -> (backend, model id), shared with browsing-bluesky."""
+    core = _skill_scripts("browsing-bluesky")
+    if core and core not in sys.path:
+        sys.path.insert(0, core)
+    try:
+        from image_transcribe import _MODEL_REGISTRY
+        return _MODEL_REGISTRY
+    except ImportError:
+        # Fallback registry if the bsky skill isn't present in this env.
+        return {
+            "haiku": ("anthropic", "claude-haiku-5-5"),
+            "opus": ("anthropic", "claude-opus-5-5"),
+            "gemini-lite": ("gemini", "gemini-3.5-flash-lite"),
+            "gemini-flash": ("gemini", "gemini-4-hydrogen"),
+            "gemini-3.5-flash": ("gemini", "gemini-4-hydrogen"),
+        }
+
+
+def _check_model(alias: str) -> None:
+    """Raise ValueError for an alias the registry does not have."""
+    known = _model_registry()
+    if alias not in known:
+        raise ValueError(f"unknown model {alias!r}; choose from {', '.join(known)}")
+
+
 def _transcribe_vision(path: str, model_alias: str, max_tokens: int,
                        prompt: str) -> str | None:
     """Vision-model transcription of a LOCAL image.
@@ -196,21 +222,7 @@ def _transcribe_vision(path: str, model_alias: str, max_tokens: int,
     instead of a downloaded URL. The model registry itself is imported from
     that module so the two stay in sync.
     """
-    core = _skill_scripts("browsing-bluesky")
-    if core and core not in sys.path:
-        sys.path.insert(0, core)
-    try:
-        from image_transcribe import _MODEL_REGISTRY
-    except ImportError:
-        # Fallback registry if the bsky skill isn't present in this env.
-        _MODEL_REGISTRY = {
-            "haiku": ("anthropic", "claude-haiku-5-5"),
-            "opus": ("anthropic", "claude-opus-5-5"),
-            "gemini-lite": ("gemini", "gemini-3.5-flash-lite"),
-            "gemini-flash": ("gemini", "gemini-4-hydrogen"),
-            "gemini-3.5-flash": ("gemini", "gemini-4-hydrogen"),
-        }
-    backend, model = _MODEL_REGISTRY.get(model_alias, _MODEL_REGISTRY["gemini-lite"])
+    backend, model = _model_registry()[model_alias]
 
     fetched = _read_local(path)
     if fetched is None:
@@ -294,6 +306,8 @@ def transcribe_file(src: str, model_alias: str = "gemini-lite",
 
     Returns a list of {page, image, text, error} dicts, one per page.
     """
+    if engine != "tesseract":
+        _check_model(model_alias)
     with tempfile.TemporaryDirectory() as tmp:
         pages = rasterize(src, tmp, dpi=dpi, first=first, last=last)
         if not pages:
@@ -341,7 +355,15 @@ def main():
     ap.add_argument("--json", default=None, help="write results to this JSON path")
     args = ap.parse_args()
 
-    first, last = _parse_pages(args.pages)
+    try:
+        first, last = _parse_pages(args.pages)
+    except ValueError:
+        ap.error(f"--pages takes a page or a range like 3-7, not {args.pages!r}")
+    if args.engine == "vision":
+        try:
+            _check_model(args.model)
+        except ValueError as e:
+            ap.error(str(e))
     results = transcribe_file(
         args.src, model_alias=args.model, engine=args.engine,
         dpi=args.dpi, first=first, last=last, max_tokens=args.max_tokens,

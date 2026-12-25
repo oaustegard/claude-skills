@@ -22,7 +22,7 @@ Usage:
     --per-montage N     cards per montage tile (default 6; lower = sharper)
     --cell PX           target cell width in px for montage (default 420)
     --binarize          add a clean black-on-white pass (text-only cards)
-    --no-inpaint        skip specular-highlight inpainting
+    --inpaint           fill specular highlights (off by default)
     --min-area-frac F   contour mode: min card area as frac of sheet (default 0.003)
     --max-area-frac F   contour mode: max card area as frac of sheet (default 0.25)
 
@@ -294,6 +294,11 @@ def gather_inputs(path):
                       if f.lower().endswith(exts))
     return [path]
 
+def warn_unreadable(path):
+    hint = (" (OpenCV cannot decode HEIC; convert it to JPEG or PNG)"
+            if path.lower().endswith(".heic") else "")
+    print(f"  ! could not read {path}{hint}, skipping", file=sys.stderr)
+
 def sheet_names(paths):
     """Map each path to a unique sheet name: its stem, plus the extension
     (and a counter if needed) when two inputs share a stem."""
@@ -366,7 +371,7 @@ def main():
         for sheet_path in inputs:
             bgr = cv2.imread(sheet_path)
             if bgr is None:
-                print(f"  ! could not read {sheet_path}, skipping", file=sys.stderr)
+                warn_unreadable(sheet_path)
                 continue
             sheet_name = names[sheet_path]
             h, w = bgr.shape[:2]
@@ -420,7 +425,7 @@ def main():
     for sheet_path in inputs:
         bgr = cv2.imread(sheet_path)
         if bgr is None:
-            print(f"  ! could not read {sheet_path}, skipping", file=sys.stderr)
+            warn_unreadable(sheet_path)
             continue
         sheet_name = names[sheet_path]
         if args.rows and args.cols:
