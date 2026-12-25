@@ -30,7 +30,7 @@ import sys
 try:
     from tree_sitter_language_pack import get_parser
 except ImportError:
-    print('missing dependency: pip install tree-sitter-language-pack', file=sys.stderr)
+    print('missing dependency: pip install "tree-sitter-language-pack<2"', file=sys.stderr)
     sys.exit(2)
 
 HELPER = """
@@ -67,8 +67,9 @@ def array_lengths(src: str) -> dict[str, str]:
 
 def used_bindings(src: str) -> tuple[int, int]:
     """(group, next free binding in group 0)."""
-    pairs = [(int(g), int(b)) for g, b in
-             re.findall(r'@group\(\s*(\d+)\s*\)\s*@binding\(\s*(\d+)\s*\)', src)]
+    num = r'\(\s*(\d+)\s*\)'
+    pairs = [(int(g), int(b)) for g, b in re.findall(rf'@group{num}\s*@binding{num}', src)]
+    pairs += [(int(g), int(b)) for b, g in re.findall(rf'@binding{num}\s*@group{num}', src)]
     in0 = [b for g, b in pairs if g == 0]
     return 0, (max(in0) + 1 if in0 else 0)
 
@@ -81,7 +82,11 @@ def main() -> None:
     ap.add_argument('--binding', type=int, default=None)
     a = ap.parse_args()
 
-    text = open(a.src, encoding='utf-8').read()
+    try:
+        text = open(a.src, encoding='utf-8').read()
+    except OSError as e:
+        print(f'{a.src}: {e}', file=sys.stderr)
+        sys.exit(2)
     if '_oob' in text or '_bc(' in text:
         print('input already uses _oob/_bc: instrumented twice?', file=sys.stderr)
         sys.exit(2)
