@@ -2,7 +2,7 @@
 name: tree-sitting
 description: "Symbol-level navigation of a local checkout with tree-sitter: where a symbol is defined, its line range, a file's symbols, a directory's contents, where a name is referenced. Use for 'where is X defined', 'who calls X', 'what's in this file', 'show me the source of', or before editing a file you have not read. Not for first-encounter orientation (exploring-codebases) or binding-resolved Python callers (searching-codebases)."
 metadata:
-  version: 0.10.4
+  version: 0.10.5
 ---
 
 # tree-sitting
