@@ -2,6 +2,12 @@
 
 All notable changes to the `python-lsp` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.3.4] - 2026-12-25
+
+### Other
+
+- Fix python-lsp diagnostics reporting a broken file as clean (0.3.4)
+
 ## [0.3.3] - 2026-12-25
 
 ### Other
