@@ -767,6 +767,23 @@ def main(argv: list[str]) -> int:
     root, command = argv[0], argv[1]
     rest = argv[2:]
 
+    # Check the arguments before paying for a server start
+    needed = {"diagnostics": 1, "symbols": 1, "wsymbols": 0,
+              "definition": 3, "references": 3, "hover": 3}
+    error = None
+    if command not in needed:
+        error = f"unknown command: {command}"
+    elif len(rest) < needed[command]:
+        usage = "<file> <line> <col>" if needed[command] == 3 else "<file>"
+        error = f"usage: lsp_client.py <root> {command} {usage}"
+    elif needed[command] == 3 and not (rest[1].isdecimal() and rest[2].isdecimal()):
+        error = f"<line> and <col> must be non-negative integers, got {rest[1]!r} {rest[2]!r}"
+    elif needed[command] and not (Path(root) / rest[0]).is_file():
+        error = f"no such file: {Path(root) / rest[0]}"
+    if error:
+        print(error, file=sys.stderr)
+        return 2
+
     def pos_args() -> tuple[str, int, int]:
         file, line, col = rest[0], int(rest[1]), int(rest[2])
         return file, line, col
@@ -799,9 +816,6 @@ def main(argv: list[str]) -> int:
             _print_json([loc.as_dict() for loc in client.references(file, line, col)])
         elif command == "hover":
             _print_json({"hover": client.hover(file, line, col)})
-        else:
-            print(f"unknown command: {command}", file=sys.stderr)
-            return 2
     return 0
 
 
