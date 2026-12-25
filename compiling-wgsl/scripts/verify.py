@@ -62,7 +62,7 @@ def naga_check(src: str) -> bool | None:
 def cmd_minify(a: argparse.Namespace) -> None:
     src = Path(a.file).read_text()
     out = minify(src, Options(type_aliases=not a.no_aliases))
-    print(f"size {len(src)} -> {len(out)} bytes ({len(out) / len(src):.1%})")
+    print(f"size {len(src)} -> {len(out)} bytes ({len(out) / max(len(src), 1):.1%})")
     report("naga validates output", naga_check(out))
     m = parse(src)
     jobs = [{"id": "o", "kind": "compile", "wgsl": src}, {"id": "m", "kind": "compile", "wgsl": out}]

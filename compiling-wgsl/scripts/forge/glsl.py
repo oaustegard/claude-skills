@@ -136,7 +136,9 @@ def normalize(src: str, stage: str, shadertoy: bool) -> tuple[str, list[str]]:
     m = re.search(r"^\s*#\s*version\s+(\d+)\s*(\w*)", src, flags=re.M)
     version = (m.group(1), m.group(2)) if m else None
     es100 = version is None and not shadertoy or (version and version[0] == "100")
-    body = _strip_version_and_precision(src)
+    # drop comments first, so a commented-out declaration is never rewritten (newlines kept)
+    body = re.sub(r"//[^\n]*|/\*.*?\*/", lambda c: " " + "\n" * c.group(0).count("\n"), src, flags=re.S)
+    body = _strip_version_and_precision(body)
     header = ""
     body = re.sub(r"\b(highp|mediump|lowp)\s+", "", body)
     # naga reads a case that ends in `return x;` as falling through to the next label
@@ -239,11 +241,14 @@ def _number_locations(body: str) -> str:
     counters = {"in": 0, "out": 0}
 
     def rep(m):
-        q = m.group(2)
-        n = counters[q]
-        counters[q] += 1
-        return f"{m.group(1)}layout(location = {n}) {q} "
-    return re.sub(r"^(\s*)(in|out)\s+(?=\w+\s+\w+\s*;)", rep, body, flags=re.M)
+        ind, qual, q, ty, names = m.groups()
+        out = []
+        for name in names.split(","):
+            out.append(f"layout(location = {counters[q]}) {qual}{q} {ty} {name.strip()};")
+            counters[q] += 1
+        return ind + " ".join(out)
+    return re.sub(r"^(\s*)((?:(?:flat|smooth|centroid|invariant)\s+)*)(in|out)\s+(\w+)\s+(\w+(?:\s*,\s*\w+)*)\s*;",
+                  rep, body, flags=re.M)
 
 
 def _naga(glsl: str, stage: str) -> str:

@@ -2,7 +2,7 @@
 name: compiling-wgsl
 description: "Produces and shrinks WGSL shaders: ports GLSL (WebGL, Shadertoy, Vulkan 450, compute) to WGSL checked pixel by pixel, minifies WGSL with proof of equivalence (naga, Tint, bit-identical runs), and compiles SVG or vector scenes into one WGSL fragment shader. Use for 'GLSL to WGSL', 'port this Shadertoy to WebGPU', 'minify this WGSL', 'turn this SVG into a shader', 'SDF shapes in WGSL'."
 metadata:
-  version: 0.5.2
+  version: 0.5.3
 ---
 
 # Compiling WGSL

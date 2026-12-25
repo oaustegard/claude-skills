@@ -2,7 +2,7 @@
 name: fetching-blocked-urls
 description: Retrieve clean markdown from URLs when web_fetch fails. Converts pages via Jina AI reader service with automatic retry. Use when web_fetch or curl returns 403, blocked, paywall, timeout, JavaScript-rendering errors, or empty content or user explicitly suggests using jina.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Fetching Blocked URLs
@@ -32,8 +32,8 @@ Jina's backend has ~10% intermittent failures. Use retry logic to achieve 99%+ s
 
 ```bash
 for attempt in 1 2 3; do
-  result=$(curl -s --max-time 30 "https://r.jina.ai/TARGET_URL" 2>&1)
-  echo "$result" | grep -q "upstream connect error" || { echo "$result"; break; }
+  result=$(curl -s --max-time 30 "https://r.jina.ai/TARGET_URL" 2>&1) &&
+  ! echo "$result" | grep -q "upstream connect error" && { echo "$result"; break; }
   [ $attempt -lt 3 ] && sleep 1
 done
 ```
