@@ -58,6 +58,8 @@ def _infer_default(desc: str):
     in place rather than retyped.
     """
     d = desc.lower()
+    if d.startswith(("dict", "optional dict[")):
+        return {}
     if d.startswith("list") or d.startswith("optional list") or "list[" in d:
         import re as _re
         m = _re.search(r"\{([^}]+)\}", desc)

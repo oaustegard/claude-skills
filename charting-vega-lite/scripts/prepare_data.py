@@ -19,7 +19,11 @@ import pandas as pd
 class NumpyEncoder(json.JSONEncoder):
     """JSON encoder that handles numpy types."""
     def default(self, obj):
-        if isinstance(obj, np.integer):
+        if obj is pd.NaT:
+            return None
+        elif hasattr(obj, 'isoformat'):
+            return obj.isoformat()
+        elif isinstance(obj, np.integer):
             return int(obj)
         elif isinstance(obj, np.floating):
             if np.isnan(obj) or np.isinf(obj):
@@ -38,15 +42,13 @@ def optimize_dtypes(df):
     for col in df.columns:
         # Convert object columns with few unique values to category
         if df[col].dtype == 'object':
-            unique_ratio = df[col].nunique() / len(df)
+            unique_ratio = df[col].nunique() / max(len(df), 1)
             if unique_ratio < 0.5:  # More than 50% repetition
                 df[col] = df[col].astype('category')
         
         # Downcast numeric types
         elif pd.api.types.is_integer_dtype(df[col]):
             df[col] = pd.to_numeric(df[col], downcast='integer')
-        elif pd.api.types.is_float_dtype(df[col]):
-            df[col] = pd.to_numeric(df[col], downcast='float')
     
     return df
 
@@ -83,7 +85,7 @@ def prepare_data(input_path, output_format='json', output_dir='/mnt/user-data/ou
     # Save optimized data
     if output_format == 'json':
         # Use records format for Vega-Lite compatibility
-        data_records = df.to_dict(orient='records')
+        data_records = df.astype(object).where(df.notna(), None).to_dict(orient='records')
         with open(output_path, 'w') as f:
             json.dump(data_records, f, cls=NumpyEncoder)
     elif output_format == 'csv':
