@@ -2,7 +2,7 @@
 name: verifying-review-findings
 description: "Checks each code-review finding against the code it cites: drops findings whose quoted code is not in the file, then asks TypeSafe's Jev model whether the defect is real, with P(confirmed), severity and whether the fix works. Use for 'verify these review findings', 'filter false positives from the review', 'is this bug real', or a gate that blocks only on confirmed high-severity findings."
 metadata:
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # Verifying review findings

@@ -1,6 +1,6 @@
 """Run statistics: metrics.json, report.md and (with matplotlib) four charts.
 
-    swarm.py stats [--out DIR] [--ledger EXTRA.jsonl ...] [--event "HH:MM text" ...]
+    swarm.py stats [--out DIR] [--ledger EXTRA.jsonl ...]
 
 Charts: (1) cumulative merges on main over time with harness events drawn as
 vertical lines, (2) outcomes by worker kind (normal / high effort / feature /
