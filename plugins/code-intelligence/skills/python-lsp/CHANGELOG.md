@@ -2,6 +2,12 @@
 
 All notable changes to the `python-lsp` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.3.3] - 2026-12-25
+
+### Other
+
+- Give python-lsp CLI argument errors one line (0.3.3)
+
 ## [0.3.2] - 2026-12-20
 
 ### Other
