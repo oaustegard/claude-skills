@@ -20,6 +20,7 @@ import argparse
 import ast
 import json
 import os
+import re
 import sys
 
 
@@ -39,16 +40,12 @@ def _iter_py(paths):
 def _sig(node: ast.FunctionDef) -> str:
     a = node.args
     parts = []
-    posonly = getattr(a, "posonlyargs", [])
-    for arg in posonly:
-        parts.append(arg.arg)
-    if posonly:
-        parts.append("/")
-    defaults = list(a.defaults)
-    pos = list(a.args)
-    n_no_default = len(pos) - len(defaults)
+    pos = list(a.posonlyargs) + list(a.args)
+    n_no_default = len(pos) - len(a.defaults)  # defaults span both kinds
     for i, arg in enumerate(pos):
         parts.append(arg.arg if i < n_no_default else f"{arg.arg}=...")
+        if i + 1 == len(a.posonlyargs):
+            parts.append("/")
     if a.vararg:
         parts.append("*" + a.vararg.arg)
     elif a.kwonlyargs:
@@ -69,7 +66,7 @@ def api_surface(src_paths):
     out = []
     for path in _iter_py(src_paths):
         try:
-            tree = ast.parse(open(path, encoding="utf-8").read())
+            tree = ast.parse(open(path, encoding="utf-8-sig").read())
         except (SyntaxError, UnicodeDecodeError) as e:
             out.append({"file": path, "error": str(e), "defs": []})
             continue
@@ -94,8 +91,9 @@ def test_inventory(test_paths):
     out = []
     for path in _iter_py(test_paths):
         try:
-            tree = ast.parse(open(path, encoding="utf-8").read())
-        except (SyntaxError, UnicodeDecodeError):
+            tree = ast.parse(open(path, encoding="utf-8-sig").read())
+        except (SyntaxError, UnicodeDecodeError) as e:
+            out.append({"file": path, "error": str(e), "tests": []})
             continue
         tests = []
 
@@ -115,7 +113,9 @@ def test_inventory(test_paths):
 
 def render_md(doc_path, doc_text, api, tests):
     L = [f"# Context bundle for `{doc_path}`", ""]
-    L += ["## Document", "", "```markdown", doc_text.rstrip(), "```", ""]
+    # The outer fence must be longer than any fence inside the document.
+    fence = "`" * max([3] + [len(run) + 1 for run in re.findall("`{3,}", doc_text)])
+    L += ["## Document", "", f"{fence}markdown", doc_text.rstrip(), fence, ""]
     L += ["## API surface (from source, not imported)", ""]
     if not api:
         L.append("_(no source provided)_")
@@ -137,6 +137,8 @@ def render_md(doc_path, doc_text, api, tests):
         L.append("_(no tests provided)_")
     for f in tests:
         L.append(f"### `{f['file']}`")
+        if f.get("error"):
+            L.append(f"- parse error: {f['error']}")
         for t in f["tests"]:
             note = t["doc"] or f"{t['asserts']} assert(s)"
             L.append(f"- `{t['name']}` — {note}")
@@ -159,7 +161,11 @@ def main():
     if not os.path.isfile(args.doc):
         print(f"doc not found: {args.doc}", file=sys.stderr)
         return 2
-    doc_text = open(args.doc, encoding="utf-8").read()
+    for p in args.src + args.tests:
+        if not os.path.exists(p):
+            print(f"path not found: {p}", file=sys.stderr)
+            return 2
+    doc_text = open(args.doc, encoding="utf-8-sig").read()
     api = api_surface(args.src)
     tests = test_inventory(args.tests)
 

@@ -117,6 +117,12 @@ Measured at release: on `remex` at main, exactly the four rotation tests that
 parametrize `["haar", "rht"]` against a three-member `ROTATION_CODES`, each
 naming `'none'`. 45 tests, plus a `--selftest` in each script.
 
+## [0.2.6] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [0.2.5] - 2026-12-20
 
 ### Other

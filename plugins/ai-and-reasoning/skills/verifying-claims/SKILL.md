@@ -2,7 +2,7 @@
 name: verifying-claims
 description: "Checks whether a README, guide, spec or docstring still tells the truth about the code: reads the prose, the code and the tests, and reports or fixes where they disagree. Use whenever the user asks 'is this still accurate', mentions documentation drift, stale docs or doc-code sync, before merging a docs change, or for a periodic doc-accuracy sweep."
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # verifying-claims
