@@ -96,13 +96,15 @@ def parse_time(s):
 
 # ── reads ──────────────────────────────────────────────────────────────
 
-def paged(ep, params, key, limit=None, base=PUBLIC, token=None, page=100):
+def paged(ep, params, key, limit=None, base=PUBLIC, token=None, page=100, strict=False):
     out, cur = [], None
     while True:
         p = dict(params, limit=page)
         if cur:
             p["cursor"] = cur
         d = get(ep, p, base, token)
+        if d is None and strict:
+            raise BskyError(f"{ep} was refused")     # an empty answer would read as an empty collection
         if not d:
             break
         out += d.get(key, [])
@@ -156,7 +158,10 @@ def profiles(dids):
         except BskyError:
             out.update(dict.fromkeys(dids[i:i + 25]))     # no data, which is not the same as "gone"
             continue
-        for pr in (d or {}).get("profiles", []):
+        if d is None:                                    # refused (e.g. 403), also no data
+            out.update(dict.fromkeys(dids[i:i + 25]))
+            continue
+        for pr in d.get("profiles", []):
             out[pr["did"]] = pr
     return out
 
@@ -249,7 +254,7 @@ def create_list(auth, name, description):
 def own_items(auth, list_uri):
     """{did: listitem uri} for `list_uri`, read from Muninn's repo (the AppView lags writes)."""
     recs = paged("com.atproto.repo.listRecords", {"repo": auth["did"], "collection": "app.bsky.graph.listitem"},
-                 "records", base=f"{auth['pds']}/xrpc", token=auth["token"])
+                 "records", base=f"{auth['pds']}/xrpc", token=auth["token"], strict=True)
     return {r["value"]["subject"]: r["uri"] for r in recs if r["value"].get("list") == list_uri}
 
 

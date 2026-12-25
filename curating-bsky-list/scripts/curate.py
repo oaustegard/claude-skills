@@ -28,7 +28,7 @@ import store as store_mod
 import topics as topics_mod
 import vet
 
-VERSION = "0.1.2"
+VERSION = "0.1.5"
 OSKAR = "austegard.com"
 AI_LIST = "at://did:plc:r2whjvupgfw55mllpksnombn/app.bsky.graph.list/3lankcdrlip2f"
 LIST_NAME = "Muninn reads"

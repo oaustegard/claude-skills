@@ -358,3 +358,31 @@ def test_themes_need_three_members_and_drop_chatter():
     bg = ["cat photo cute", "good morning everyone", "weekend plans coffee"] * 10
     found = " ".join(curate.themes(member, bg))
     assert "salmon" in found and "yeah" not in found and "really" not in found and "quilting" not in found
+
+
+# ── refused reads are not empty answers ────────────────────────────────
+
+def _refuse(monkeypatch, code):
+    import io
+    import urllib.error
+
+    def boom(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, code, "refused", {}, io.BytesIO(b"{}"))
+
+    monkeypatch.setattr(bsky.urllib.request, "urlopen", boom)
+
+
+def test_refused_profile_batch_is_no_data_not_gone(monkeypatch):
+    _refuse(monkeypatch, 403)
+    assert bsky.profiles(["did:plc:a"]) == {"did:plc:a": None}
+
+
+def test_refused_own_items_read_raises(monkeypatch):
+    _refuse(monkeypatch, 400)
+    with pytest.raises(bsky.BskyError):
+        bsky.own_items({"did": "did:plc:me", "pds": "https://pds.test", "token": "t"}, "at://x")
+
+
+def test_non_latin_topic_names_get_distinct_slugs():
+    assert topics.slug("экология") != topics.slug("природа")
+    assert topics.slug("River ecology!") == "river-ecology"

@@ -2,7 +2,7 @@
 name: curating-bsky-list
 description: "Builds and refreshes Muninn's own Bluesky curate list ('Muninn reads'), choosing accounts by per-topic classifiers on Ettin-17m embeddings plus a third picked for exploration, and digests the list's week of posts. Use for 'refresh Muninn's Bluesky list', 'the weekly list refresh', 'what did the list post this week', 'promote a theme to a topic'. Not for Oskar's lists or general Bluesky search (browsing-bluesky)."
 metadata:
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # Curating Muninn's Bluesky list

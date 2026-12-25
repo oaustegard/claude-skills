@@ -67,6 +67,8 @@ def fetch(uri: str) -> dict:
                 data = json.load(r)
             break
         except urllib.error.HTTPError as e:
+            if e.code == 400:  # the AppView's answer for a missing post
+                raise SystemExit(f"no post at {uri} (deleted, blocked, or wrong rkey)") from e
             if e.code not in (403, 429, 502, 503):
                 raise
             last = e
@@ -92,42 +94,32 @@ EMBED_NOTE = {
 def spans(post: dict, extra: list) -> list:
     """Return [(text, redacted)] segments. Mentions always go; extra is literal."""
     record = post["record"]
-    raw = record.get("text", "").encode("utf-8")
+    text = record.get("text", "")
+    raw = text.encode("utf-8")
     cuts = []
     for facet in record.get("facets", []):
         kinds = {f.get("$type", "") for f in facet.get("features", [])}
         if any("mention" in k for k in kinds):
             idx = facet["index"]
-            cuts.append((idx["byteStart"], idx["byteEnd"]))
-    out, pos = [], 0
-    for start, end in sorted(cuts):
-        if start < pos:
-            continue
-        out.append((raw[pos:start].decode("utf-8", "replace"), False))
-        out.append((raw[start:end].decode("utf-8", "replace"), True))
-        pos = end
-    out.append((raw[pos:].decode("utf-8", "replace"), False))
-
+            cuts.append(tuple(len(raw[:idx[k]].decode("utf-8", "replace"))
+                              for k in ("byteStart", "byteEnd")))
+    # Match every phrase against the whole text, so one cut never hides another's match.
     for phrase in extra:
-        if not phrase:
-            continue
-        split = []
-        for text, red in out:
-            if red or phrase.lower() not in text.lower():
-                split.append((text, red))
-                continue
-            i = 0
-            low = text.lower()
-            needle = phrase.lower()
-            while True:
-                j = low.find(needle, i)
-                if j < 0:
-                    split.append((text[i:], False))
-                    break
-                split.append((text[i:j], False))
-                split.append((text[j : j + len(phrase)], True))
-                i = j + len(phrase)
-        out = [s for s in split if s[0]]
+        if phrase:
+            cuts.extend((m.start(1), m.end(1)) for m in
+                        re.finditer(f"(?=({re.escape(phrase)}))", text, re.IGNORECASE))
+    merged = []
+    for start, end in sorted(cuts):
+        if merged and start < merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    out, pos = [], 0
+    for start, end in merged:
+        out.append((text[pos:start], False))
+        out.append((text[start:end], True))
+        pos = end
+    out.append((text[pos:], False))
     return [s for s in out if s[0]]
 
 
@@ -163,6 +155,13 @@ def wrap(draw, segments, font, max_w):
                         line.pop()
                     lines.append(line)
                     line, width = [], 0
+                while w > max_w and len(word) > 1:  # CJK runs, long URLs
+                    n = len(word) - 1
+                    while n > 1 and draw.textlength(word[:n], font=font) > max_w:
+                        n -= 1
+                    lines.append([(word[:n], red, draw.textlength(word[:n], font=font))])
+                    word = word[n:]
+                    w = draw.textlength(word, font=font)
                 line.append((word, red, w))
                 width += w
         while line and line[-1][0] == " ":

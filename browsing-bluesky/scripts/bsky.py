@@ -987,8 +987,11 @@ def _parse_post(post: dict) -> dict[str, Any]:
     #                              fullsize). Same ordering as the record.
     # We zip the two to produce a richer `images` list while preserving the
     # legacy `image_alts` field unchanged for back compat.
-    record_images = record.get("embed", {}).get("images", []) or []
-    view_images = post.get("embed", {}).get("images", []) or []
+    # A quote post with pictures (recordWithMedia) nests them under `media`.
+    record_embed = record.get("embed") or {}
+    view_embed = post.get("embed") or {}
+    record_images = (record_embed.get("media") or record_embed).get("images", []) or []
+    view_images = (view_embed.get("media") or view_embed).get("images", []) or []
 
     image_alts = [img.get("alt", "") for img in record_images if img.get("alt")]
 

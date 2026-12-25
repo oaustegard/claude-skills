@@ -340,3 +340,17 @@ def test_every_exported_name_resolves():
     assert len(atprotoing.__all__) >= 12
     missing = [n for n in atprotoing.__all__ if not hasattr(atprotoing, n)]
     assert not missing, missing
+
+
+def test_identity_labels_only_the_first_event_created():
+    ev = {"at": "2023-01-01T00:00:00Z", "type": "plc_operation", "nullified": False, "changed": [],
+          "handle": "a.test", "pds": "https://pds.test", "keys": 1, "prev": {}}
+    out = atproto.fmt_identity({"did": "did:plc:a", "handle": "a.test", "events": [ev, ev]})
+    assert out.count("created") == 1
+
+
+def test_record_digest_names_the_subject_of_textless_records():
+    out = atproto.fmt_posts([
+        {"uri": "at://did:plc:a/app.bsky.graph.follow/1", "value": {"subject": "did:plc:followed"}},
+        {"uri": "at://did:plc:a/app.bsky.feed.like/2", "value": {"subject": {"uri": "at://liked"}}}])
+    assert "did:plc:followed" in out and "at://liked" in out

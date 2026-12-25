@@ -300,6 +300,29 @@ def get_accounts_from_file(file_path: str) -> list[dict]:
 
     return accounts
 
+def add_profiles(accounts: list[dict]) -> list[dict]:
+    """Fill in display name and bio for accounts given only by handle."""
+    def fetch(batch):
+        try:
+            resp = requests.get(f"{API_BASE}/app.bsky.actor.getProfiles",
+                                params={"actors": [a["handle"] for a in batch]}, timeout=10)
+            resp.raise_for_status()
+            return resp.json().get("profiles", [])
+        except requests.RequestException as e:
+            if len(batch) > 1:  # one malformed handle refuses the whole batch
+                return [p for a in batch for p in fetch([a])]
+            print(f"Error fetching profile {batch[0]['handle']}: {e}", file=sys.stderr)
+            return []
+
+    for i in range(0, len(accounts), 25):
+        batch = accounts[i:i + 25]
+        found = {key.lower(): p for p in fetch(batch) for key in (p.get("handle"), p.get("did")) if key}
+        for account in batch:
+            p = found.get(account["handle"].lower(), {})
+            account["displayName"] = p.get("displayName", "")
+            account["description"] = p.get("description", "")
+    return accounts
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -339,18 +362,18 @@ Examples:
     args.posts = min(args.posts, 100)
 
     # Parse exclude patterns
-    exclude_patterns = [p.strip() for p in args.exclude.split(',')] if args.exclude else []
+    exclude_patterns = [p.strip() for p in args.exclude.split(',') if p.strip()] if args.exclude else []
 
     # Get accounts based on input mode
     print("Fetching accounts...", file=sys.stderr)
-    if args.handles:
-        accounts = get_accounts_from_handles(args.handles)
+    if args.handles is not None:
+        accounts = add_profiles(get_accounts_from_handles(args.handles))
     elif args.following:
         accounts = get_all_following(args.following, max_limit=args.accounts)
     elif args.followers:
         accounts = get_all_followers(args.followers, max_limit=args.accounts)
     elif args.file:
-        accounts = get_accounts_from_file(args.file)
+        accounts = add_profiles(get_accounts_from_file(args.file))
 
     print(f"Found {len(accounts)} accounts\n", file=sys.stderr)
 
