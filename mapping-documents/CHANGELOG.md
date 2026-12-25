@@ -1,5 +1,11 @@
 # mapping-documents - Changelog
 
+## [0.2.5] - 2026-12-25
+
+### Fixed
+
+- muninn-boot, mapping-documents, mapping-webapp script bugs
+
 ## [0.2.4] - 2026-12-22
 
 ### Other
