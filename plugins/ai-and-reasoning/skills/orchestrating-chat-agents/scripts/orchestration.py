@@ -269,6 +269,10 @@ def invoke_parallel_with_reconciliation(
                 except RuntimeError:
                     # Max retries exceeded
                     return (idx, None)
+            except Exception as e:
+                # e.g. an empty prompt: fail this task, not the whole batch
+                tracker.fail(task_id, error=str(e))
+                return (idx, None)
             finally:
                 if stall_detector:
                     stall_detector.unregister(task_id)
@@ -493,6 +497,10 @@ def invoke_parallel_managed(
                         tracker.start(task_id)
                     except RuntimeError:
                         return (idx, None)
+                except Exception as e:
+                    # e.g. an empty prompt: fail this task, not the whole batch
+                    tracker.fail(task_id, error=str(e))
+                    return (idx, None)
         finally:
             if stall_detector:
                 stall_detector.unregister(task_id)

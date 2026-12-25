@@ -642,6 +642,16 @@ def invoke_claude_streaming(
         raise ClaudeInvocationError(f"Unexpected error: {e!s}")
 
 
+def _merge_system(shared: str | list[dict] | None, individual):
+    """Shared system blocks first, then the prompt's own system prompt."""
+    if not shared:
+        return individual
+    if not individual:
+        return shared
+    as_blocks = lambda s: [{"type": "text", "text": s}] if isinstance(s, str) else s
+    return as_blocks(shared) + as_blocks(individual)
+
+
 # @lat: [[orchestration#Parallel Execution]]
 def invoke_parallel(
     prompts: list[dict],
@@ -813,15 +823,15 @@ def invoke_parallel_streaming(
     formatted_shared = _format_system_with_cache(shared_system, cache_shared_system)
 
     def process_single(idx: int, prompt_config: dict) -> tuple[int, str]:
-        system = prompt_config.get('system', formatted_shared)
+        system = _merge_system(formatted_shared, prompt_config.get('system'))
         callback = callbacks[idx] if callbacks else None
 
         result = invoke_claude_streaming(
             prompt=prompt_config['prompt'],
             callback=callback,
-            model=model,
+            model=prompt_config.get('model', model),
             system=system,
-            max_tokens=max_tokens,
+            max_tokens=prompt_config.get('max_tokens', max_tokens),
             temperature=prompt_config.get('temperature', 1.0),
             cache_system=prompt_config.get('cache_system', False),
             cache_prompt=prompt_config.get('cache_prompt', False)
@@ -987,15 +997,15 @@ def invoke_parallel_interruptible(
         if interrupt_token.is_interrupted():
             return (idx, None)
 
-        system = config.get('system', formatted_shared)
+        system = _merge_system(formatted_shared, config.get('system'))
 
         # Note: Anthropic API doesn't support mid-request cancellation
         # This checks before starting each request
         result = invoke_claude(
             prompt=config['prompt'],
-            model=model,
+            model=config.get('model', model),
             system=system,
-            max_tokens=max_tokens,
+            max_tokens=config.get('max_tokens', max_tokens),
             temperature=config.get('temperature', 1.0),
             cache_system=config.get('cache_system', False),
             cache_prompt=config.get('cache_prompt', False)
@@ -1011,13 +1021,14 @@ def invoke_parallel_interruptible(
         }
 
         for future in as_completed(futures):
-            if interrupt_token.is_interrupted():
-                # Cancel remaining futures
-                for f in futures:
-                    f.cancel()
-                break
-
-            idx, result = future.result()
+            # Keep draining after an interrupt: calls already in flight finish
+            # (and are billed), and tasks not yet started return None themselves.
+            try:
+                idx, result = future.result()
+            except Exception:
+                if interrupt_token.is_interrupted():
+                    continue
+                raise
             results[idx] = result
 
     return results
@@ -1096,15 +1107,19 @@ class ConversationThread:
         self.messages.append({"role": "user", "content": content})
 
         # Make API call with full conversation history
-        response = invoke_claude(
-            prompt="",  # Not used when messages provided
-            model=self.model,
-            system=self.system,
-            max_tokens=self.max_tokens,
-            temperature=self.temperature,
-            cache_system=self.cache_system,
-            messages=self.messages
-        )
+        try:
+            response = invoke_claude(
+                prompt="",  # Not used when messages provided
+                model=self.model,
+                system=self.system,
+                max_tokens=self.max_tokens,
+                temperature=self.temperature,
+                cache_system=self.cache_system,
+                messages=self.messages
+            )
+        except BaseException:
+            self.messages.pop()  # a failed turn must not stay in the history
+            raise
 
         # Add assistant response to history (no caching on assistant messages)
         self.messages.append({"role": "assistant", "content": response})

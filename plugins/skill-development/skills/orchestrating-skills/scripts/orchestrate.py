@@ -85,9 +85,10 @@ def _plan(
     context: str,
     task: str,
     model: str = "claude-sonnet-5-6",
+    skills: dict | None = None,
 ) -> dict:
     """Phase 1: LLM reads full context once, produces decomposition plan."""
-    system = ORCHESTRATOR_SYSTEM.format(catalog=skill_catalog())
+    system = ORCHESTRATOR_SYSTEM.format(catalog=skill_catalog(skills))
     prompt = f"## Task\n{task}\n\n## Context\n{context}"
 
     plan = call_claude_json(
@@ -282,7 +283,7 @@ def orchestrate(
 
     # Phase 1: Decompose
     log("Phase 1: Planning...")
-    plan = _plan(context, task, model=model)
+    plan = _plan(context, task, model=model, skills=skill_lib)
 
     # Inject a remember subtask when persist=True (unless planner already included one)
     if persist and not any(st.get("skill") == "remember" for st in plan.get("subtasks", [])):

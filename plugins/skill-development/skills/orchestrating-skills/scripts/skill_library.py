@@ -153,8 +153,8 @@ def list_skills() -> list[str]:
     return list(SKILLS.keys())
 
 
-def skill_catalog() -> str:
+def skill_catalog(skills: dict | None = None) -> str:
     """Compact catalog string for orchestrator prompts (includes pipeline skills)."""
-    lines = [f"- {name}: {s['description']}" for name, s in SKILLS.items()]
-    lines += [f"- {name}: {s['description']}" for name, s in PIPELINE_SKILLS.items()]
+    merged = {**SKILLS, **PIPELINE_SKILLS, **(skills or {})}
+    lines = [f"- {name}: {s.get('description', '')}" for name, s in merged.items()]
     return "\n".join(lines)
