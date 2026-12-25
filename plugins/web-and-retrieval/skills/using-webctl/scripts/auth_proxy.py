@@ -8,8 +8,10 @@ Usage: Import get_local_proxy_url() and pass result to Playwright's proxy config
 """
 
 import base64
+import errno
 import os
 import socket
+import sys
 import threading
 from urllib.parse import unquote, urlparse
 
@@ -36,16 +38,19 @@ def get_local_proxy_url():
         return proxy_url
     
     # Auth required - start local proxy
-    start_auth_proxy()
-    return f"http://127.0.0.1:{_local_port}"
+    port = start_auth_proxy()
+    return f"http://127.0.0.1:{port}"
 
 
 def start_auth_proxy():
-    """Start the local auth-injecting proxy if not already running."""
+    """Start the local auth-injecting proxy if not already running.
+    
+    Returns the port it listens on: _local_port, or a free one if that is taken.
+    """
     global _proxy_server, _proxy_thread
     
     if _proxy_server is not None:
-        return  # Already running
+        return _proxy_server.getsockname()[1]  # Already running
     
     proxy_url = os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
     parsed = urlparse(proxy_url)
@@ -117,22 +122,29 @@ def start_auth_proxy():
             except Exception:
                 pass
     
+    # Bind and listen here, so the port accepts connections once we return
+    try:
+        server = socket.create_server(("127.0.0.1", _local_port), backlog=10)
+    except OSError as e:
+        if e.errno != errno.EADDRINUSE:
+            raise
+        server = socket.create_server(("127.0.0.1", 0), backlog=10)
+        print(f"auth_proxy: port {_local_port} is taken, using "
+              f"{server.getsockname()[1]}", file=sys.stderr)
+    _proxy_server = server
+    
     def serve():
         """Accept and dispatch client connections."""
-        global _proxy_server
-        _proxy_server = socket.socket()
-        _proxy_server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        _proxy_server.bind(("127.0.0.1", _local_port))
-        _proxy_server.listen(10)
         while True:
             try:
-                client, _ = _proxy_server.accept()
+                client, _ = server.accept()
                 threading.Thread(target=handle_client, args=(client,), daemon=True).start()
             except Exception:
                 break
     
     _proxy_thread = threading.Thread(target=serve, daemon=True)
     _proxy_thread.start()
+    return server.getsockname()[1]
 
 
 def stop_auth_proxy():

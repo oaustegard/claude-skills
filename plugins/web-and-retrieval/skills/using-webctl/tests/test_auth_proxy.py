@@ -133,3 +133,71 @@ def test_setup_fails_when_patch_cannot_be_applied(monkeypatch, tmp_path):
     monkeypatch.setattr(setup, "run", lambda *a, **k: True)
     monkeypatch.setattr(setup, "Path", lambda p: tmp_path if "dist-packages" in str(p) else real_path(p))
     assert setup.main() == 1
+
+
+# The context block of webctl 0.4.2 daemon/session_manager.py, and the older single call
+TWO_BRANCH = '''class M:
+    async def create_session(self, browser, storage_state, mode):
+        cfg = WebctlConfig.load()
+        if mode == "unattended" and cfg.mobile_emulation:
+            # Mobile emulation: cleaner pages, fewer ads, simpler layouts
+            device = self._playwright.devices["Pixel 7"]
+            context = await browser.new_context(
+                storage_state=storage_state,
+                **device,
+            )
+        else:
+            context = await browser.new_context(
+                storage_state=storage_state, viewport={"width": 1280, "height": 720}
+            )
+'''
+SINGLE = '''class M:
+    async def create_session(self, browser, storage_state, mode):
+        # Create context
+        context = await browser.new_context(
+            storage_state=storage_state, viewport={"width": 1280, "height": 720}
+        )
+'''
+
+
+@pytest.mark.parametrize("source,calls", [(TWO_BRANCH, 2), (SINGLE, 1)])
+def test_setup_patches_session_manager(monkeypatch, tmp_path, source, calls):
+    setup = _load("setup_webctl")
+    target = tmp_path / "session_manager.py"
+    target.write_text(source)
+    real_path = setup.Path
+    monkeypatch.setattr(setup, "run", lambda *a, **k: True)
+    monkeypatch.setattr(setup, "Path", lambda p: tmp_path if "dist-packages" in str(p) else real_path(p))
+    assert setup.main() == 0
+    patched = target.read_text()
+    compile(patched, "session_manager.py", "exec")
+    assert patched.count("proxy=proxy_config,") == calls
+    assert patched.index("proxy_url = get_local_proxy_url()") < patched.index("new_context(")
+    assert setup.main() == 0  # second run leaves it alone
+    assert target.read_text() == patched
+
+
+@pytest.fixture
+def auth_env(monkeypatch):
+    ap = _load("auth_proxy")
+    monkeypatch.setenv("HTTP_PROXY", "http://u:p@127.0.0.1:9")
+    yield ap
+    ap.stop_auth_proxy()
+
+
+def test_port_is_listening_on_return(auth_env, monkeypatch):
+    auth_env._local_port = _free_port()
+    # a server thread that has not been scheduled yet
+    monkeypatch.setattr(auth_env.threading.Thread, "start", lambda self: None)
+    auth_env.get_local_proxy_url()
+    socket.create_connection(("127.0.0.1", auth_env._local_port), timeout=5).close()
+
+
+def test_taken_port_does_not_hand_out_a_foreign_listener(auth_env):
+    with socket.create_server(("127.0.0.1", 0)) as other:
+        taken = other.getsockname()[1]
+        auth_env._local_port = taken
+        url = auth_env.get_local_proxy_url()
+        port = int(url.rsplit(":", 1)[1])
+        assert port != taken
+        socket.create_connection(("127.0.0.1", port), timeout=5).close()

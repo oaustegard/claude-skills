@@ -2,7 +2,7 @@
 name: using-webctl
 description: Browser automation via webctl CLI in Claude.ai containers with authenticated proxy support. Use when users mention webctl, browser automation, Playwright browsing, web scraping, or headless Chrome in container environments.
 metadata:
-  version: 0.0.4
+  version: 0.0.5
 ---
 
 # Using webctl in Claude.ai Containers
@@ -23,7 +23,7 @@ Claude.ai containers route traffic through an authenticated egress proxy (`HTTP_
 
 ## Solution
 
-A local forwarding proxy (port 18080) intercepts Chromium connections and injects `Proxy-Authorization` headers before forwarding to the real egress proxy.
+A local forwarding proxy (port 18080, or a free port if that is taken) intercepts Chromium connections and injects `Proxy-Authorization` headers before forwarding to the real egress proxy.
 
 ## Setup Procedure
 
