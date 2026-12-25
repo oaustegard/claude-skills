@@ -10,7 +10,7 @@ def test_blocks_run_in_order_from_a_fresh_workspace(tmp_path):
     blocks = re.findall(r"```bash\n(.*?)```", SKILL.read_text(encoding="utf-8"), re.S)
     # instructions, list uploads, copy uploads (the zip step needs `zip`, left out)
     script = "set -e\n" + "".join(blocks[:3])
-    for real, sub in (("/home/claude", "home"), ("/mnt/user-data/uploads", "up")):
+    for real, sub in (("/home/claude", "home"), ("/mnt/project", "up")):
         script = script.replace(real, str(tmp_path / sub))
     (tmp_path / "home").mkdir()
     (tmp_path / "up").mkdir()

@@ -135,3 +135,22 @@ def test_interrupt_keeps_completed_results(monkeypatch):
     out = cc.invoke_parallel_interruptible(
         [{"prompt": "a"}, {"prompt": "b"}, {"prompt": "c"}], interrupt_token=token, max_workers=2)
     assert out == ["a", "b", None]
+
+
+@pytest.mark.parametrize("fn", [orch.invoke_parallel_with_reconciliation, orch.invoke_parallel_managed])
+@pytest.mark.parametrize("ids", [True, False])
+def test_reconcile_may_return_modified_copies(api, fn, ids):
+    prompts = [{"prompt": p, **({"task_id": p} if ids else {})} for p in ("a", "b", "c")]
+
+    def reconcile(ps, tracker):
+        return [{**p, "max_tokens": 7} for p in ps if p["prompt"] != "b"]
+
+    assert fn(prompts, reconcile=reconcile) == ["ok", None, "ok"]
+    assert sorted(p for p, _ in api) == ["a", "c"]
+    assert all(kw["max_tokens"] == 7 for _, kw in api)
+
+
+@pytest.mark.parametrize("fn", [orch.invoke_parallel_with_reconciliation, orch.invoke_parallel_managed])
+def test_reconcile_unmatchable_dict_raises(api, fn):
+    with pytest.raises(ValueError, match="task_id"):
+        fn([{"prompt": "a"}], reconcile=lambda ps, t: [{"prompt": "rewritten"}])

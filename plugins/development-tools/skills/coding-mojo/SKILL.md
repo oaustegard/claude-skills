@@ -1,13 +1,13 @@
 ---
 name: coding-mojo
-description: Develop and run Mojo code in Claude.ai containers. Handles installation, compilation, and execution. Use when writing Mojo code, benchmarking Mojo vs Python, or when user mentions Mojo, Modular, or MAX. Routes to Modular's official skills (mojo-syntax, mojo-python-interop, mojo-gpu-fundamentals) for language-specific correction layers.
+description: Develop and run Mojo code in Claude.ai containers. Handles installation, compilation, and execution. Use when writing Mojo code, benchmarking Mojo vs Python, or when user mentions Mojo, Modular, or MAX. Routes to Modular's official skills (mojo-syntax, mojo-python-interop, mojo-gpu-fundamentals) for corrections to the language syntax.
 metadata:
-  version: 0.2.2
+  version: 0.2.3
 ---
 
 # Mojo Development in Claude.ai Containers
 
-Mojo is a systems programming language from Modular that combines Python-like syntax with C-level performance. This skill handles container setup and execution. For **language syntax and semantics**, defer to Modular's official skills at `github.com/modular/skills` — they are authoritative correction layers for pretrained knowledge.
+Mojo is a systems programming language from Modular that combines Python-like syntax with C-level performance. This skill handles container setup and execution. For **language syntax and semantics**, defer to Modular's official skills at `github.com/modular/skills` — they are the authoritative corrections to pretrained knowledge.
 
 ## Installation
 
@@ -58,28 +58,28 @@ mojo build /home/claude/example.mojo -o /home/claude/example
 
 Use `mojo build` for benchmarks — `mojo` (JIT) includes ~1.4s compilation overhead per run. There is no `mojo -e` flag; always write to a file.
 
-## Critical Syntax Corrections (v26.2)
+## Critical Syntax Corrections (Mojo 1.3)
 
-Pretrained models generate outdated Mojo. These corrections are current as of Mojo 26.2:
+Pretrained models generate outdated Mojo. These corrections hold for Mojo 1.3:
 
-| Wrong (pretrained) | Correct (26.2) | Notes |
+| Wrong (pretrained) | Correct (1.3) | Notes |
 |---|---|---|
-| `fn main():` | `def main():` | `fn` is deprecated; `def` is the only function keyword |
+| `fn main():` | `def main():` | `fn` has been removed |
 | `let x = 5` | `var x = 5` | `let` removed; `var` for all bindings |
 | `inout self` | `mut self` / `out self` | `mut` for mutation, `out` for `__init__` |
 | `@parameter for` | `comptime for` | Compile-time loops |
-| `List[Int](1, 2, 3)` | `[1, 2, 3]` | Collection literals |
+| `List[Int](1, 2, 3)` | `var x: List[Int] = [1, 2, 3]` | Without the `List` annotation, `[1, 2, 3]` is a fixed-size `Array` with no `append` |
 | `from math import sqrt` | `from std.math import sqrt` | `std.` prefix required for **all** stdlib modules |
 | `from time import X` | `from std.time import X` | Includes `perf_counter_ns`, `sleep`, etc. |
 | `__str__` / `Stringable` | `write_to` / `Writable` | String conversion protocol |
-| `String(self.x)` for int→str | `String(self.x)` | This one is actually correct, but `str()` is not |
-| `list.append(item)` | `list.append(item^)` | Non-copyable types require `^` transfer operator |
-| `var x: UInt = perf_counter_ns()` | `var x = Int(perf_counter_ns())` | 26.2 returned `UInt`, Mojo 1.3 returns `Int`; `Int(...)` works on both |
+| `str(self.x)` | `String(self.x)` | There is no `str()` |
+| `list.append(item)` when `item` is not implicitly copyable | `list.append(item^)` | `^` transfers ownership; `Int` and `String` need no `^` |
+| `var x: UInt = perf_counter_ns()` | `var x = perf_counter_ns()` | It returns `Int` |
 | Implicit copy of `List[T]` | `.copy()` or `^` transfer | `List` is not implicitly copyable; use explicit copy or move |
 
 ## Companion Skills (Modular Official)
 
-These skills from `github.com/modular/skills` provide deep syntax correction layers. If they are installed in the user's skill set, read them before writing Mojo code:
+These skills from `github.com/modular/skills` provide detailed syntax corrections. If they are installed in the user's skill set, read them before writing Mojo code:
 
 - **mojo-syntax** — Comprehensive syntax corrections, type system, ownership model. **Always use when writing any Mojo code.**
 - **mojo-python-interop** — Calling Python from Mojo, type conversion, extension modules. Use when mixing Mojo and Python.

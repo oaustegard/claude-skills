@@ -174,6 +174,10 @@ def find_skill(name: str) -> Path | None:
     return None
 
 
+class MissingAPIKeyError(ValueError):
+    """No Anthropic API key is configured."""
+
+
 def _get_api_key() -> str:
     """Retrieve the Anthropic API key."""
     try:
@@ -189,7 +193,7 @@ def _get_api_key() -> str:
     if key:
         return key
 
-    raise ValueError(
+    raise MissingAPIKeyError(
         "No Anthropic API key found. Set ANTHROPIC_API_KEY or install and "
         "configure the api-credentials skill (plugin: environment-and-config)."
     )

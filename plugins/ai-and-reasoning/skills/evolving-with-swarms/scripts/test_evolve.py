@@ -138,6 +138,11 @@ def test_missing_binary_is_reported() -> None:
         assert p.returncode == 2 and "no claude binary" in p.stderr
 
 
+def test_status_of_a_missing_run_dir_fails() -> None:
+    p = evolve(dict(os.environ), "status", "no-such-run")
+    assert p.returncode == 2 and "no run directory" in p.stderr, p.stdout
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

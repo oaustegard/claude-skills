@@ -1,17 +1,17 @@
 ---
 name: assessing-impact
 description: >-
-  Pre-change blast-radius report for a symbol or file. Walks tree-sitting
-  references, augments with a plain-text scan over non-parsed files
+  Pre-change blast-radius report for a symbol or file. Walks references found
+  by tree-sitting (the parser skill it depends on), augments with a plain-text scan over non-parsed files
   (configs, plain docs), and clusters affected sites by feature
-  (`_FEATURES.md`) or top-level package. Use when about to refactor,
-  rename, or delete something in a repo you don't own — "what breaks if
+  (`_FEATURES.md`, the feature index the featuring skill writes) or top-level package. Use when about to refactor,
+  rename, or delete something, especially in a repo you don't know well — "what breaks if
   I change `validateUser`", "who calls this", "is this safe to remove",
   "where is this used", "blast radius", "impact analysis". This is the
-  CONVERGENT pre-change risk skill — for "what is this repo?" use
+  pre-change risk skill — for "what is this repo?" use
   exploring-codebases; for "where is X?" use searching-codebases.
 metadata:
-  version: 0.1.3
+  version: 0.1.4
 ---
 
 # Assessing Impact

@@ -1,7 +1,7 @@
 {
   "name": "deciding-with-confidence",
-  "description": "The subagents of the deciding-with-confidence skill. The skill itself ships in the ai-and-reasoning plugin; install that too. Routes, triages, flags and rates text with a calibrated probability for every option, using Claude Haiku in the shape of OpenAI's Decisions API or TypeSafe's Jev API. Use for 'route this ticket', 'triage these', 'classify with a confidence', 'give me a probability that', 'rate the severity', 'score against this rubric', guardrail checks before a tool call, or a stand-in for Jev.",
-  "version": "0.4.3",
+  "description": "The subagents of the deciding-with-confidence skill. The skill itself ships in the ai-and-reasoning plugin; install that too. Routes, triages, flags and rates text with a calibrated probability for every option, using Claude Haiku; accepts requests written for OpenAI's Decisions API or for Jev (TypeSafe's decision model) and answers in the same format, without calling either. Use for 'route this ticket', 'triage these', 'classify with a confidence', 'give me a probability that', 'rate the severity', 'score against this rubric', guardrail checks before a tool call, or a stand-in for Jev.",
+  "version": "0.4.4",
   "author": {
     "name": "Oskar Austegard",
     "url": "https://austegard.com"

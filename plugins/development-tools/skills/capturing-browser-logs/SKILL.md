@@ -2,7 +2,7 @@
 name: capturing-browser-logs
 description: "Gets runtime evidence from a web page the agent cannot run itself, using Agent Log, a script that records console calls, errors, fetch/XHR traffic and the events and DOM changes of elements the user picks. Use when debugging a page, web app, browser game or bookmarklet that misbehaves on the user's device, when the user says 'it doesn't work' about a page and you need to see what happened, when you want to add console.log instrumentation and read it back, when you need to see what happens on a specific button, field or element, or when the user hands you an OTLP JSON log export or a file named agent-log-*.json."
 metadata:
-  version: 0.2.4
+  version: 0.2.5
 ---
 
 # Capturing browser logs
@@ -126,7 +126,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Without Python, `jq` reads the same file: `jq -c '.resourceLogs[].scopeLogs[].logRecords[] | select(.severityNumber >= 13) | [.eventName, .body.stringValue]' agent-log.json`.
+Without Python, `jq` reads the same file; this one-liner keeps warnings and above and shows only string bodies: `jq -c '.resourceLogs[].scopeLogs[].logRecords[] | select(.severityNumber >= 13) | [.eventName, .body.stringValue]' agent-log.json`.
 
 ## Export format
 

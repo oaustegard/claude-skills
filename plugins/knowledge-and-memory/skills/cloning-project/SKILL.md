@@ -1,14 +1,14 @@
 ---
 name: cloning-project
 description: >-
-  Exports a Claude.ai workspace — its custom instructions and its uploaded
+  Exports a Claude.ai Project — its custom instructions and its uploaded
   knowledge files — into a bundle that can be re-imported elsewhere. Use for
   "back up my project instructions", "export my project knowledge", "copy
   this workspace to a new one", "migrate my project to another account", or
-  "recreate this setup somewhere else". Operates on the Claude.ai workspace
-  you are talking in, and reads nothing from disk.
+  "recreate this setup somewhere else". Operates on the Project you are
+  talking in, never a git checkout.
 metadata:
-  version: 1.3.1
+  version: 1.3.2
 ---
 
 # Cloning Project
@@ -17,7 +17,7 @@ When users request to clone, copy, export, or backup their current project:
 
 ## When NOT to use this skill
 
-"Project" here is a Claude.ai workspace, never a code repository. The word
+"Project" here is a Claude.ai Project (a workspace with instructions and knowledge files), never a code repository. The word
 collides badly, so route by what is actually being copied:
 
 | Situation | Use |
@@ -27,7 +27,7 @@ collides badly, so route by what is actually being copied:
 | What a codebase contains or exposes | tree-sitting |
 | Back up a repo's files | git, not this |
 
-This skill reads the Claude.ai workspace you are talking in. It touches no
+This skill reads the Claude.ai Project you are talking in. It touches no
 checkout and knows nothing about code.
 
 ## Step 1: Verify Project Context
@@ -52,16 +52,16 @@ INSTRUCTIONS
 
 ## Step 3: Locate Knowledge Files
 
-Knowledge files are user-uploaded documents stored in `/mnt/user-data/uploads/`. List all files:
+Knowledge files are user-uploaded documents mounted at `/mnt/project/` (`/mnt/user-data/uploads/` holds chat attachments instead). List all files:
 
 ```bash
-ls -lh /mnt/user-data/uploads/
+ls -lh /mnt/project/
 ```
 
 If knowledge files exist, copy them to the working directory for bundling:
 ```bash
 mkdir -p /home/claude/project-export
-cp /mnt/user-data/uploads/* /home/claude/project-export/
+cp /mnt/project/* /home/claude/project-export/
 ```
 
 ## Step 4: Create Export Bundle
@@ -77,7 +77,7 @@ cp /mnt/user-data/uploads/* /home/claude/project-export/
   ```bash
   mkdir -p /home/claude/project-export
   cp /home/claude/project-instructions.md /home/claude/project-export/
-  cp /mnt/user-data/uploads/* /home/claude/project-export/ 2>/dev/null || true
+  cp /mnt/project/* /home/claude/project-export/ 2>/dev/null || true
   ```
 - Create zip bundle:
   ```bash

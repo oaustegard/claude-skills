@@ -2,28 +2,13 @@
 
 ## Import Map Configuration
 
-### Standard Setup (Use for all standalone examples)
+### Standard Setup
 
-Vendor dependencies first: `bash scripts/vendor.sh`
-
-```html
-<script type="importmap">
-  {
-    "imports": {
-      "preact": "./vendor/preact.module.js",
-      "preact/hooks": "./vendor/hooks.module.js",
-      "@preact/signals-core": "./vendor/signals-core.mjs",
-      "@preact/signals": "./vendor/signals.mjs",
-      "htm": "./vendor/htm.module.js",
-      "htm/preact": "./vendor/htm-preact.module.js"
-    }
-  }
-</script>
-```
+Use the import map in SKILL.md (Import Map Configuration).
 
 ### With React Aliasing (for React ecosystem compatibility)
 
-For compat mode, vendor additional files from the preact package (`compat/dist/compat.module.js`) and add to the import map:
+For compat mode, run `vendor.sh ./vendor --ui-sdk`, which also writes `vendor/compat.module.js` (and unpacks ui-sdk), then use this import map:
 
 ```html
 <script type="importmap">
@@ -42,7 +27,7 @@ For compat mode, vendor additional files from the preact package (`compat/dist/c
 </script>
 ```
 
-**Critical Note**: Use modular vendor files (not standalone bundles) so all packages share a single Preact instance via import map resolution. See SKILL.md for rationale.
+**For every import map**: use the modular vendor files, not `htm/preact/standalone.module.js`, so all packages share one Preact instance.
 
 ## HTM Syntax (Default Preference)
 

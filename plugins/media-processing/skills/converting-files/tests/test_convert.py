@@ -68,3 +68,19 @@ def test_markdown_to_jira_has_a_route(tmp_path):
                                   ["--plan", "a.md", "a.html", "--engine", "nope"]])
 def test_bad_engine_arg_exits_4(tmp_path, args):
     assert run(tmp_path, *args).returncode == 4
+
+
+@pytest.mark.skipif(not shutil.which("convert"), reason="needs ImageMagick")
+def test_multi_frame_gif_to_png_lists_the_frames(tmp_path):
+    subprocess.run(["convert", "-size", "8x8", "xc:red", "xc:blue", "a.gif"], cwd=tmp_path, check=True)
+    r = run(tmp_path, "a.gif", "f.png")
+    assert r.returncode == 0, r.stderr
+    assert "f-0.png" in r.stdout and "f-1.png" in r.stdout
+    assert (tmp_path / "f-1.png").exists()
+
+
+@pytest.mark.parametrize("source", ["xlsx", "xls", "ods", "doc", "ppt"])
+def test_no_libreoffice_markdown_export_is_reported(tmp_path, source):
+    r = run(tmp_path, "--plan", f"a.{source}", "a.md")
+    assert r.returncode == 2
+    assert "NO ROUTE" in r.stderr

@@ -281,7 +281,8 @@ def check(repo_path: str, features_path: str = None,
 
     # Scan codebase
     cache = CodeCache()
-    cache.scan(str(repo), skip=skip)
+    from engine import DEFAULT_SKIP
+    cache.scan(str(repo), skip=DEFAULT_SKIP | (skip or set()))
 
     # Resolve refs
     resolved, broken = resolve_refs(cache, all_refs)
@@ -389,7 +390,7 @@ def main():
     parser = argparse.ArgumentParser(description='Check _FEATURES.md hierarchy against codebase')
     parser.add_argument('repo', help='Path to codebase root')
     parser.add_argument('--features', default=None, help='Path to root _FEATURES.md')
-    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip')
+    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip, added to the default list')
     parser.add_argument('-v', '--verbose', action='store_true')
     args = parser.parse_args()
 

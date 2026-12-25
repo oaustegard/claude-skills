@@ -1,8 +1,8 @@
 ---
 name: dispatching-subagents
-description: "Chooses how to launch subagents from Claude Code (Agent tool, Workflow script, or headless claude -p children) and runs a headless fan-out from one background command with a cost ledger and resume. Use for 'fan this out to 50 agents', 'run these in parallel', 'spawn agents or write a workflow', 'batch this through Haiku', or before launching more than a handful of subagents."
+description: "Chooses how to launch subagents from Claude Code (Agent tool, Workflow script, or headless claude -p children) and runs a headless fan-out from one background command that keeps a cost ledger and can resume where it stopped. Use for 'fan this out to 50 agents', 'run these in parallel', 'spawn agents or write a workflow', 'batch this through Haiku', or before launching more than a handful of subagents."
 metadata:
-  version: 0.4.4
+  version: 0.4.5
 ---
 
 # Dispatching subagents

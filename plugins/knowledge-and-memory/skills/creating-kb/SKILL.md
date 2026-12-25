@@ -1,8 +1,8 @@
 ---
 name: creating-kb
-description: Builds a portable, embedding-free knowledgebase from a set of files and delivers it as a self-contained `.skill` bundle (BM25 index + bundled searcher + query protocol). Use when a user wants to turn uploaded files, a folder, or a corpus into a searchable knowledgebase they can hand to any agent — phrased as "make a knowledgebase", "build a KB skill", "package these docs for retrieval", "create a searchable bundle", or references to a `.skill` KB. Also adds files to a delivered KB from the `.skill` alone, without the original source files. The output runs anywhere with Node or Python — no model, no install, no network. Distinct from `bm25` (ephemeral in-session search) and `building-github-index` (markdown project-knowledge index).
+description: Builds a portable, embedding-free knowledgebase from a set of files and delivers it as a self-contained `.skill` bundle (BM25 index + bundled searcher + instructions for querying it). Use when a user wants to turn uploaded files, a folder, or a corpus into a searchable knowledgebase they can hand to any agent — phrased as "make a knowledgebase", "build a KB skill", "package these docs for retrieval", "create a searchable bundle", or references to a `.skill` KB. Also adds files to a delivered KB from the `.skill` alone. The output runs anywhere with Node or Python — no model, no install, no network. Distinct from `bm25` (ephemeral in-session search) and `building-github-index` (markdown project-knowledge index).
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # creating-kb
@@ -11,7 +11,7 @@ Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this sk
 
 Turn a pile of files into a **portable, deployable knowledgebase**. The output
 is a `.skill` bundle — an ordinary zip — containing a BM25 inverted index, the
-chunk text, a pure-Node searcher, and a query protocol. It has no embedding
+chunk text, a pure-Node searcher, and a query protocol (the steps an agent follows to search it). It has no embedding
 model and no semantic search: retrieval is lexical, and the consuming agent
 supplies the semantic layer by expanding the query at search time. That is what
 makes the bundle portable — any agent that can run `node` can query it with no

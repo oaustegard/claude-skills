@@ -1,8 +1,8 @@
 ---
 name: extracting-keywords
-description: Extract keywords from documents using YAKE algorithm with support for 34 languages (Arabic to Chinese). Use when users request keyword extraction, key terms, topic identification, content summarization, or document analysis. Includes domain-specific stopwords for AI/ML and life sciences. Optional deeper extraction mode (n=2+n=3 combined) for comprehensive coverage.
+description: Extract keywords from documents using YAKE algorithm with support for 34 languages. Use when users request keyword extraction, key terms, topic identification, content summarization, or document analysis. Includes domain-specific stopwords for AI/ML and life sciences. Optionally merges a 2-word-phrase run and a 3-word-phrase run for wider coverage.
 metadata:
-  version: 0.2.3
+  version: 0.2.4
 ---
 
 # Extracting Keywords
@@ -65,7 +65,7 @@ with open('document.txt', 'r') as f:
 kw_extractor = yake.KeywordExtractor(
     lan="en",           # Language code
     n=3,                # Max n-gram size (1-3 word phrases)
-    dedupLim=0.9,       # Deduplication threshold (0-1)
+    dedup_lim=0.9,       # Deduplication threshold (0-1)
     top=20              # Number of keywords to return
 )
 
@@ -79,18 +79,6 @@ for kw, score in keywords:
 ## Domain-Specific Extraction
 
 ### Using Life Sciences Stopwords
-
-**Option 1: Install custom stopwords file**
-
-```bash
-# Copy life sciences stopwords to YAKE package
-cp ${CLAUDE_SKILL_DIR}/assets/stopwords_ls.txt /home/claude/yake-venv/lib/python3.12/site-packages/yake/core/StopwordsList/stopwords_ls.txt
-
-# Use with lan="ls"
-kw_extractor = yake.KeywordExtractor(lan="ls", n=3, top=20)
-```
-
-**Option 2: Load custom stopwords directly**
 
 ```python
 # Load stopwords from file
@@ -133,11 +121,11 @@ with open('${CLAUDE_SKILL_DIR}/assets/stopwords_ai.txt', 'r') as f:
     stops = set(line.strip().lower() for line in f)
 
 # Extract with n=2 (captures focused phrases)
-kw_n2 = yake.KeywordExtractor(stopwords=stops, n=2, dedupLim=0.9, top=50)
+kw_n2 = yake.KeywordExtractor(stopwords=stops, n=2, dedup_lim=0.9, top=50)
 results_n2 = kw_n2.extract_keywords(text)
 
 # Extract with n=3 (captures broader context)
-kw_n3 = yake.KeywordExtractor(stopwords=stops, n=3, dedupLim=0.9, top=50)
+kw_n3 = yake.KeywordExtractor(stopwords=stops, n=3, dedup_lim=0.9, top=50)
 results_n3 = kw_n3.extract_keywords(text)
 
 # Consolidate: union with score averaging for overlaps
@@ -172,8 +160,8 @@ for kw, score in consolidated[:30]:
 
 **lan** (str): Language code for built-in stopwords
 - `"en"` - English (default)
-- `"ai"` - AI/ML (if stopwords_ai.txt installed in YAKE)
-- `"ls"` - Life sciences (if stopwords_ls.txt installed in YAKE)
+
+For the bundled AI/ML and life sciences lists, pass `stopwords=` (below).
 
 **Built-in YAKE languages (34 total):**
 - `"ar"` - Arabic
@@ -216,9 +204,9 @@ for kw, score in consolidated[:30]:
 - `3` - Up to 3-word phrases (recommended)
 - `4-5` - May produce suboptimal results with YAKE's algorithm
 
-**dedupLim** (float): Deduplication threshold (default: 0.9)
+**dedup_lim** (float): Deduplication threshold (default: 0.9)
 - Range: 0.0 to 1.0
-- Higher values = more aggressive deduplication
+- Lower values = more aggressive deduplication (1.0 turns it off)
 - Controls handling of similar terms (e.g., "cancer cell" vs "cancer cells")
 
 **top** (int): Number of keywords to return (default: 20)
@@ -377,7 +365,7 @@ with open('/mnt/user-data/outputs/keywords.json', 'w') as f:
 **Empty results:** Check text length (YAKE needs sufficient content, typically 100+ words)
 
 **Poor quality keywords:** Adjust parameters:
-- Increase `dedupLim` for more aggressive deduplication
+- Lower `dedup_lim` for more aggressive deduplication
 - Try domain-specific stopwords
 - Increase `top` to see more candidates
 

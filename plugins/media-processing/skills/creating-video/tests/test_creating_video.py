@@ -96,3 +96,19 @@ def test_assemble_overlay_with_apostrophe_and_colon(tmp_path):
                               capture_output=True, check=True).stdout
 
     assert frame("DON'T: STOP") != frame("DONT STOP")
+
+
+@needs_ffmpeg
+def test_clips_shorter_than_the_beat_keep_their_length(tmp_path):
+    clips = []
+    for i in range(3):
+        c = tmp_path / f"c{i}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                        "testsrc=size=64x36:rate=25:duration=2.4", "-pix_fmt", "yuv420p",
+                        str(c)], check=True)
+        clips.append(c)
+    out = assemble.assemble(clips, str(tmp_path / "o.mp4"), beat=5.0, xfade=0.5, size="64:36")
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", out], capture_output=True, text=True)
+    # each clip is 2.4 s less the 0.4 s skipped: 3 * 2.0 - 2 * 0.5
+    assert float(r.stdout) == pytest.approx(5.0, abs=0.1)

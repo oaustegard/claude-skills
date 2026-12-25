@@ -1,8 +1,8 @@
 ---
 name: converting-files
-description: "Convert a file from one format to another inside the container — documents, images, audio, video. Triggers on 'convert X to Y', 'turn this docx into a pdf', 'make a gif from this mp4', 'md to docx', 'batch-convert these images', or any single-file or batch format change where the source and target extensions differ. NOT for editing content (use docx/pptx/xlsx/pdf skills), creating files from scratch, or reading a file you already have in context."
+description: "Convert a file from one format to another with pandoc, LibreOffice, ImageMagick and ffmpeg — documents, images, audio, video. Triggers on 'convert X to Y', 'turn this docx into a pdf', 'make a gif from this mp4', 'md to docx', 'batch-convert these images', or any single-file or batch format change where the source and target extensions differ. NOT for editing content (use docx/pptx/xlsx/pdf skills), creating files from scratch, or reading a file you already have in context."
 metadata:
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # converting-files
@@ -44,6 +44,7 @@ directly when needed.
 | markup → markup (md, html, rst, latex, org, epub, rtf, ipynb…) | **pandoc** | what it's built for |
 | markup → Office (md → docx/pptx/odt) | **pandoc** | cleaner than LibreOffice from markup |
 | Office → markup (docx/odt/pptx → md/html…) | **pandoc** | reads modern OOXML well |
+| spreadsheet or legacy Office → csv/html/rtf | **LibreOffice** | it has no markdown export; convert to csv, docx or pptx first |
 | **Office → PDF** (docx/pptx/xlsx → pdf) | **LibreOffice** | preserves layout; pandoc mangles it |
 | Office ↔ Office, or **legacy** (.doc/.ppt/.xls) anything | **LibreOffice** | pandoc can't read legacy binary formats at all |
 | markup → PDF (md → pdf) | **pandoc** (+pdflatex/xelatex) | lighter than LibreOffice for plain markup |
@@ -79,6 +80,9 @@ python3 .../convert.py weird.docx weird.md --engine pandoc
 
 Exit codes: `0` ok, `2` no route exists, `3` engine failed (stderr tail
 printed), `4` bad args / missing input.
+
+When ImageMagick splits a multi-frame image (gif → png), the frames are written
+as `name-0.png`, `name-1.png`, … beside `OUTPUT`, and the `ok:` line lists them.
 
 ## Batch
 

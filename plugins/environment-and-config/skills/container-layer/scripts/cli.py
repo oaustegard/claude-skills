@@ -77,7 +77,10 @@ def cmd_build(args):
     else:
         result = layer.build_and_push()
 
-    if result.success:
+    if result.success and result.cache_failed:
+        print(f"\n✗ Built, but the cache push failed (tag: {layer.tag} not saved)")
+        sys.exit(1)
+    elif result.success:
         print(f"\n✓ Build complete (tag: {layer.tag})")
         if result.snapshot_paths:
             print(f"  Snapshot paths: {len(result.snapshot_paths)} entries")

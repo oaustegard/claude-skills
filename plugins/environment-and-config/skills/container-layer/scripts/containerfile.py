@@ -75,6 +75,7 @@ class BuildResult:
     content_hash: str
     errors: list[str] = field(default_factory=list)
     env_vars: dict[str, str] = field(default_factory=dict)
+    cache_failed: bool = False
 
 
 def parse_containerfile(path: str) -> list[Instruction]:
@@ -225,6 +226,7 @@ class ContainerfileExecutor:
     def __init__(self, gh_token: str | None = None):
         self.snapshot_paths: list[str] = []
         self.env: dict[str, str] = dict(os.environ)
+        self._start_env = dict(os.environ)  # ENV also writes os.environ
         self.workdir: str = "/home/claude"
         self.gh_token = gh_token or os.environ.get("GH_TOKEN", "")
         self.errors: list[str] = []
@@ -254,7 +256,7 @@ class ContainerfileExecutor:
                     snapshot_paths=self._dedup_paths(),
                     content_hash=file_hash,
                     errors=self.errors,
-                    env_vars={k: v for k, v in self.env.items() if k not in os.environ or os.environ[k] != v},
+                    env_vars={k: v for k, v in self.env.items() if self._start_env.get(k) != v},
                 )
         
         return BuildResult(
@@ -262,18 +264,28 @@ class ContainerfileExecutor:
             snapshot_paths=self._dedup_paths(),
             content_hash=file_hash,
             errors=self.errors,
-            env_vars={k: v for k, v in self.env.items() if k not in os.environ or os.environ[k] != v},
+            env_vars={k: v for k, v in self.env.items() if self._start_env.get(k) != v},
         )
     
     def _exec_env(self, inst: Instruction):
         """ENV KEY=value or ENV KEY value"""
         if '=' in inst.args:
             key, _, value = inst.args.partition('=')
+            literal = value.startswith("'")
             value = value.strip('"').strip("'")
         else:
             parts = inst.args.split(None, 1)
             key = parts[0]
             value = parts[1] if len(parts) > 1 else ""
+            literal = False
+        
+        # $VAR and ${VAR} expand as in Docker; \$ and single quotes keep them.
+        if not literal:
+            value = re.sub(
+                r"\\\$|\$\{(\w+)\}|\$([A-Za-z_]\w*)",
+                lambda m: "$" if m.group(0) == "\\$" else self.env.get(m.group(1) or m.group(2), ""),
+                value,
+            )
         
         self.env[key.strip()] = value
         os.environ[key.strip()] = value
@@ -485,7 +497,7 @@ class ContainerLayer:
         
         if result.success and result.snapshot_paths:
             print(f"\nSnapshotting {len(result.snapshot_paths)} paths...")
-            layer_cache.build_and_push(
+            result.cache_failed = not layer_cache.build_and_push(
                 result.snapshot_paths, self.cache_repo, self.tag, self.gh_token
             )
         

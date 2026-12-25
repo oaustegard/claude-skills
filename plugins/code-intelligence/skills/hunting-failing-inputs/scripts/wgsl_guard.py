@@ -45,23 +45,34 @@ VAR = re.compile(
     r'var\s*(?:<\s*(\w+)[^>]*>)?\s+(\w+)\s*:\s*array\s*<\s*(.+?)\s*>\s*;', re.S)
 
 
-def array_lengths(src: str) -> dict[str, str]:
-    """Module-scope array variables -> WGSL expression for their length."""
+def array_lengths(src: str) -> dict[str, list[str]]:
+    """Module-scope array variables -> WGSL length expression for each array level."""
     out = {}
     for m in VAR.finditer(src):
         space, name, inner = m.group(1), m.group(2), m.group(3)
+        lens = []
         # inner is "T" (runtime-sized) or "T, N"; T itself may contain commas
-        depth, split = 0, None
-        for k, ch in enumerate(inner):
-            depth += ch == '<'
-            depth -= ch == '>'
-            if ch == ',' and depth == 0:
-                split = k
-        if split is None:
-            if space == 'storage':
-                out[name] = f'arrayLength(&{name})'
-        else:
-            out[name] = f'u32({inner[split + 1:].strip()})'
+        while True:
+            depth, split = 0, None
+            for k, ch in enumerate(inner):
+                depth += ch == '<'
+                depth -= ch == '>'
+                if ch == ',' and depth == 0:
+                    split = k
+            if split is None:
+                if space != 'storage' or lens:
+                    break
+                lens.append(f'arrayLength(&{name})')
+                elem = inner
+            else:
+                lens.append(f'u32({inner[split + 1:].strip()})')
+                elem = inner[:split]
+            nested = re.fullmatch(r'\s*array\s*<(.+)>\s*', elem, re.S)
+            if not nested:
+                break
+            inner = nested.group(1).strip().rstrip(',')
+        if lens:
+            out[name] = lens
     return out
 
 
@@ -101,32 +112,43 @@ def main() -> None:
     data = text.encode()
     tree = get_parser('wgsl').parse(data)
     if tree.root_node.has_error:
+        # The grammar lacks <<= and >>=. Parse with a same-width stand-in; byte
+        # offsets are unchanged and render() copies the original text.
+        tree = get_parser('wgsl').parse(data.replace(b'<<=', b' ^=').replace(b'>>=', b' ^='))
+    if tree.root_node.has_error:
         print('WGSL did not parse cleanly; fix the shader first', file=sys.stderr)
         sys.exit(2)
     sites: list[tuple[int, int, str, str]] = []
-    targets: dict[int, tuple[int, str]] = {}   # index node id -> (site, array name)
+    targets: dict[int, tuple[int, str]] = {}   # index node id -> (site, length expression)
 
     def node_text(n) -> str:
         return data[n.start_byte:n.end_byte].decode()
 
-    def mark(idx, name: str, at) -> None:
+    def mark(idx, name: str, level: int, at) -> None:
         site = len(sites)
         sites.append((site, at.start_point[0] + 1, name, node_text(idx)))
-        targets[idx.id] = (site, name)
+        targets[idx.id] = (site, lengths[name][level])
 
     def collect(node) -> None:
         """Find index expressions into guarded arrays: reads and assignment targets."""
         if node.type == 'subscript_expression' and node.named_child_count >= 2:
             obj, idx = node.named_children[0], node.named_children[-1]
-            if obj.type == 'identifier' and node_text(obj) in lengths:
-                mark(idx, node_text(obj), node)
+            level = 0
+            while obj.type == 'subscript_expression' and obj.named_child_count >= 2:
+                obj, level = obj.named_children[0], level + 1
+            if obj.type == 'identifier' and level < len(lengths.get(node_text(obj), ())):
+                mark(idx, node_text(obj), level, node)
         elif node.type == 'lhs_expression' and node.named_child_count >= 2:
             # dst[i] = ... parses as lhs_expression(identifier, postfix_expression('[' i ']' ...))
             obj, post = node.named_children[0], node.named_children[1]
-            if (obj.type == 'identifier' and node_text(obj) in lengths
-                    and post.type == 'postfix_expression' and post.child_count
-                    and node_text(post.children[0]) == '[' and post.named_child_count):
-                mark(post.named_children[0], node_text(obj), node)
+            if obj.type == 'identifier':
+                for level in range(len(lengths.get(node_text(obj), ()))):
+                    if not (post and post.type == 'postfix_expression' and post.child_count
+                            and node_text(post.children[0]) == '[' and post.named_child_count):
+                        break
+                    mark(post.named_children[0], node_text(obj), level, node)
+                    post = next((c for c in post.named_children[1:]
+                                 if c.type == 'postfix_expression'), None)
         for c in node.children:
             collect(c)
 
@@ -143,8 +165,8 @@ def main() -> None:
             parts.append(data[pos:node.end_byte].decode())
             body = ''.join(parts)
         if node.id in targets:
-            site, name = targets[node.id]
-            body = f'_bc(u32({body}), {lengths[name]}, {site}u)'
+            site, length = targets[node.id]
+            body = f'_bc(u32({body}), {length}, {site}u)'
         return body
 
     collect(tree.root_node)

@@ -7,8 +7,8 @@ Encodes the editing facts learned 2026-07-18:
     the initial settle (default --ss 0.4).
   - Drop audio by default (-an): crossfading 6 independent Veo ambiences is
     jarring. Pass --keep-audio to acrossfade instead.
-  - xfade chain offset for equal clips of duration D with transition T:
-    offset_k = (k+1)*(D-T). Get this wrong and clips stack or gap.
+  - xfade chain offset with transition T: the measured lengths of the clips
+    before the join, less T per join. Get this wrong and clips stack or gap.
   - Veo renders on-screen WORDS unreliably, so keep "no on-screen text" in the
     generation prompt and burn the payoff word here with drawtext.
   - Abrupt endings: hold the final frame (--tail-hold) before the fade-out so
@@ -86,17 +86,24 @@ def assemble(clips, out, beat=5.42, xfade=0.5, keep_audio=False,
     inputs = []
     for t in trimmed:
         inputs += ["-i", str(t)]
-    D = beat  # clip duration for offset math (tail_hold handled inside last clip)
+    # measured: a source shorter than the beat gives a shorter trimmed clip
+    durs = []
+    for t in trimmed:
+        rc, info = _run(["ffprobe", "-v", "error", "-show_entries",
+                         "format=duration", "-of", "csv=p=0", str(t)])
+        if rc != 0:
+            raise RuntimeError(f"ffprobe failed for {t}:\n{info[-400:]}")
+        durs.append(float(info.strip()))
     T = xfade
     fc = ""
     prev = None
     for k in range(1, n):
-        off = k * (D - T)
+        off = sum(durs[:k]) - k * T
         left = "[0:v]" if k == 1 else f"[{prev}]"
         lbl = "v" if k == n - 1 else f"x{k}"
         fc += f"{left}[{k}:v]xfade=transition=fade:duration={T}:offset={off:.3f}[{lbl}];"
         prev = lbl
-    full_len = (n * D) - ((n - 1) * T) + tail_hold
+    full_len = sum(durs) - (n - 1) * T
     fc += (f"[v]fade=t=in:st=0:d=0.6,"
            f"fade=t=out:st={full_len-1.0:.2f}:d=1.0,format=yuv420p[vv]")
     maps = ["-map", "[vv]"]

@@ -1,7 +1,7 @@
 {
   "name": "web-and-retrieval",
   "description": "Web content fetching, browser automation, and URL handling tools.",
-  "version": "1.1.11",
+  "version": "1.1.12",
   "author": {
     "name": "Oskar Austegard",
     "url": "https://austegard.com"

@@ -2,7 +2,7 @@
 name: llm-as-computer
 description: Execute programs on a compiled transformer stack machine where every instruction fetch and memory read is a parabolic attention head. Demonstrates that transformer attention + FF layers can implement a working computer. Use when user mentions "llm-as-computer", "lac", "stack machine", "compiled transformer", "percepta", "parabolic attention", "execute program", or asks to run/trace programs on the transformer executor.
 metadata:
-  version: 1.0.3
+  version: 1.0.4
   repo: oaustegard/llm-as-computer
 ---
 
@@ -118,19 +118,15 @@ and heap without interference. Each attention head is a compiled `W_Q @ state â†
 
 ## Updating from Repo
 
-To pull latest source from the repository:
+This downloads `executor.mojo`, the Mojo source of the executor, from the `oaustegard/llm-as-computer` repository and rebuilds the `percepta_exec` binary with `setup.sh`. It does not update the Python files in `src/`. The token is read from `/mnt/project/GitHub.env`. If the download fails, the current source and binary stay in place.
 
 ```bash
 cd ${CLAUDE_SKILL_DIR}/src
 GH_TOKEN=$(grep GH_TOKEN /mnt/project/GitHub.env 2>/dev/null | cut -d= -f2)
-for f in executor.mojo; do
-  curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3.raw" \
-    "https://api.github.com/repos/oaustegard/llm-as-computer/contents/src/$f?ref=main" > $f
-done
-for f in isa_lite.py programs.py runner.py; do
-  curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3.raw" \
-    "https://api.github.com/repos/oaustegard/llm-as-computer/contents/skill/src/$f?ref=main" > $f
-done
-rm -f percepta_exec  # force recompile
-bash setup.sh
+curl -fsL -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3.raw" \
+  -o executor.mojo.new \
+  "https://api.github.com/repos/oaustegard/llm-as-computer/contents/src/executor.mojo?ref=main" &&
+  mv executor.mojo.new executor.mojo &&
+  rm -f percepta_exec &&
+  bash setup.sh
 ```

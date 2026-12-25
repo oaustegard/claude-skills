@@ -1,9 +1,8 @@
 ---
 name: configuring
-description: Universal environment variable loader for AI agent environments. Loads secrets and config from Claude.ai, Claude Code, OpenAI Codex, Jules, and standard .env files.
+description: Universal environment variable loader for AI agent environments. Loads secrets and config from Claude.ai, Claude Code, OpenAI Codex, Jules, and standard .env files. Use when code needs an API key, token or setting that may live in any of these.
 metadata:
-  version: 2.0.1
-  replaces: api-credentials, getting-env
+  version: 2.0.2
 ---
 
 # Configuring

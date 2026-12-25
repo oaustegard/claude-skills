@@ -124,6 +124,34 @@ def invoke_with_retry(
 # Task 5: Reconciliation Hook
 # ---------------------------------------------------------------------------
 
+def _match_reconciled(prompts: list[dict], filtered: list[dict]) -> dict[int, dict]:
+    """
+    Map each dict returned by reconcile to its original index.
+
+    The callback may return the original dicts or modified copies. A copy is
+    matched by task_id, or, when it has none, by an unchanged prompt.
+    """
+    matched: dict[int, dict] = {}
+    copies = []
+    identities = {id(p): i for i, p in enumerate(prompts)}
+    for p in filtered:
+        if id(p) in identities:
+            matched[identities[id(p)]] = p
+        else:
+            copies.append(p)
+    for p in copies:
+        key = "task_id" if "task_id" in p else "prompt"
+        for i, original in enumerate(prompts):
+            if i not in matched and key in original and original[key] == p.get(key):
+                matched[i] = p
+                break
+        else:
+            raise ValueError(
+                "reconcile returned a dict that matches no input prompt; "
+                "keep its task_id (or its prompt text) when modifying a copy"
+            )
+    return matched
+
 # @lat: [[orchestration#Orchestration Layer]]
 def invoke_parallel_with_reconciliation(
     prompts: list[dict],
@@ -180,10 +208,10 @@ def invoke_parallel_with_reconciliation(
         prompt_list = [p for _, p in active_prompts]
         filtered = reconcile(prompt_list, tracker)
         # Map filtered prompts back to original indices
-        filtered_set = set(id(p) for p in filtered)
+        matched = _match_reconciled(prompt_list, filtered)
         cancelled = [
             (i, p) for i, p in active_prompts
-            if id(p) not in filtered_set
+            if i not in matched
         ]
         for i, p in cancelled:
             task_id = p.get("task_id", f"task-{i}")
@@ -192,10 +220,7 @@ def invoke_parallel_with_reconciliation(
                 tracker.cancel(task_id)
             except Exception:
                 tracker.cancel(task_id)
-        active_prompts = [
-            (i, p) for i, p in active_prompts
-            if id(p) in filtered_set
-        ]
+        active_prompts = sorted(matched.items())
 
     # Setup stall detector if configured
     stall_detector = None
@@ -418,16 +443,16 @@ def invoke_parallel_managed(
     if reconcile:
         prompt_list = [p for _, p in active_prompts]
         filtered = reconcile(prompt_list, tracker)
-        filtered_set = set(id(p) for p in filtered)
+        matched = _match_reconciled(prompt_list, filtered)
         for i, p in active_prompts:
-            if id(p) not in filtered_set:
+            if i not in matched:
                 task_id = p.get("task_id", f"task-{i}")
                 try:
                     tracker.claim(task_id)
                     tracker.cancel(task_id)
                 except Exception:
                     tracker.cancel(task_id)
-        active_prompts = [(i, p) for i, p in active_prompts if id(p) in filtered_set]
+        active_prompts = sorted(matched.items())
 
     # Stall detection
     stall_detector = None

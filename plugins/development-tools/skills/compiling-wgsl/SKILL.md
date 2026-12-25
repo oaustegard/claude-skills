@@ -1,8 +1,8 @@
 ---
 name: compiling-wgsl
-description: "Produces and shrinks WGSL shaders: ports GLSL (WebGL, Shadertoy, Vulkan 450, compute) to WGSL checked pixel by pixel, minifies WGSL with proof of equivalence (naga, Tint, bit-identical runs), and compiles SVG or vector scenes into one WGSL fragment shader. Use for 'GLSL to WGSL', 'port this Shadertoy to WebGPU', 'minify this WGSL', 'turn this SVG into a shader', 'SDF shapes in WGSL'."
+description: "Produces and shrinks WGSL shaders: ports GLSL (WebGL, Shadertoy, Vulkan 450, compute) to WGSL checked pixel by pixel, minifies WGSL and checks the result (naga validation, Tint compile, bit-identical compute runs), and compiles SVG or vector scenes into one WGSL fragment shader. Use for 'GLSL to WGSL', 'port this Shadertoy to WebGPU', 'minify this WGSL', 'turn this SVG into a shader', 'SDF shapes in WGSL'."
 metadata:
-  version: 0.5.3
+  version: 0.5.4
 ---
 
 # Compiling WGSL
@@ -190,7 +190,7 @@ open("frame.svg", "w").write(s.to_svg(t=1.3))     # reference frame for checking
 Any number can be an expression in `T`. Check an animated scene at a time where its
 animated terms are large, not just at t=0: render the shader with `time` set and compare it
 with Chromium rendering `to_svg(t)`. `scripts/forge/gpu.py`'s `run_jobs` takes `render`
-and `svg` jobs with a `time` field. SDF-only features (`smooth_union`, `subtract`,
+and `svg` jobs with a `time` field. SDF-only features (`union`, `smooth_union`, `subtract`,
 `intersect`, `rounded`, `onion`, `soft`) make `to_svg` raise, because SVG cannot express
 them. Check those by rendering and reading the image.
 

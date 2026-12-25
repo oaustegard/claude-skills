@@ -1,8 +1,8 @@
 ---
 name: building-github-index
-description: Generate progressive disclosure indexes for GitHub repositories to use as Claude project knowledge. Use when setting up projects referencing external documentation, creating searchable indexes of technical blogs or knowledge bases, combining multiple repos into one index, or when user mentions "index", "github repo", "project knowledge", or "documentation reference".
+description: Generate markdown indexes of GitHub repositories (one described line per file, so Claude fetches only what it needs) to use as Claude project knowledge. Use when setting up projects referencing external documentation, creating searchable indexes of technical blogs or knowledge bases kept in GitHub repos, combining multiple repos into one index, or when user mentions "index", "github repo", "project knowledge", or "documentation reference".
 metadata:
-  version: 2.0.2
+  version: 2.0.3
 ---
 
 # Building GitHub Index

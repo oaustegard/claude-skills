@@ -2,10 +2,12 @@
 name: invoking-github
 description: Enables GitHub repository operations (read/write/commit/PR) for Claude.ai chat environments. Use when users request GitHub commits, repository updates, DEVLOG persistence, or cross-session state management via GitHub branches. Not needed in Claude Code (has native git access).
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Invoking GitHub
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Programmatically interact with GitHub repositories from Claude.ai chat: read files, commit changes, create PRs, and persist state across sessions.
 
@@ -31,7 +33,9 @@ Create a GitHub Personal Access Token and add to Project Knowledge:
 ### Single File Commit
 
 ```python
-from invoking_github import commit_file
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import commit_file
 
 result = commit_file(
     repo="username/repo-name",
@@ -47,7 +51,9 @@ print(f"Committed: {result['commit_sha']}")
 ### Read File
 
 ```python
-from invoking_github import read_file
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import read_file
 
 content = read_file(
     repo="username/repo-name",
@@ -61,7 +67,9 @@ print(content)
 ### Batch Commit (Multiple Files)
 
 ```python
-from invoking_github import commit_files
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import commit_files
 
 files = [
     {"path": "src/main.py", "content": "# Python code..."},
@@ -83,7 +91,9 @@ print(f"Committed {len(files)} files: {result['commit_sha']}")
 ### Create Pull Request
 
 ```python
-from invoking_github import create_pull_request
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import create_pull_request
 
 pr = create_pull_request(
     repo="username/repo-name",
@@ -197,7 +207,9 @@ Auto-persist DEVLOG.md to GitHub for cross-session continuity:
 
 ```python
 # In your DEVLOG update function
-from invoking_github import commit_file
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import commit_file
 from pathlib import Path
 
 def update_devlog_with_sync(data, repo="user/project", branch="devlog"):
@@ -241,7 +253,9 @@ See [references/iterating-integration.md](references/iterating-integration.md) f
 All functions raise `GitHubAPIError` with descriptive messages:
 
 ```python
-from invoking_github import commit_file, GitHubAPIError
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import commit_file, GitHubAPIError
 
 try:
     result = commit_file(
@@ -299,7 +313,9 @@ except GitHubAPIError as e:
 Only commit if file content changed:
 
 ```python
-from invoking_github import read_file, commit_file, GitHubAPIError
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
+from github_client import read_file, commit_file, GitHubAPIError
 
 try:
     current_content = read_file(repo, path, branch)

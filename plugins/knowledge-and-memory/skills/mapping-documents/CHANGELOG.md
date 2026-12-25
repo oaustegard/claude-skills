@@ -1,5 +1,11 @@
 # mapping-documents - Changelog
 
+## [0.2.6] - 2026-12-25
+
+### Fixed
+
+- remaining reproduced bugs in the G-O skills, and composing-html --out
+
 ## [0.2.5] - 2026-12-25
 
 ### Fixed

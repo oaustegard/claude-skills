@@ -1,8 +1,8 @@
 ---
 name: delegating-with-context
-description: Delegates work to a subagent or spawned session by writing only the task, while a PreToolUse hook pages the parent transcript through Jev and appends the chunks that task needs. Use before writing any Agent tool prompt or create_session prompt, and when asked to delegate this, hand this off, use a subagent, spawn an agent, run agents in parallel, or brief a subagent on what we have done so far.
+description: Delegates work to a subagent or spawned session by writing only the task, while a PreToolUse hook (installed with the plugin) has Jev, a small relevance-scoring model, rate chunks of the parent transcript and appends the ones that task needs. Use before writing any Agent tool prompt or create_session prompt, and when asked to delegate this, hand this off, use a subagent, spawn an agent, run agents in parallel, or brief a subagent on what we have done so far.
 metadata:
-  version: 0.3.3
+  version: 0.3.4
 ---
 
 # Delegating with context

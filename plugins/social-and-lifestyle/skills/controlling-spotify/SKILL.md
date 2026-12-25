@@ -1,8 +1,8 @@
 ---
 name: controlling-spotify
-description: Control Spotify playback and manage playlists via MCP server. Use when user requests playing music, controlling Spotify, creating playlists, searching songs, or managing their Spotify library.
+description: Control Spotify playback and manage playlists via the marcelmarais/spotify-mcp-server MCP server, cloned from GitHub at setup. Use when user requests playing music, controlling Spotify, creating playlists, searching songs, or managing their Spotify library.
 metadata:
-  version: 0.1.2
+  version: 0.1.3
   credentials:
   - SPOTIFY_CLIENT_ID
   - SPOTIFY_CLIENT_SECRET

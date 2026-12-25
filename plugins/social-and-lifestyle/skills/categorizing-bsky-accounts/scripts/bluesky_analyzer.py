@@ -19,6 +19,7 @@ from pathlib import Path
 import requests
 
 API_BASE = "https://public.api.bsky.app/xrpc"
+VENV_PYTHON = "/home/claude/yake-venv/bin/python"
 
 # ============================================================================
 # API Functions
@@ -110,6 +111,8 @@ def extract_text_from_posts(posts: list[dict]) -> str:
     """Extract and concatenate text content from posts."""
     texts = []
     for item in posts:
+        if str(item.get("reason", {}).get("$type", "")).endswith("reasonRepost"):
+            continue  # someone else's words
         post = item.get("post", {})
         record = post.get("record", {})
         text = record.get("text", "")
@@ -136,7 +139,7 @@ def find_skill(name: str) -> Path | None:
 
 
 def extract_keywords(text: str, top_n: int = 10, language: str = "en") -> list[str]:
-    """Extract keywords using extracting-keywords skill's YAKE venv.
+    """Extract keywords with YAKE (the extracting-keywords venv, else this interpreter).
 
     Args:
         text: Text to extract keywords from
@@ -150,8 +153,7 @@ def extract_keywords(text: str, top_n: int = 10, language: str = "en") -> list[s
         return []
 
     try:
-        # Path to extracting-keywords venv and assets
-        venv_python = "/home/claude/yake-venv/bin/python"
+        python = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
 
         # Try multiple possible paths for extracting-keywords assets
         possible_paths = [
@@ -208,9 +210,9 @@ for kw, score in keywords:
     print(kw)
 """
 
-        # Execute via extracting-keywords venv
+        # Run YAKE
         result = subprocess.run(
-            [venv_python, "-c", extraction_script],
+            [python, "-c", extraction_script],
             capture_output=True,
             text=True,
             timeout=30
@@ -223,7 +225,11 @@ for kw, score in keywords:
             keywords = [line.strip() for line in result.stdout.strip().split('\n') if line.strip()]
             return keywords
         else:
-            print(f"Keyword extraction error: {result.stderr}", file=sys.stderr)
+            if "No module named 'yake'" in result.stderr:
+                print(f"Keywords skipped: yake is not installed for {python} (pip install yake, "
+                      "or set up the extracting-keywords venv)", file=sys.stderr)
+            else:
+                print(f"Keyword extraction error: {result.stderr}", file=sys.stderr)
             return []
 
     except Exception as e:
@@ -260,7 +266,7 @@ def analyze_account(handle: str, display_name: str, description: str,
         "display_name": display_name,
         "bio": description or "(no bio)",
         "keywords": keywords,
-        "post_count": len(posts)
+        "post_count": sum(1 for p in posts if not str(p.get("reason", {}).get("$type", "")).endswith("reasonRepost"))
     }
 
 # ============================================================================

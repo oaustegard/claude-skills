@@ -359,6 +359,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("run_dir", type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "status":
+        if not a.run_dir.is_dir():
+            print(f"no run directory at {a.run_dir}", file=sys.stderr)
+            return 2
         print(json.dumps(summarize(a.run_dir), indent=1))
         return 0
     cfg = load_config(a.config)

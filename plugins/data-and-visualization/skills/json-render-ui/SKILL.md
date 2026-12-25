@@ -2,7 +2,7 @@
 name: json-render-ui
 description: "Generate guardrailed UI from natural language. Emits constrained JSON that a Preact runtime renders. Use when the request is for a dashboard with metrics, charts, or tables; an admin panel; a data visualization interface; or a form-based application."
 metadata:
-  version: 0.0.3
+  version: 0.0.4
 ---
 
 # JSON Render UI

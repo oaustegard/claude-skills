@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -84,3 +85,23 @@ def test_spectrogram_out_without_extension_in_dotted_path(tmp_path):
     rc, out = run(tmp_path, "spectrogram.py", "a.wav", "--out", "./v1")
     assert rc == 0, out
     assert (tmp_path / "v1.npz").exists()
+
+
+@pytest.mark.parametrize("code", ["silence", "const a = 1"])
+def test_render_strudel_fails_when_nothing_plays(tmp_path, code):
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    (tmp_path / "s.js").write_text(code)
+    p = subprocess.run(
+        ["node", str(S / "render_strudel.mjs"), "s.js", "--out", "s.wav", "--seconds", "2", "--no-samples"],
+        cwd=tmp_path, capture_output=True, text=True, timeout=200,
+    )
+    assert p.returncode != 0, p.stdout + p.stderr
+    assert "nothing played" in p.stderr
+    assert not (tmp_path / "s.wav").exists()
+
+
+def test_spectrogram_empty_wav_is_one_line(tmp_path):
+    sf.write(tmp_path / "e.wav", np.zeros((0, 2)), 44100)
+    rc, out = run(tmp_path, "spectrogram.py", "e.wav", "--out", "e.png")
+    assert rc != 0 and len(out.strip().splitlines()) == 1 and "no samples" in out, out
