@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import shutil
 import subprocess
@@ -198,12 +199,14 @@ def main() -> None:
             print(f"warning: {n_frames - n_ok} of {n_frames} frames failed to extract",
                   file=sys.stderr)
 
-        pattern = out_dir / f"{src.stem}_sheet_%02d.png"
+        # ffmpeg reads the whole path as a printf pattern, so literal % is doubled.
+        literal = str(out_dir / f"{src.stem}_sheet_").replace("%", "%%")
+        pattern = Path(literal + "%02d.png")
         assemble(tmp, cols, rows, pattern)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
-    sheets = sorted(out_dir.glob(f"{src.stem}_sheet_*.png"))
+    sheets = sorted(out_dir.glob(f"{glob.escape(src.stem)}_sheet_*.png"))
     per_sheet = cols * rows
     how = (f"at {n_frames} explicit timestamps" if interval is None
            else f"{n_frames} frames every {interval:.1f}s")
