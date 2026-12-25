@@ -124,7 +124,7 @@ def one(ctx: Ctx, job, base: str, sample: list[str], work: Path) -> dict:
     tdir.mkdir(parents=True, exist_ok=True)
     w = ctx.worker
     task = {"id": tid, "prompt": prompt(ctx, item, wt, out, tid, scratch), "out": str(out), "model": spec["model"],
-            "tools": w["tools"], "allow": [f"Edit(/{wt}/**)", f"Edit(/{scratch}/**)", *w["allow"]],
+            "tools": w["tools"], "allow": [f"Edit(/{wt}/**)", f"Edit(/{scratch}/**)", *w["allow"]], "deny": list(w["deny"]),
             "system_prompt": resolve(ctx.root, w["system_prompt"]).read_text(), "timeout": w["timeout"]}
     (tdir / "task.jsonl").write_text(json.dumps(task) + "\n")
     cmd = [sys.executable, str(find_fanout()), "run", str(tdir / "task.jsonl"), "--work", str(tdir / "fanout"),

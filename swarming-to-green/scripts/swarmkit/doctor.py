@@ -61,7 +61,7 @@ def check(ctx: Ctx, results: dict) -> tuple[list[str], list[str]]:
         warns.append(f"{located} reasons start with an absolute path:line and are truncated ('...'): the "
                      "runner cut the message, not the location; strip locations before truncating")
     keep = frozenset(ctx.cfg["queue"]["keep_words"])
-    cl = workqueue.clusters(results, keep)
+    cl = workqueue.clusters(fails, keep)
     sizes = sorted((len(v) for v in cl.values()), reverse=True)
     print(f"{len(fails)} failing tests -> {len(cl)} signatures; largest {sizes[:5]}")
     if len(cl) > 0.8 * len(fails) and len(fails) >= 30:

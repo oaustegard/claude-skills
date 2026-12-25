@@ -136,6 +136,6 @@ def build(qcfg: dict, results: dict, ledger: dict | None = None, source_size=Non
             targets = reps + [t for t in members if t not in reps][:qcfg["gate_targets"] - len(reps)]
             prio = 10 * lv + 3 * math.log2(1 + n) - 4 * sig_fails.get(sig, 0) / shards
             items.append(WorkItem(key, sig, round(prio, 2), n, reps, targets,
-                                  {t: results[t].get("reason", "")[:300] for t in reps}))
+                                  {t: (results[t].get("reason") or "")[:300] for t in reps}))
     items.sort(key=lambda w: (-w.priority, w.key))
     return items[:limit] if limit else items
