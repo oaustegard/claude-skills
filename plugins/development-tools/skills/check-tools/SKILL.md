@@ -2,7 +2,7 @@
 name: check-tools
 description: Validates development tool installations across Python, Node.js, Java, Go, Rust, C/C++, Git, and system utilities. Use when verifying environments or troubleshooting dependencies.
 metadata:
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Check Tools - Development Environment Validator

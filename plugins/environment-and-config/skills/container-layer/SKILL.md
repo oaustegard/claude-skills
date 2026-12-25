@@ -9,7 +9,7 @@ description: >-
   an ephemeral session. Also for snapshotting, restoring or rebuilding that
   environment, and for capturing ad-hoc installs into a reproducible spec.
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Container Layer
