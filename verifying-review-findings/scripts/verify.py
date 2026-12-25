@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -155,20 +156,51 @@ def render(lines: list[str], lo: int, hi: int, first: int, last: int) -> str:
     width = len(str(hi))
     out = [f"{'>' if first <= i <= last else ' '} {i:>{width}} | {lines[i - 1]}" for i in range(lo, hi + 1)]
     text = "\n".join(out)
-    return text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "\n[... truncated]"
+    if len(text) <= MAX_CHARS:
+        return text
+    # Too long: keep the quoted lines and grow outward, so truncation never removes them.
+    a, b = first - lo, last - lo + 1
+    size = len("\n".join(out[a:b]))
+    grew = True
+    while grew:
+        grew = False
+        if a > 0 and size + len(out[a - 1]) < MAX_CHARS:
+            a, size, grew = a - 1, size + len(out[a - 1]) + 1, True
+        if b < len(out) and size + len(out[b]) < MAX_CHARS:
+            size, b, grew = size + len(out[b]) + 1, b + 1, True
+    return "\n".join(out[a:b])[:MAX_CHARS] + "\n[... truncated]"
+
+
+def unquote_path(p: str) -> str:
+    """Undo git's C-style quoting of a path with non-ASCII or special characters."""
+    if len(p) < 2 or p[0] != '"' or p[-1] != '"':
+        return p
+    raw = p[1:-1].encode().decode("unicode_escape")
+    return raw.encode("latin-1").decode("utf-8", errors="replace")
 
 
 def diff_hunks(diff: str | None, path: str) -> str | None:
     if not diff:
         return None
     keep, cur = [], None
+    old = new = 0  # lines the current hunk still owes; inside a hunk, "--- x" is a removed line
     for ln in diff.splitlines():
-        if ln.startswith("diff --git "):
+        if old > 0 or new > 0:
+            if not ln.startswith(("+", "\\")):
+                old -= 1
+            if not ln.startswith(("-", "\\")):
+                new -= 1
+        elif ln.startswith("diff --git "):
             cur = None
-        elif ln.startswith("+++ "):
-            cur = ln[4:].removeprefix("b/").strip()
             continue
-        if cur == path and not ln.startswith(("--- ", "diff --git", "index ")):
+        elif ln.startswith("+++ "):
+            cur = unquote_path(ln[4:].strip()).removeprefix("b/")
+            continue
+        elif ln.startswith(("--- ", "index ")):
+            continue
+        elif m := re.match(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@", ln):
+            old, new = (1 if n is None else int(n) for n in m.groups())
+        if cur == path:
             keep.append(ln)
     text = "\n".join(keep).strip()
     return text[:MAX_CHARS // 2] or None
@@ -176,7 +208,8 @@ def diff_hunks(diff: str | None, path: str) -> str | None:
 
 def read_source(repo: Path, path: str, ref: str | None) -> str | None:
     if ref:
-        r = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], capture_output=True, text=True)
+        r = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], capture_output=True,
+                           encoding="utf-8", errors="replace")
         return r.stdout if r.returncode == 0 else None
     p = (repo / path).resolve()
     try:
@@ -198,7 +231,9 @@ def ground(f: dict, repo: Path, ref: str | None, diff: str | None) -> dict:
     hit = locate(text, f["code_quote"], near)
     if hit is None:
         return {**f, "status": "dropped", "reason": "ungrounded_code_quote"}
-    lines = text.splitlines()
+    lines = text.split("\n")  # the newlines locate() counts; splitlines() also splits on form feeds
+    if lines[-1] == "":
+        lines.pop()
     lo, hi = window(lines, *hit)
     f["grounding"] = {"lines": list(hit), "window": [lo, hi]}
     f["request"] = jev_request(f, render(lines, lo, hi, *hit), diff_hunks(diff, f["file"]))
@@ -234,7 +269,7 @@ def _post(url: str, body: dict, headers: dict) -> dict:
             return json.load(r)
     except urllib.error.HTTPError as e:
         raise VerifyError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:200]}") from None
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+    except (OSError, http.client.HTTPException, ValueError) as e:
         raise VerifyError(f"{type(e).__name__}: {str(e)[:200]}") from None
 
 
@@ -414,6 +449,11 @@ def markdown(rep: dict) -> str:
 # ---------------------------------------------------------------- commands
 
 def prepare(findings: list[dict], repo: Path, ref: str | None, diff: str | None) -> list[dict]:
+    if not repo.is_dir():
+        raise VerifyError(f"--repo {repo} is not a directory")
+    if ref and subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", f"{ref}^{{tree}}"],
+                              capture_output=True).returncode != 0:
+        raise VerifyError(f"--ref {ref} is not a git ref in {repo}")
     return [ground(dict(f), repo, ref, diff) for f in findings]
 
 
@@ -444,7 +484,7 @@ def parse_reply(text) -> dict:
 
 def cmd_run(a) -> int:
     findings = prepare(load_findings(_read(a.findings)), Path(a.repo), a.ref,
-                       Path(a.diff).read_text() if a.diff else None)
+                       Path(a.diff).read_text(errors="replace") if a.diff else None)
     name, call = pick_transport(a.transport)
     t0 = time.monotonic()
     out = verify(findings, name, call, a.refute_at, a.confirm_at)
@@ -456,7 +496,7 @@ def cmd_run(a) -> int:
 
 def cmd_emit(a) -> int:
     findings = prepare(load_findings(_read(a.findings)), Path(a.repo), a.ref,
-                       Path(a.diff).read_text() if a.diff else None)
+                       Path(a.diff).read_text(errors="replace") if a.diff else None)
     Path(a.out).write_text(json.dumps({"findings": findings}, indent=1))
     calls = [{"id": f["id"], **f["request"]} for f in findings if "request" in f]
     print(json.dumps({"calls": len(calls), "dropped_before_verify": len(findings) - len(calls),
@@ -465,7 +505,10 @@ def cmd_emit(a) -> int:
 
 
 def cmd_apply(a) -> int:
-    findings = _read(a.batch)["findings"]
+    batch = _read(a.batch)
+    if not isinstance(batch, dict) or not isinstance(batch.get("findings"), list):
+        raise VerifyError(f"{a.batch} is not a batch file written by `emit --out`")
+    findings = batch["findings"]
     replies = _read(a.answers)
     if not isinstance(replies, dict):
         raise VerifyError("answers must be a JSON object keyed by finding id")
@@ -580,7 +623,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         return {"run": cmd_run, "emit": cmd_emit, "apply": cmd_apply, "eval": cmd_eval}[a.cmd](a)
-    except VerifyError as e:
+    except (VerifyError, OSError, ValueError) as e:
         print(f"verify: {e}", file=sys.stderr)
         return 2
 
