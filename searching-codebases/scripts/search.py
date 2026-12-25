@@ -156,7 +156,7 @@ def search_semantic(root: str, queries: list, expand: bool = False,
                 "kind": chunk.kind,
                 "name": chunk.name,
             })
-        results[q] = matches
+        results[q] = _maybe_expand(matches, root, expand)
 
     return results
 
@@ -250,6 +250,7 @@ def format_results(results: dict, root: str, output_json: bool = False) -> str:
                 ctx = m["context"]
                 lines.append(f"    → {ctx['type']} {ctx['name']} "
                              f"(lines {ctx['start_line']}-{ctx['end_line']})")
+                lines.extend(f"      {s}" for s in ctx["source"].splitlines())
 
         if len(matches) > 30:
             lines.append(f"  ... and {len(matches) - 30} more")
@@ -323,7 +324,8 @@ def main():
 
     skip_dirs = None
     if args.skip:
-        skip_dirs = set(args.skip.split(","))
+        from ngram_index import DEFAULT_SKIP_DIRS
+        skip_dirs = DEFAULT_SKIP_DIRS | set(args.skip.split(","))
 
     # Route queries
     all_results = {}

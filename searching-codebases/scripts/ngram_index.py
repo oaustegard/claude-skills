@@ -12,6 +12,7 @@ import os
 import re
 import sre_parse
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -143,7 +144,7 @@ class NgramIndex:
             dirnames[:] = [d for d in dirnames if d not in skip]
             for fname in filenames:
                 fpath = os.path.join(dirpath, fname)
-                if self._should_index(fpath, skip):
+                if self._should_index(os.path.relpath(fpath, root), skip):
                     try:
                         size = os.path.getsize(fpath)
                         if size <= MAX_FILE_SIZE and size > 0:
@@ -368,10 +369,11 @@ def extract_query_plan(pattern: str) -> QueryPlan | None:
     try:
         parsed = sre_parse.parse(pattern)
     except Exception:
-        encoded = pattern.encode("utf-8")
-        if len(encoded) >= 3:
-            return QueryPlan("literal", literal=encoded)
+        # Not Python regex syntax (ripgrep may still accept it): scan all files
         return None
+
+    if parsed.state.flags & re.IGNORECASE:
+        return None  # the index is case-sensitive
 
     plan = _build_plan(parsed)
     return _simplify(plan)
@@ -390,23 +392,25 @@ def _build_plan(parsed) -> QueryPlan | None:
 
     for op, av in parsed:
         if op == sre_parse.LITERAL:
-            current.append(av)
+            current.extend(chr(av).encode("utf-8", "surrogatepass"))
         elif op == sre_parse.AT:
             pass  # anchors
         elif op == sre_parse.SUBPATTERN:
-            if av[3] is not None:
+            if av[3] is not None and not av[1] & re.IGNORECASE:
                 sub = _build_plan(av[3])
                 if sub:
                     flush()
                     parts.append(sub)
+            else:
+                flush()
         elif op == sre_parse.BRANCH:
             flush()
             branches = []
             for branch in av[1]:
                 bp = _build_plan(branch)
-                if bp:
-                    branches.append(bp)
-            if branches:
+                branches.append(bp)
+            # One unindexable branch means any file could match
+            if all(branches):
                 if len(branches) == 1:
                     parts.append(branches[0])
                 else:
@@ -507,6 +511,16 @@ def _find_ripgrep() -> str | None:
     return None
 
 
+def _literal_flags(rg_path: str, pattern: str) -> list[str]:
+    """Return ["-F"] if ripgrep cannot parse pattern as a regex, else []."""
+    probe = subprocess.run([rg_path, "-e", pattern], input="",
+                           capture_output=True, text=True)
+    if probe.returncode == 2 and "regex parse error" in probe.stderr:
+        print(f"Not a valid regex, searching literally: {pattern}", file=sys.stderr)
+        return ["-F"]
+    return []
+
+
 def _verify_ripgrep(
     rg_path: str,
     pattern: str,
@@ -516,6 +530,7 @@ def _verify_ripgrep(
 ) -> list[dict]:
     """Verify candidates using ripgrep for speed."""
     matches = []
+    literal = _literal_flags(rg_path, pattern)
 
     # ripgrep can accept file list via stdin with --files-from
     # But simpler: pass files as arguments (may hit ARG_MAX for huge lists)
@@ -530,6 +545,7 @@ def _verify_ripgrep(
             "--line-number",
             "--color=never",
             "--max-count=50",  # limit per file
+            *literal,
             "-e", pattern,
         ] + batch
 
@@ -606,6 +622,7 @@ def _brute_force_search(
             "--no-heading",
             "--line-number",
             "--color=never",
+            *_literal_flags(rg, pattern),
         ]
         for d in skip_dirs:
             cmd.extend(["--glob", f"!{d}"])
