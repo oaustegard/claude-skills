@@ -2,7 +2,7 @@
 name: opening-prs
 description: Open a GitHub PR via API as a flowing graph — branch + push + create_pr + mergeable poll, with structural protection against pushing to main/master/etc. Use when a Claude Code or Claude.ai container needs to land changes on GitHub via the API (no git CLI required) and the prose "create branch, push, open PR, wait for mergeable" workflow keeps drifting under context pressure.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
   requires: flowing
 ---
 

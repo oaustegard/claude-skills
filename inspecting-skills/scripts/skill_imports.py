@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .discover import find_skill_by_name, skill_name_to_module
+from .discover import discover_skill, find_skill_by_name, skill_name_to_module
 
 # Default skills root - can be overridden
 _skills_root: Path | None = None
@@ -135,17 +135,19 @@ def skill_import(
         # Single symbol
         (search_posts,) = skill_import("browsing-bluesky", ["search_posts"])
     """
-    # Ensure skills root is configured
-    if _skills_root is None:
-        setup_skill_path()
-
-    # Find the skill
-    layout = find_skill_by_name(skill_name, _skills_root)
+    registered = _registered_skills.get(skill_name)
+    if registered is not None:
+        layout = discover_skill(registered)
+    else:
+        # Ensure skills root is configured
+        if _skills_root is None:
+            setup_skill_path()
+        layout = find_skill_by_name(skill_name, _skills_root)
     if layout is None:
         raise ImportError(f"Skill not found: {skill_name}")
 
-    # Determine the module name
-    module_name = skill_name_to_module(layout.name)
+    # Determine the module name (a registered skill keeps its registered name)
+    module_name = skill_name_to_module(skill_name if registered else layout.name)
 
     # Ensure the skill path is importable
     skill_path_str = str(layout.path.parent)
@@ -302,5 +304,8 @@ def list_importable_skills() -> list[dict]:
             "path": str(layout.path)
         }
         for layout in layouts
-        if layout.has_init  # Only show skills that can actually be imported
+        # Only show skills that can actually be imported: a dashed directory
+        # needs a root __init__.py
+        if layout.has_init
+        and ((layout.path / "__init__.py").exists() or "-" not in layout.name)
     ]

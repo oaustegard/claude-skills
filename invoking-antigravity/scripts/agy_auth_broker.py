@@ -35,7 +35,8 @@ import sys
 import termios
 import time
 
-OAUTH_URL_RE = re.compile(rb"https://accounts\.google\.com/o/oauth2/auth[^\s\x1b\"']+")
+OAUTH_URL_RE = re.compile(rb"https://accounts\.google\.com/o/oauth2/auth[^\s\x1b\"']+"
+                          rb"(?=[\s\x1b\"'])")  # whole URL, not a partial read
 
 
 def extract_oauth_url(buf):

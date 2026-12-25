@@ -2,7 +2,7 @@
 name: inspecting-skills
 description: Discovers and indexes Python code in skills, enabling cross-skill imports. Use when importing functions from other skills or analyzing skill codebases.
 metadata:
-  version: 1.0.3
+  version: 1.0.4
 ---
 
 # Inspecting Skills
