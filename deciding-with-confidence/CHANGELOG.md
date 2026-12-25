@@ -84,6 +84,12 @@
 - Ported from `oaustegard/claude-workspace` `scripts/decide.py`, without its
   Jev comparison backend.
 
+## [0.4.3] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [0.4.2] - 2026-12-20
 
 ### Other

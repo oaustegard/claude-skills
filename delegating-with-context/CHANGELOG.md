@@ -50,6 +50,12 @@
   chunks the task needs. `scripts/preview.py` shows the selection before the
   prompt is written. Measured in `oaustegard/experiments/subagent-context-filter`.
 
+## [0.3.3] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [0.3.2] - 2026-12-15
 
 ### Fixed

@@ -43,6 +43,12 @@ Imported from Steve Ruiz's `product-description` gist
 - Phase 0 reconnaissance points at `tree-sitting` / `exploring-codebases`;
   related-skill note on `featuring`.
 
+## [0.2.2] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [0.2.1] - 2026-12-20
 
 ### Other
