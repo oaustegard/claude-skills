@@ -249,6 +249,10 @@ class LSPError(RuntimeError):
     """A JSON-RPC error response from the server."""
 
 
+# Seconds without a publishDiagnostics before a file's list is taken as final
+DIAGNOSTICS_SETTLE = 0.5
+
+
 class LSPClient:
     """Owns the LSP lifecycle against ``pyright-langserver --stdio``.
 
@@ -292,6 +296,7 @@ class LSPClient:
         self._pending_lock = threading.Lock()
         # uri -> list of diagnostics (latest publishDiagnostics)
         self._diagnostics: dict[str, list] = {}
+        self._last_publish = 0.0
         self._open_uris: set[str] = set()
         self._doc_versions: dict[str, int] = {}
         # Progress / readiness tracking.
@@ -413,6 +418,7 @@ class LSPClient:
             if uri is not None:
                 with self._cv:
                     self._diagnostics[uri] = params.get("diagnostics", [])
+                    self._last_publish = time.time()
                     self._cv.notify_all()
         elif method == "$/progress":
             self._handle_progress(params)
@@ -645,8 +651,13 @@ class LSPClient:
         if wait:
             deadline = time.time() + timeout
             with self._cv:
-                while uri not in self._diagnostics and time.time() < deadline:
-                    self._cv.wait(timeout=0.25)
+                # pyright publishes an empty list before it has type-checked, so
+                # wait until publishing has been quiet for a moment.
+                while time.time() < deadline and (
+                    uri not in self._diagnostics
+                    or time.time() - self._last_publish < DIAGNOSTICS_SETTLE
+                ):
+                    self._cv.wait(timeout=0.05)
         return self._diagnostics.get(uri, [])
 
     def document_symbols(self, file: str) -> list[SymbolInfo]:
