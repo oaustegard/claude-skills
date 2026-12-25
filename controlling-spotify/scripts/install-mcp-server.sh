@@ -91,12 +91,16 @@ main() {
     # Check if installation directory already exists
     if [ -d "$INSTALL_DIR" ]; then
         log_warn "Installation directory already exists: $INSTALL_DIR"
-        read -p "Do you want to remove and reinstall? (y/N): " -n 1 -r
+        read -p "Do you want to remove and reinstall? (y/N): " -n 1 -r || REPLY=""  # no terminal: keep the directory
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
             log_info "Removing existing installation..."
             rm -rf "$INSTALL_DIR"
         else
+            if [ ! -f "$INSTALL_DIR/build/index.js" ]; then
+                log_error "$INSTALL_DIR has no build/index.js. Remove it and run this script again."
+                exit 1
+            fi
             log_info "Using existing installation at $INSTALL_DIR"
             exit 0
         fi

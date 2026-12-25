@@ -181,19 +181,24 @@ def generate(prompts, out_dir, model=DEFAULT_MODEL, aspect="16:9",
                           negative, out_dir, log): sid
                 for sid, spec in prompts.items()}
         for f in as_completed(futs):
-            sid, path, iid = f.result()
+            try:
+                sid, path, iid = f.result()
+            except Exception as e:  # keep the clips that were already paid for
+                sid, path, iid = futs[f], None, None
+                log(f"{sid} failed: {e}")
             done[sid] = {"path": path, "interaction_id": iid}
     Path(out_dir, "results.json").write_text(json.dumps(done, indent=2))
     Path(out_dir, "DONE").write_text("ok")
     return done
 
 
-def edit(previous_id, instruction, out_path, model=DEFAULT_MODEL, log=print):
+def edit(previous_id, instruction, out_path, model=DEFAULT_MODEL, log=print,
+         aspect="16:9"):
     """One conversational edit turn on a stored interaction."""
     g, hdr = gateway()
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     sid = Path(out_path).stem
-    _, path, iid = _generate_one(g, hdr, model, sid, instruction, "16:9", None,
+    _, path, iid = _generate_one(g, hdr, model, sid, instruction, aspect, None,
                                  Path(out_path).parent, log, previous_id=previous_id)
     if path and path != str(out_path):
         Path(path).rename(out_path)
@@ -215,7 +220,9 @@ def _main():
     if a.edit:
         pid, instr = a.edit
         out = a.out if a.out.endswith(".mp4") else f"{a.out}/edit.mp4"
-        path, iid = edit(pid, instr, out)
+        if a.negative:
+            instr = f"{instr} Do not include: {a.negative}."
+        path, iid = edit(pid, instr, out, model=a.model, aspect=a.aspect)
         print(f"{'DONE ' + path if path else 'FAILED'} (interaction {iid})")
         return
 

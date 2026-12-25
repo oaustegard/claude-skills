@@ -2,7 +2,7 @@
 name: flowing
 description: "Runs a 3+ step procedure with branches, retries, undo or side effects as a Python DAG, so the runner enforces ordering and rollback, not a model. Use for 'edit these files, run the tests, restore everything if they fail', 'retry the flaky step until it passes', 'resume from where it broke'. Not for a single call or for steps that need reasoning between them."
 metadata:
-  version: 1.6.1
+  version: 1.6.2
 ---
 
 ## NOT SUPERSEDED BY DYNAMIC WORKFLOWS — read first
