@@ -3,7 +3,7 @@
    Re-running it is safe: it shows the existing overlay and returns its status.
    Only block comments in this file, so it survives being turned into a bookmarklet. */
 (function pageScrawl() {
-  const VERSION = '0.2.0';
+  const VERSION = '0.2.1';
   if (window.__scrawl && window.__scrawl.version) { window.__scrawl.show(); return window.__scrawl.status(); }
 
   const RED = '#e5484d';
@@ -332,7 +332,7 @@
   }
   function describe(el) {
     const r = el.getBoundingClientRect();
-    const text = el.matches('input,textarea,select') ? (el.value || el.placeholder || '') : el.innerText;
+    const text = el.matches('input[type=password]') ? '' : el.matches('input,textarea,select') ? (el.value || el.placeholder || '') : el.innerText;
     const d = {
       selector: selectorFor(el),
       tag: el.tagName.toLowerCase(),
@@ -369,6 +369,7 @@
     persist();
   }
   noteText.addEventListener('keydown', e => {
+    if (e.isComposing) return; /* Enter and Esc belong to the input method while it composes */
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveNote(); }
     else if (e.key === 'Escape') { e.preventDefault(); noteText.value = editing ? editing.note : ''; saveNote(); }
   });
@@ -413,10 +414,11 @@
   function hide() { if (editing) saveNote(); setDrawing(false); host.style.display = 'none'; }
   function show() { host.style.display = ''; if (!state.done) setDrawing(true); }
 
-  addEventListener('keydown', e => {
+  const onKey = e => {
     if (e.altKey && e.shiftKey && e.code === 'KeyS') { e.preventDefault(); host.style.display === 'none' ? show() : setDrawing(!state.drawing); }
     else if (state.drawing && !editing && (e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
-  }, true);
+  };
+  addEventListener('keydown', onKey, true);
   addEventListener('scroll', render, { passive: true, capture: true });
   addEventListener('resize', resize);
 
@@ -531,6 +533,7 @@
     console.error = origError;
     removeEventListener('error', onErr); removeEventListener('unhandledrejection', onErr);
     removeEventListener('resize', resize);
+    removeEventListener('keydown', onKey, true);
     removeEventListener('scroll', render, { capture: true });
     host.remove();
     delete window.__scrawl;

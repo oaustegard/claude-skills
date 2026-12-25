@@ -8,7 +8,7 @@ description: >-
   perspectives, when context is large and subtasks only need portions, or when
   orchestrating-chat-agents spawns too many redundant subagents.
 metadata:
-  version: 0.4.5
+  version: 0.4.6
   depends_on: []
 ---
 
