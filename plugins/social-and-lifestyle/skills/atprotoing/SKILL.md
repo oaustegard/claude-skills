@@ -2,7 +2,7 @@
 name: atprotoing
 description: "Reads Bluesky/ATProto without Bluesky's AppView: likes, replies, quotes and reposts of a post, records straight from a PDS, network-wide backlinks, handle and PDS history, active lexicons, outage diagnosis. Use when bsky.app or the AppView is down, slow or erroring, or for 'who liked/replied/quoted this', 'who references this account'. browsing-bluesky covers AppView reads."
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # ATProtoing

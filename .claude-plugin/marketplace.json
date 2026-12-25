@@ -218,7 +218,7 @@
       "name": "social-and-lifestyle",
       "description": "Social media browsing, content analysis, music control, and everyday utility tools.",
       "source": "./plugins/social-and-lifestyle",
-      "version": "0.18.7",
+      "version": "0.18.10",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",

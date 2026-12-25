@@ -497,8 +497,11 @@ def fmt_posts(recs):
     lines = []
     for r in recs:
         v = r["value"]
+        subject = v.get("subject", "")  # follows, likes, reposts have no text
+        if isinstance(subject, dict):
+            subject = subject.get("uri", "")
         lines.append(f"{v.get('createdAt', '')[:16]}  /{r['uri'].rsplit('/', 1)[1]}  "
-                     + re.sub(r"\s+", " ", v.get("text", ""))[:80])
+                     + (re.sub(r"\s+", " ", v.get("text", ""))[:80] or str(subject)))
     return "\n".join(lines)
 
 
@@ -530,13 +533,14 @@ def fmt_backlink_records(d):
 
 def fmt_identity(d):
     lines = [f"{d['did']}  ({d['handle']})", ""]
-    for e in d["events"]:
+    for i, e in enumerate(d["events"]):
         when = (e["at"] or "")[:19].replace("T", " ")
-        if not e["changed"]:
+        if i == 0:
             what = "created"
             detail = f"{e['handle']}  @ {e['pds']}"
         else:
-            what = "+".join(e["changed"])
+            # an operation can leave handle, PDS and keys as they were
+            what = "+".join(e["changed"]) or e.get("type", "update")
             bits = []
             if "handle" in e["changed"]:
                 bits.append(f"{e['prev'].get('handle')} -> {e['handle']}")

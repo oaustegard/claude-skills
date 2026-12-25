@@ -2,7 +2,7 @@
 name: categorizing-bsky-accounts
 description: Analyze and categorize Bluesky accounts by topic using keyword extraction. Use when users mention Bluesky account analysis, following/follower lists, topic discovery, account curation, or network analysis.
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # Categorizing Bluesky Accounts
