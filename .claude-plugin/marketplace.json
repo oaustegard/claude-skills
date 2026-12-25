@@ -168,7 +168,7 @@
       "name": "media-processing",
       "description": "Image manipulation, video/audio processing, file format conversion, SVG conversion, and computer vision augmentation.",
       "source": "./plugins/media-processing",
-      "version": "5.43.48",
+      "version": "5.43.51",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",

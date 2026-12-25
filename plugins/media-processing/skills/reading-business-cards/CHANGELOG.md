@@ -2,6 +2,12 @@
 
 All notable changes to the `reading-business-cards` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.3.6] - 2026-12-25
+
+### Other
+
+- Explain HEIC skips in reading-business-cards (2.3.6)
+
 ## [2.3.5] - 2026-12-25
 
 ### Other

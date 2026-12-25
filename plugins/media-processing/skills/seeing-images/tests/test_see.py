@@ -54,3 +54,25 @@ def test_missing_output_directory_is_created(tmp_path, monkeypatch):
     path = _save(tmp_path, Image.new("RGB", (10, 10)))
     monkeypatch.setattr(see, "OUT_DIR", str(tmp_path / "not" / "there"))
     assert Path(see.crop(path, (0, 0, 5, 5))).is_file()
+
+
+@pytest.mark.parametrize("point", [(50, 5), (5, -1), (10, 0)])
+def test_sample_outside_the_image_raises(tmp_path, point):
+    path = _save(tmp_path, Image.new("RGB", (10, 10), (255, 255, 255)))
+    with pytest.raises(ValueError, match="outside"):
+        see.sample(path, [point])
+
+
+def test_load_applies_exif_rotation(tmp_path):
+    img = Image.new("RGB", (40, 20), (255, 255, 255))
+    exif = Image.Exif()
+    exif[274] = 6  # rotate 90 degrees clockwise to display
+    path = tmp_path / "rotated.jpg"
+    img.save(path, exif=exif)
+    assert see._load(str(path)).size == (20, 40)
+
+
+@pytest.mark.parametrize("mode, clear", [("RGBA", (0, 0, 0, 0)), ("LA", (0, 0))])
+def test_load_puts_transparency_on_mid_gray(tmp_path, mode, clear):
+    path = _save(tmp_path, Image.new(mode, (4, 4), clear))
+    assert see._load(path).getpixel((0, 0)) == (128, 128, 128)

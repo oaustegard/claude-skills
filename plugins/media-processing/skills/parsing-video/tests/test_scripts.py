@@ -48,3 +48,14 @@ def test_seams_when_audio_outlasts_video(tmp_path):
     result = _run("seams.py", clip, other, "--out", sheet)
     assert result.returncode == 0, result.stderr
     assert sheet.exists()
+
+
+@pytest.mark.parametrize("seconds, extra", [("2", ["--at", "1.99"]), ("0.04", ["--at", "0.02"]),
+                                            ("0.04", [])])
+def test_contact_sheet_reaches_the_last_frame(tmp_path, seconds, extra):
+    clip = tmp_path / "clip.mp4"
+    _ffmpeg("-f", "lavfi", "-i", f"testsrc=d={seconds}:s=320x240:r=25",
+            "-pix_fmt", "yuv420p", str(clip))
+    result = _run("contact_sheet.py", clip, "--grid", "1x1", *extra)
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / "clip_sheet_01.png").exists()
