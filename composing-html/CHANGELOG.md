@@ -2,6 +2,12 @@
 
 All notable changes to the `composing-html` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.2] - 2026-12-25
+
+### Fixed
+
+- valid JSON from data scripts, design_system starter spec builds
+
 ## [0.5.1] - 2026-12-20
 
 ### Other
