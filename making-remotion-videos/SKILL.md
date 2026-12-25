@@ -2,7 +2,7 @@
 name: making-remotion-videos
 description: "Make an MP4 from React components with Remotion, rendered headlessly in this container. Use for 'Remotion', 'make a video in React', 'demo reel', 'promo video for my app', 'app preview video', 'product video', 'phone mockup video', 'vertical video for social', 'Instagram reel', 'TikTok-format video', 'animated explainer with text and screenshots', or any motion graphics job built from layout, type and UI captures."
 metadata:
-  version: 0.2.7
+  version: 0.2.8
 ---
 
 # Making videos with Remotion
