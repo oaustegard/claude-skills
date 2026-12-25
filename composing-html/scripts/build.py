@@ -186,6 +186,7 @@ def cmd_build(args) -> int:
 
     html = page(**page_kwargs)
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(html, encoding="utf-8")
         print(f"wrote {args.out} ({len(html):,} bytes)", file=sys.stderr)
     else:

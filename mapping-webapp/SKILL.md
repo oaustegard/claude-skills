@@ -2,7 +2,7 @@
 name: mapping-webapp
 description: Generate behavioral/feature documentation for web apps using code-first analysis. Reads source code via the `tree-sitting` skill to produce _FEATURES.md, with optional visual verification via browser automation. Use when documenting app behavior, creating feature inventories, generating behavioral ground truth for agents, or before modifying UI code. Triggers on "map features", "document app behavior", "feature inventory", "what does this app do".
 metadata:
-  version: 0.5.4
+  version: 0.5.5
 ---
 
 # Mapping Webapp
@@ -47,7 +47,7 @@ python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
 | `--verify-only` | `false` | Only run vision on already-analyzed pages |
 | `--batch-size` | auto | Pages per batch (auto-detected from environment) |
 | `--incremental` | `false` | Only re-process changed pages |
-| `--viewport` | `1280x720` | Screenshot viewport (WxH) |
+| `--viewport` | none | Ignored with a warning: webctl cannot set a viewport |
 | `--routes` | none | Comma-separated routes or path to routes file |
 | `--screenshots-dir` | `<codebase>/screenshots` | Where to store PNGs |
 | `--model` | `claude-sonnet-5-6` (set in `scripts/featuremap.py`; that file is the source of truth) | Claude model for analysis/vision |

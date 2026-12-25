@@ -14,6 +14,7 @@ from pathlib import Path
 
 from codecontext import find_relevant_code_context
 
+from .analyze import MissingAPIKeyError
 from .capture import PageCapture
 
 # Description prompt template sent to Claude vision
@@ -105,7 +106,7 @@ def _get_api_key() -> str:
     if key:
         return key
 
-    raise ValueError(
+    raise MissingAPIKeyError(
         "No Anthropic API key found. Set ANTHROPIC_API_KEY or install and "
         "configure the api-credentials skill (plugin: environment-and-config)."
     )

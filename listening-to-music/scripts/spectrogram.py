@@ -53,6 +53,8 @@ if a.from_onset:
     off = nz[0] / sr if len(nz) else 0.0
 s0 = int((off + a.start) * sr)
 s1 = len(m) if a.dur is None else s0 + int(a.dur * sr)
+if not len(m[s0:s1]):
+    raise SystemExit(f"{a.wav}: no samples to analyse (empty file, or --start/--dur select nothing)")
 y = librosa.resample(m[s0:s1], orig_sr=sr, target_sr=22050)
 sr = 22050
 hop = 512

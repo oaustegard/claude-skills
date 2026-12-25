@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pdfplumber
+from pdfplumber.utils.exceptions import PdfminerException
 
 # ---------------------------------------------------------------------------
 # 1. STRUCTURAL LAYER (deterministic, no LLM)
@@ -288,6 +289,17 @@ def parse_structure(pdf_path: str) -> tuple[list[Section], dict]:
             figures=figures,
             tables=tables,
         ))
+
+    # Body text only: map the whole document as one section.
+    if not sections:
+        text = '\n'.join(page.extract_text() or "" for page in pdf.pages)
+        if text.strip():
+            equations, figures, tables = _extract_labeled_items(text, 1)
+            sections.append(Section(
+                id='document', title=Path(pdf_path).stem, level=1,
+                page_start=1, page_end=len(pdf.pages), text=text,
+                equations=equations, figures=figures, tables=tables,
+            ))
 
     # Ids key the semantic results, so they must be unique.
     seen = set()
@@ -672,7 +684,11 @@ def main():
 
     # Pass 1: Structure
     print(f"Parsing structure: {pdf_path}", file=sys.stderr)
-    sections, metadata = parse_structure(pdf_path)
+    try:
+        sections, metadata = parse_structure(pdf_path)
+    except PdfminerException:
+        print(f"Error: {pdf_path} is not a readable PDF", file=sys.stderr)
+        sys.exit(1)
     print(f"  Found {len(sections)} sections across {metadata['pages']} pages", file=sys.stderr)
 
     if args.verbose:

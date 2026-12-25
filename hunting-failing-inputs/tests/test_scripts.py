@@ -58,3 +58,26 @@ def test_wgsl_guard_missing_input_is_exit_2(tmp_path):
     p = run('wgsl_guard.py', tmp_path / 'nope.wgsl', tmp_path / 'out.wgsl')
     assert p.returncode == 2
     assert 'Traceback' not in p.stderr
+
+
+@pytest.mark.parametrize('op', ['<<=', '>>='])
+def test_wgsl_guard_accepts_compound_shift(tmp_path, op):
+    body = ('var<private> a: array<u32, 4>;\n'
+            f'fn f(i: u32) {{ a[i] {op} 1u; var x = 1u; x {op} a[i]; }}\n')
+    src = tmp_path / 'k.wgsl'
+    src.write_text(body)
+    p = run('wgsl_guard.py', src, tmp_path / 'out.wgsl')
+    assert p.returncode == 0, p.stderr
+    out = (tmp_path / 'out.wgsl').read_text()
+    assert f'a[_bc(u32(i), u32(4), 0u)] {op} 1u; var x = 1u; x {op} a[_bc(u32(i), u32(4), 1u)];' in out
+
+
+@pytest.mark.parametrize('stmt', ['m[i][j] = 1.0;', 'let v = m[i][j];', 'm[i][j] += 1.0;'])
+def test_wgsl_guard_checks_every_level_of_a_nested_array(tmp_path, stmt):
+    src = tmp_path / 'k.wgsl'
+    src.write_text('var<private> m: array<array<f32, 4>, 3>;\n'
+                   f'fn f(i: u32, j: u32) {{ {stmt} }}\n')
+    p = run('wgsl_guard.py', src, tmp_path / 'out.wgsl')
+    assert p.returncode == 0, p.stderr
+    out = (tmp_path / 'out.wgsl').read_text()
+    assert re.search(r'm\[_bc\(u32\(i\), u32\(3\), \du\)\]\[_bc\(u32\(j\), u32\(4\), \du\)\]', out), out

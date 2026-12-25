@@ -2,10 +2,12 @@
 name: inspecting-skills
 description: Discovers and indexes Python code in skills, enabling cross-skill imports. Use when importing functions from other skills or analyzing skill codebases.
 metadata:
-  version: 1.0.4
+  version: 1.0.5
 ---
 
 # Inspecting Skills
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Discover Python code across skills and enable universal imports. Solves the dash-underscore naming mismatch between skill directories (e.g., `browsing-bluesky`) and Python imports (e.g., `browsing_bluesky`).
 
@@ -13,8 +15,8 @@ Discover Python code across skills and enable universal imports. Solves the dash
 
 ```python
 import sys
-sys.path.insert(0, '/home/user/claude-skills')
-from inspecting_skills import setup_skill_path, skill_import
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import setup_skill_path, skill_import
 ```
 
 ## Quick Start
@@ -22,7 +24,9 @@ from inspecting_skills import setup_skill_path, skill_import
 ### Import a Skill
 
 ```python
-from inspecting_skills import skill_import
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import skill_import
 
 # Import by skill name (dash or underscore form)
 bsky = skill_import("browsing-bluesky")
@@ -35,10 +39,12 @@ search, profile = skill_import("browsing-bluesky", ["search_posts", "get_profile
 ### Enable Transparent Imports
 
 ```python
-from inspecting_skills import setup_skill_path
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import setup_skill_path
 
 # Configure once at session start
-setup_skill_path("/home/user/claude-skills")
+setup_skill_path("${CLAUDE_SKILL_DIR}/..")
 
 # Now import skills directly (underscore form)
 from browsing_bluesky import search_posts, get_profile
@@ -48,7 +54,9 @@ from remembering import remember, recall
 ### Discover Available Skills
 
 ```python
-from inspecting_skills import list_importable_skills
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import list_importable_skills
 
 skills = list_importable_skills()
 for s in skills:
@@ -119,11 +127,13 @@ simple-skill/
 Create a `registry.json` for offline symbol lookup:
 
 ```python
-from inspecting_skills import generate_registry
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import generate_registry
 from pathlib import Path
 
 registry = generate_registry(
-    Path("/home/user/claude-skills"),
+    Path("${CLAUDE_SKILL_DIR}/.."),
     output_path=Path("registry.json")
 )
 
@@ -143,11 +153,13 @@ registry = generate_registry(
 ## Indexing a Single Skill
 
 ```python
-from inspecting_skills import discover_skill, index_skill
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import discover_skill, index_skill
 from pathlib import Path
 
 # Discover the skill layout
-layout = discover_skill(Path("/home/user/claude-skills/remembering"))
+layout = discover_skill(Path("${CLAUDE_SKILL_DIR}/../remembering"))
 print(f"Layout: {layout.layout_type}")
 print(f"Has __init__.py: {layout.has_init}")
 print(f"Python files: {[f.name for f in layout.python_files]}")
@@ -179,12 +191,14 @@ Use both together:
 # If skill_import fails, check:
 
 # 1. Skill exists and has __init__.py
-from inspecting_skills import discover_skill
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import discover_skill
 layout = discover_skill(Path("/path/to/skill"))
 print(layout.has_init)  # Must be True for importing
 
 # 2. Skills root is configured
-from inspecting_skills import get_skills_root
+from scripts import get_skills_root
 print(get_skills_root())
 
 # 3. Symbol is exported in __all__
@@ -197,8 +211,10 @@ init_code = open("/path/to/skill/__init__.py").read()
 
 ```python
 # Manually set skills root
-from inspecting_skills import set_skills_root
-set_skills_root("/home/user/claude-skills")
+import sys
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}")
+from scripts import set_skills_root
+set_skills_root("${CLAUDE_SKILL_DIR}/..")
 ```
 
 ## API Reference

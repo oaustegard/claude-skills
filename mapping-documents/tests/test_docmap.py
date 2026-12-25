@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import docmap  # noqa: E402
+import pytest  # noqa: E402
 
 
 def make_pdf(path, pages):
@@ -80,3 +81,24 @@ def test_outputs_are_written_as_utf8_under_an_ascii_locale(tmp_path):
                         "--out", str(tmp_path), "--structure-only"],
                        env=env, capture_output=True, text=True, errors="replace")
     assert r.returncode == 0, r.stderr
+
+
+def test_body_only_pdf_maps_its_text(tmp_path, monkeypatch):
+    make_pdf(tmp_path / "plain.pdf", [body(700, "first"), body(700, "second")])
+    sections, _ = docmap.parse_structure(str(tmp_path / "plain.pdf"))
+    assert len(sections) == 1
+    assert (sections[0].page_start, sections[0].page_end) == (1, 2)
+    assert "first body text" in sections[0].text and "second body text" in sections[0].text
+    run(monkeypatch, tmp_path / "plain.pdf", "--out", tmp_path / "o", "--structure-only")
+    assert "§document" in (tmp_path / "o" / "plain_MAP.md").read_text()
+
+
+@pytest.mark.parametrize("data", [b"", b"not a pdf", b"%PDF-1.4\ngarbage"])
+def test_unreadable_input_gives_one_line_error(tmp_path, data):
+    (tmp_path / "bad.pdf").write_bytes(data)
+    script = Path(docmap.__file__)
+    r = subprocess.run([sys.executable, str(script), str(tmp_path / "bad.pdf"), "--out",
+                        str(tmp_path / "o"), "--structure-only"], capture_output=True, text=True)
+    assert r.returncode != 0
+    assert "Traceback" not in r.stderr
+    assert [l for l in r.stderr.splitlines() if l.startswith("Error:")] == r.stderr.splitlines()[-1:]

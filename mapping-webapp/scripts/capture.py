@@ -7,11 +7,13 @@ and computes a hash for staleness detection.
 """
 
 import hashlib
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlparse
 
-from .discover import PageInfo, run_webctl
+from .discover import PageInfo, detect_gated_page, run_webctl
 
 
 @dataclass
@@ -55,6 +57,31 @@ def hash_file(filepath: str) -> str:
     return h.hexdigest()
 
 
+def _route(url_path: str) -> str:
+    """Path form that ignores clean-URL rewrites (.html, /index, trailing /)."""
+    path = re.sub(r"\.html?$", "", url_path.rstrip("/"))
+    return path.removesuffix("/index") or "/"
+
+
+def _gate_reason(page: PageInfo, seen: str) -> str:
+    """Why the loaded page looks auth-gated, or an empty string.
+
+    Args:
+        page: The page that was requested.
+        seen: webctl output describing what actually loaded.
+    """
+    try:
+        status = re.sub(r"\x1b\[[0-9;]*m", "", run_webctl("status"))
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        status = ""
+    current = re.search(r"^URL: (\S+)", status, re.MULTILINE)
+    if current and _route(urlparse(current[1]).path) != _route(urlparse(page.url).path):
+        return f"redirected to {current[1]}"
+    # A "Sign in" link in a site header does not make the page gated.
+    text = "\n".join(line for line in seen.splitlines() if not re.search(r"\blink\b", line))
+    return detect_gated_page(text)[1]
+
+
 def capture_page(
     page: PageInfo,
     screenshots_dir: Path,
@@ -81,13 +108,22 @@ def capture_page(
 
     # Navigate to the page
     try:
-        run_webctl("navigate", page.url)
+        summary = run_webctl("navigate", page.url)
         run_webctl("wait", "network-idle")
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
         return PageCapture(
             page=page,
             capture_error=f"CAPTURE_FAILED: navigation error: {e}"
         )
+
+    try:
+        snapshot = run_webctl("snapshot", "--interactive-only", "--limit", "50")
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        snapshot = ""
+    reason = _gate_reason(page, f"{summary}\n{snapshot}")
+    if reason:
+        page.gated, page.gate_reason = True, reason
+        return PageCapture(page=page, capture_error=f"GATED: {reason}")
 
     # Take screenshot
     try:
@@ -98,12 +134,7 @@ def capture_page(
             capture_error=f"CAPTURE_FAILED: screenshot error: {e}"
         )
 
-    # Capture accessibility tree
-    a11y_tree = ""
-    try:
-        a11y_tree = run_webctl("snapshot", "--interactive-only", "--limit", "50")
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        a11y_tree = "(accessibility tree capture failed)"
+    a11y_tree = snapshot or "(accessibility tree capture failed)"
 
     # Compute screenshot hash
     img_hash = ""

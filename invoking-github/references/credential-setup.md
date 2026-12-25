@@ -70,7 +70,7 @@ Ask Claude to run this test:
 
 ```python
 import sys
-sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from github_client import get_github_token
 
 try:
@@ -99,7 +99,7 @@ Follow the same token creation steps as Method 1.
 
 ### Step 2: Add to api-credentials config.json
 
-1. Edit `/home/user/claude-skills/api-credentials/config.json`
+1. Edit `${CLAUDE_SKILL_DIR}/../api-credentials/config.json`
 2. Add your token:
    ```json
    {

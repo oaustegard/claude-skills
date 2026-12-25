@@ -78,6 +78,13 @@ def verify_page(
     # Capture screenshot + a11y tree
     capture = capture_page(page, screenshots_dir, viewport)
 
+    if capture.page.gated:
+        return capture, {
+            **(code_description or {"path": page.path, "url": page.url, "description": ""}),
+            "error": capture.capture_error,
+            "source": "code",
+        }
+
     if capture.capture_error:
         # Vision capture failed — fall back to code description
         if code_description and code_description.get("description"):

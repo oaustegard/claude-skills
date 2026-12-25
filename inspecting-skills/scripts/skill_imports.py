@@ -5,7 +5,7 @@ Handles the dash-to-underscore naming mismatch between skill directories
 (dash-delimited) and Python imports (underscore-required).
 
 Usage:
-    from inspecting_skills import skill_import, setup_skill_path
+    from scripts import skill_import, setup_skill_path
 
     # Simple import
     bsky = skill_import("browsing-bluesky")

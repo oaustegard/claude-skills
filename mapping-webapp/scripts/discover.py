@@ -6,6 +6,7 @@ Primary: discovers pages from codebase structure (tree-sitting scan, HTML files,
 Secondary: supplements with browser crawling via webctl when available.
 """
 
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -292,7 +293,9 @@ def run_webctl(*args: str, quiet: bool = True) -> str:
     if quiet:
         cmd.append("--quiet")
     cmd.extend(args)
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    # A wide COLUMNS stops webctl from wrapping long URLs when piped.
+    env = {**os.environ, "COLUMNS": "10000"}
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=env)
     result.check_returncode()
     return result.stdout.strip()
 

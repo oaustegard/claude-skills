@@ -44,9 +44,15 @@
       return useContext(DataContext);
     }
 
+    // JSON Pointer segments: ~1 is "/" and ~0 is "~", decoded in that order.
+    function pathSegments(path) {
+      return (path.startsWith('/') ? path.slice(1) : path).split('/')
+        .map(s => s.replace(/~1/g, '/').replace(/~0/g, '~'));
+    }
+
     function getByPath(obj, path) {
       if (!path || path === '/') return obj;
-      const segments = path.startsWith('/') ? path.slice(1).split('/') : path.split('/');
+      const segments = pathSegments(path);
       let current = obj;
       for (const segment of segments) {
         if (current == null) return undefined;
@@ -171,9 +177,13 @@
 
       const values = data.map(d => d.value ?? d.y ?? 0);
       const labels = data.map(d => d.month ?? d.label ?? d.x ?? '');
-      const max = Math.max(...values, 1);
+      // The value axis always includes zero; bars and areas grow from it.
+      const min = Math.min(...values, 0);
+      const max = Math.max(...values, min < 0 ? 0 : 1);
+      const toY = v => (max - v) / (max - min) * chartHeight;
       const width = 100;
       const chartHeight = 60;
+      const zeroY = toY(0);
       const barWidth = width / values.length * 0.7;
       const barGap = width / values.length * 0.3;
 
@@ -183,11 +193,11 @@
             ${title && html`<div class="text-sm font-medium text-gray-700 mb-2">${title}</div>`}
             <svg viewBox="0 0 ${width} ${chartHeight + 20}" class="w-full" style="height: ${height}px">
               ${values.map((v, i) => {
-                const barHeight = (v / max) * chartHeight;
+                const barHeight = Math.abs(toY(v) - zeroY);
                 const x = i * (barWidth + barGap) + barGap / 2;
                 return html`
                   <g>
-                    <rect x=${x} y=${chartHeight - barHeight} width=${barWidth} height=${barHeight} fill="#3b82f6" rx="2"/>
+                    <rect x=${x} y=${Math.min(toY(v), zeroY)} width=${barWidth} height=${barHeight} fill="#3b82f6" rx="2"/>
                     <text x=${x + barWidth / 2} y=${chartHeight + 12} text-anchor="middle" class="text-[3px] fill-gray-500">${labels[i]}</text>
                   </g>
                 `;
@@ -200,10 +210,10 @@
       if (type === 'line' || type === 'area') {
         const points = values.map((v, i) => {
           const x = (values.length > 1 ? i / (values.length - 1) : 0.5) * width;
-          const y = chartHeight - (v / max) * chartHeight;
+          const y = toY(v);
           return `${x},${y}`;
         }).join(' ');
-        const areaPoints = `0,${chartHeight} ${points} ${width},${chartHeight}`;
+        const areaPoints = `0,${zeroY} ${points} ${width},${zeroY}`;
 
         return html`
           <div>
@@ -213,7 +223,7 @@
               <polyline points=${points} fill="none" stroke="#3b82f6" stroke-width="2"/>
               ${values.map((v, i) => {
                 const x = (values.length > 1 ? i / (values.length - 1) : 0.5) * width;
-                const y = chartHeight - (v / max) * chartHeight;
+                const y = toY(v);
                 return html`
                   <g>
                     <circle cx=${x} cy=${y} r="2" fill="#3b82f6"/>
@@ -227,7 +237,12 @@
       }
 
       if (type === 'pie') {
-        const total = values.reduce((a, b) => a + b, 0);
+        // A negative value has no slice area.
+        const slices = values.map(v => Math.max(v, 0));
+        const total = slices.reduce((a, b) => a + b, 0);
+        if (!total) {
+          return html`<div class="flex items-center justify-center h-48 text-gray-400">No data</div>`;
+        }
         const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
         let currentAngle = 0;
         const cx = 50, cy = 30, r = 25;
@@ -236,7 +251,7 @@
           <div>
             ${title && html`<div class="text-sm font-medium text-gray-700 mb-2">${title}</div>`}
             <svg viewBox="0 0 100 80" class="w-full" style="height: ${height}px">
-              ${values.map((v, i) => {
+              ${slices.map((v, i) => {
                 // Just under a full turn: an arc whose ends coincide draws nothing.
                 const angle = Math.min((v / total) * 2 * Math.PI, 2 * Math.PI - 0.0001);
                 const x1 = cx + r * Math.cos(currentAngle);
@@ -343,7 +358,7 @@
       const value = getByPath(data, bindPath) || '';
 
       const handleChange = (e) => {
-        const segments = bindPath.startsWith('/') ? bindPath.slice(1).split('/') : bindPath.split('/');
+        const segments = pathSegments(bindPath);
         const newData = { ...data };
         let current = newData;
         for (let i = 0; i < segments.length - 1; i++) {
@@ -376,7 +391,7 @@
       const value = getByPath(data, bindPath) || '';
 
       const handleChange = (e) => {
-        const segments = bindPath.startsWith('/') ? bindPath.slice(1).split('/') : bindPath.split('/');
+        const segments = pathSegments(bindPath);
         const newData = { ...data };
         let current = newData;
         for (let i = 0; i < segments.length - 1; i++) {

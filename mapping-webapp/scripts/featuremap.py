@@ -21,7 +21,7 @@ from urllib.parse import urljoin
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from scripts.analyze import analyze_pages
+from scripts.analyze import MissingAPIKeyError, analyze_pages
 from scripts.assemble import write_features_md
 from scripts.auth_instructions import generate_auth_instructions
 from scripts.capture import PageCapture
@@ -82,8 +82,8 @@ Examples:
         help="Maximum number of pages to discover (default: 100)",
     )
     parser.add_argument(
-        "--viewport", default="1280x720",
-        help="Screenshot viewport as WxH (default: 1280x720)",
+        "--viewport", default=None,
+        help="Ignored: webctl has no option to set the viewport",
     )
     parser.add_argument(
         "--code-only", action="store_true",
@@ -160,7 +160,19 @@ def _parse_routes(routes_arg: str | None, app_url: str) -> list[PageInfo]:
 
 def main() -> int:
     """Run the feature mapping pipeline."""
+    try:
+        return _run()
+    except MissingAPIKeyError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
+
+def _run() -> int:
     args = parse_args()
+
+    if args.viewport and not args.code_only:
+        print("WARNING: --viewport is ignored; webctl cannot set a viewport.",
+              file=sys.stderr)
 
     codebase = args.codebase.resolve()
     output_path = args.output or (codebase / "_FEATURES.md")
@@ -309,7 +321,7 @@ def main() -> int:
                 # First capture all candidates to check hashes
                 from scripts.capture import capture_all_pages
                 temp_captures = capture_all_pages(
-                    verify_candidates, screenshots_dir, args.viewport
+                    verify_candidates, screenshots_dir
                 )
                 changed, unchanged = filter_changed_pages(temp_captures, old_manifest)
                 verify_candidates_filtered = [c.page for c in changed]
@@ -349,7 +361,7 @@ def main() -> int:
 
                     batch_captures, batch_verified = verify_pages(
                         batch, all_descriptions, screenshots_dir,
-                        codebase, args.viewport, args.model
+                        codebase, model=args.model
                     )
                     all_captures.extend(batch_captures)
 

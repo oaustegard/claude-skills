@@ -42,3 +42,11 @@ def test_connection_attributes_are_not_part_of_the_name():
 def test_lint_rejects_unknown_app():
     with pytest.raises(SystemExit):
         tlo.lint("bogus", "x")
+
+
+@pytest.mark.parametrize("cmd", ["lint", "link"])
+def test_missing_input_file_is_one_line_and_exit_2(tmp_path, cmd):
+    r = subprocess.run([sys.executable, str(SCRIPTS / "tlo.py"), cmd, "deck", str(tmp_path / "nope.tlo")],
+                       capture_output=True, text=True)
+    assert r.returncode == 2
+    assert len(r.stderr.strip().splitlines()) == 1 and "nope.tlo" in r.stderr

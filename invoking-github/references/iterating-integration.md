@@ -43,7 +43,7 @@ def update_devlog_with_github_sync(
     if auto_sync:
         try:
             import sys
-            sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+            sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
             from github_client import commit_file
 
             devlog_content = Path("DEVLOG.md").read_text()
@@ -149,7 +149,7 @@ def update_devlog_smart(data: dict):
     if config.get("auto_sync"):
         try:
             import sys
-            sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+            sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
             from github_client import commit_file
 
             devlog_content = Path("DEVLOG.md").read_text()
@@ -191,7 +191,7 @@ def update_devlog_with_session_branch(data: dict, repo: str):
 
     try:
         import sys
-        sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+        sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
         from github_client import commit_file
 
         devlog_content = Path("DEVLOG.md").read_text()
@@ -235,7 +235,7 @@ def persist_session_state(
     """
     try:
         import sys
-        sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+        sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
         from github_client import commit_files
 
         # Convert dict to list format
@@ -298,7 +298,7 @@ def update_devlog_with_summary(
 
     try:
         import sys
-        sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+        sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
         from github_client import commit_files
 
         devlog_content = Path("DEVLOG.md").read_text()
@@ -357,7 +357,7 @@ def resume_session_from_github(repo: str, branch: str = "devlog"):
     """
     try:
         import sys
-        sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+        sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
         from github_client import read_file
 
         devlog_content = read_file(
@@ -409,7 +409,7 @@ def finalize_session_with_pr(
 
     try:
         import sys
-        sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+        sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
         from github_client import commit_file, create_pull_request
 
         # Commit DEVLOG

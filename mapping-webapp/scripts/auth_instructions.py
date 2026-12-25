@@ -24,7 +24,8 @@ def generate_auth_instructions(
     Returns:
         Formatted instruction text, or empty string if no gated pages.
     """
-    gated = [c for c in captures if c.page.gated]
+    # Incremental runs capture a page twice; list it once.
+    gated = list({c.page.path: c for c in captures if c.page.gated}.values())
     if not gated:
         return ""
 

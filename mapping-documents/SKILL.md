@@ -2,7 +2,7 @@
 name: mapping-documents
 description: "Generates navigable semantic maps of PDF documents: sections from font analysis, then per-section LLM extraction of claims, symbols and dependencies, all page-anchored, written as _MAP.md plus a definition index (.symbols.json) and claim anchors. Use for papers, specs or legal docs, 'map this document', 'index this PDF', 'what does this paper say', or when a coding agent needs grounded reference material from a PDF."
 metadata:
-  version: 0.2.5
+  version: 0.2.6
 ---
 
 # Mapping Documents

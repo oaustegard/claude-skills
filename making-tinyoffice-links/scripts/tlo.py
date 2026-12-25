@@ -319,7 +319,11 @@ def main():
             print(f"# app={app or '(from head)'} " + " ".join(f"{k}={v}" for k, v in meta.items()), file=sys.stderr)
         sys.stdout.write(doc if doc.endswith("\n") else doc + "\n")
         return 0
-    doc = source(a.file).rstrip("\n")
+    try:
+        doc = source(a.file).rstrip("\n")
+    except OSError as e:
+        print(f"cannot read {a.file}: {e.strerror}", file=sys.stderr)
+        return 2
     found = lint(a.app, doc)
     if a.cmd == "lint":
         for f in found:
