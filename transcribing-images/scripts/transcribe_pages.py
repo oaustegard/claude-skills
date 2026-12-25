@@ -348,6 +348,7 @@ def main():
     )
 
     if args.json:
+        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         Path(args.json).write_text(json.dumps(results, indent=2))
         ok = sum(1 for r in results if r["text"])
         print(f"Wrote {len(results)} pages ({ok} transcribed) to {args.json}")

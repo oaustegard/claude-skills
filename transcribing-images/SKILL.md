@@ -2,7 +2,7 @@
 name: transcribing-images
 description: "Reads what slides, pages and images show, not just their embedded text: image slides, screenshots, charts, scanned figures and flattened layouts that the pptx and pdf skills read as empty. Use for 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart', or when text extraction returned little from a visual file."
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Transcribing Images
