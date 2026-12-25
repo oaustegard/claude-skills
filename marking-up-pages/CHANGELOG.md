@@ -2,6 +2,12 @@
 
 All notable changes to the `marking-up-pages` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.2.2] - 2026-12-25
+
+### Fixed
+
+- orchestrating-chat-agents, orchestrating-skills, marking-up-pages script bugs
+
 ## [0.2.1] - 2026-12-20
 
 ### Other

@@ -57,6 +57,12 @@
 - Section header context pointers
 - Parallel execution via orchestrating-agents
 
+## [0.4.6] - 2026-12-25
+
+### Fixed
+
+- orchestrating-chat-agents, orchestrating-skills, marking-up-pages script bugs
+
 ## [0.4.5] - 2026-12-22
 
 ### Other

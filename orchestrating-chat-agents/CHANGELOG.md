@@ -2,6 +2,12 @@
 
 All notable changes to the `orchestrating-chat-agents` skill (formerly `orchestrating-agents`) are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.3.1] - 2026-12-25
+
+### Fixed
+
+- orchestrating-chat-agents, orchestrating-skills, marking-up-pages script bugs
+
 ## [1.3.0] - 2026-12-22
 
 ### Other
