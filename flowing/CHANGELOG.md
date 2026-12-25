@@ -2,6 +2,12 @@
 
 All notable changes to the `flowing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.2] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [1.6.1] - 2026-12-20
 
 ### Other
