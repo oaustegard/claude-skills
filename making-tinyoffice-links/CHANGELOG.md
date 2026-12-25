@@ -2,6 +2,12 @@
 
 All notable changes to the `making-tinyoffice-links` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.3.1] - 2026-12-25
+
+### Fixed
+
+- image-to-svg, making-tinyoffice-links, iterating, json-render-ui bugs
+
 ## [0.3.0] - 2026-10-15
 
 ### Other
