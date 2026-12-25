@@ -28,4 +28,9 @@ chmod +x "${tmp}"
 # /usr/local/bin is typically root-owned; fall back to sudo if a plain mv is denied.
 mv "${tmp}" "${DEST}" 2>/dev/null || sudo mv "${tmp}" "${DEST}"
 
-echo "Installed: $(mq --version)"
+# Run the file just written: MQ_DEST may be outside PATH.
+[[ "${DEST}" == */* ]] || DEST="./${DEST}"
+echo "Installed: $("${DEST}" --version)"
+if ! command -v mq >/dev/null 2>&1; then
+  echo "note: mq is not on PATH; call it as ${DEST}"
+fi
