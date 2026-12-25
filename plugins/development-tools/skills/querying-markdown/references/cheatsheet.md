@@ -19,9 +19,9 @@ Useful flags:
 | ---- | ------ |
 | `-F, --output-format` | `markdown` (default), `html`, `text`, `json`, `table`, `grep`, `raw`, `none` |
 | `-I, --input-format` | force input parse: `markdown` (default), `html`, `text`, `json`, `csv`, `yaml`, `toml`, `xml`, … |
-| `-o FILE` | write output to FILE |
+| `-o FILE` | write output to FILE, which may be written over the input file |
 | `-A, --aggregate` | aggregate all input into a single array before the query |
-| `-U, --in-place` | write result back to the input file — **whole-document transforms only** (see Transforming) |
+| `-U, --in-place` | in mq 0.5.31, prints to stdout and leaves the input file unchanged; use `-o` |
 | `-S QUERY` | separator query inserted between multiple input files |
 
 ## Selectors
@@ -32,7 +32,7 @@ Useful flags:
 .h        # all headings        .code        # fenced code blocks
 .text     # paragraphs (.p)     .code_inline # inline code (.inline_code)
 .link     # links               .list        # list items (.li)
-.table    # tables              .hr          # horizontal rules
+.table    # tables              .horizontal_rule  # horizontal rules
 ```
 
 Selector **calls** filter by property:
@@ -82,7 +82,8 @@ mq '.h2 | to_text()' file.md | wc -l
 
 # Table-of-contents: nested markdown list of headings with anchor links
 mq '.h
-    | let link = to_link("#" + to_text(self), to_text(self), "")
+    | let anchor = gsub(gsub(downcase(to_text(self)), "[!-,./:-@\\[-^`{-~]", ""), " ", "-")
+    | let link = to_link("#" + anchor, to_text(self), "")
     | let level = .h.depth
     | if (not(is_none(level))): to_md_list(link, to_number(level))' file.md
 ```
@@ -99,11 +100,10 @@ mq 'if (is_h1(self)): upcase(to_text(self)) else: self' file.md
 mq 'nodes | map(increase_header_level)' file.md
 ```
 
-`-U`/`--in-place` writes back **only when the query yields a complete document**
-(e.g. a `nodes | map(...)` transform). A filtering selector like `.h1 | …`
-produces a partial stream, so mq emits it to stdout and leaves the file
-untouched — verify the write-back in `mq repl` before relying on `-U` for a
-destructive edit, or just use `-o out.md`.
+To edit a file in place, name it as both the `-o` target and the input:
+`mq -o file.md 'nodes | map(increase_header_level)' file.md`. Only do this with
+a **whole-document transform** (e.g. `nodes | map(...)`): a filtering selector
+like `.h1 | …` yields a partial stream, which would replace the whole file.
 
 ## Functions (built-in)
 

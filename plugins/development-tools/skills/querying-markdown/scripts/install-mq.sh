@@ -16,11 +16,11 @@ fi
 echo "Installing mq ${MQ_VERSION} -> ${DEST}"
 tmp="$(mktemp)"
 
-if command -v gh >/dev/null 2>&1; then
-  # gh carries GH_TOKEN auth, sidestepping shared-container-IP rate limits.
-  gh release download "${MQ_VERSION}" --repo harehare/mq \
-     --pattern "${ASSET}" --output "${tmp}" --clobber
-else
+# gh carries GH_TOKEN auth, sidestepping shared-container-IP rate limits. When gh
+# is absent or its download fails (no login, API rate limit), use the plain URL.
+if ! { command -v gh >/dev/null 2>&1 &&
+       gh release download "${MQ_VERSION}" --repo harehare/mq \
+          --pattern "${ASSET}" --output "${tmp}" --clobber; }; then
   curl -fsSL "https://github.com/harehare/mq/releases/download/${MQ_VERSION}/${ASSET}" -o "${tmp}"
 fi
 

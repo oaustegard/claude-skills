@@ -90,7 +90,7 @@
       "name": "development-tools",
       "description": "Software development utilities: MCP servers, bookmarklets, frameworks, patching, and environment validation.",
       "source": "./plugins/development-tools",
-      "version": "4.25.15",
+      "version": "4.25.16",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",

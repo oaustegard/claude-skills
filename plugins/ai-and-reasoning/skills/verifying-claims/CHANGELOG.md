@@ -30,6 +30,12 @@ Initial skill (working title "verso"). Claim-comment DSL with `signature` and
 `command-output` resolvers, `--watch`, import allowlist, and CI/pytest
 integration templates. Superseded by 0.2.0.
 
+## [0.2.2] - 2026-12-25
+
+### Other
+
+- Fix 5 verifying-claims bugs (0.2.2)
+
 ## [0.2.1] - 2026-12-20
 
 ### Other
