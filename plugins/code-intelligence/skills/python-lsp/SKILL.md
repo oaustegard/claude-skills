@@ -2,7 +2,7 @@
 name: python-lsp
 description: "Semantic Python queries through pyright-langserver: name resolution and type inference that tree-sitter and grep cannot do. Go-to-definition through imports, find-references, hover for inferred types, type diagnostics, file outlines, project-wide symbol search. Use for 'what type is this', 'what does pyright infer', 'go to definition', 'resolve this symbol', 'type-check this file', 'symbol outline'."
 metadata:
-  version: 0.3.3
+  version: 0.3.4
 ---
 
 # python-lsp
