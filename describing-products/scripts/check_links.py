@@ -27,9 +27,10 @@ import os
 import re
 import sys
 from collections.abc import Iterator
+from urllib.parse import unquote
 
-INLINE_LINK = re.compile(r"(?<!\!)\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
-REF_DEF = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?")
+INLINE_LINK = re.compile(r"(?<!\!)\[[^\]]*\]\(\s*(?:<([^<>\n]+)>|([^)\s>]+))(?:\s+\"[^\"]*\")?\s*\)")
+REF_DEF = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*(?:<([^<>\n]+)>|([^\s>]+))")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 HTML_ANCHOR = re.compile(r"<a\s+[^>]*(?:id|name)=\"([^\"]+)\"", re.IGNORECASE)
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -94,11 +95,20 @@ def md_files(root: str) -> Iterator[str]:
 
 
 def targets_in(line: str) -> list[str]:
-    found = INLINE_LINK.findall(line)
+    found = [a or b for a, b in INLINE_LINK.findall(line)]
     m = REF_DEF.match(line)
     if m:
-        found.append(m.group(1))
+        found.append(m.group(1) or m.group(2))
     return found
+
+
+def cell_path(cell: str) -> str | None:
+    """The .md path a coverage cell names: a link target, or the whole cell (spaces allowed)."""
+    m = re.search(r"\]\(\s*<?([^)>]+\.md)", cell) or re.fullmatch(r"([^\[\]()|]+\.md)", cell)
+    if m:
+        return unquote(m.group(1).strip())
+    m = re.search(r"[\w./-]+\.md", cell)
+    return m.group(0) if m else None
 
 
 def planned_docs(root: str) -> set[str]:
@@ -118,9 +128,9 @@ def planned_docs(root: str) -> set[str]:
             continue
         cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
         if len(cells) >= 2 and cells[1].lower() == "not started":
-            m = re.search(r"[\w./-]+\.md", cells[0])
-            if m:
-                planned.add(os.path.normpath(os.path.join(root, m.group(0))))
+            path = cell_path(cells[0])
+            if path:
+                planned.add(os.path.normpath(os.path.join(root, path)))
     return planned
 
 
@@ -142,6 +152,7 @@ def check(root: str, strict: bool = False) -> tuple[list[str], list[str], int, i
                     continue
                 checked += 1
                 file_part, _, anchor = target.partition("#")
+                file_part, anchor = unquote(file_part), unquote(anchor)
                 dest = (os.path.normpath(os.path.join(os.path.dirname(path), file_part))
                         if file_part else path)
                 if not os.path.exists(dest):
@@ -165,6 +176,8 @@ def main() -> None:
                     help="treat links to `not started` documents as broken")
     args = ap.parse_args()
     root = os.path.abspath(args.root)
+    if not os.path.isdir(root):
+        sys.exit(f"{args.root}: no such directory")
     problems, planned_links, n_files, n_links = check(root, args.strict)
     for p in problems + planned_links:
         print(p)

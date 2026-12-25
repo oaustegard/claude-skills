@@ -51,7 +51,7 @@ CODE_SPAN = re.compile(r"`[^`\n]+`|<code>.*?</code>", re.S | re.I)
 FENCED = re.compile(r"^```.*?^```", re.S | re.M)
 URL = re.compile(r"https?://[^\s)\"'<>]+")
 
-NUMBER = re.compile(r"(?<![\w.])[+−-]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
+NUMBER = re.compile(r"(?<![\w.])[+−-]?\d[\d,]*(?:\.\d+)?%?(?=[A-Za-zµ]{0,4}(?!\w))")   # "40ms", "2x", "8GB" count too
 NUMBER_WORD = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
     "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
@@ -214,9 +214,14 @@ def compare(src: str, dst: str, waive: set[str]) -> list[dict]:
     return sorted(out, key=lambda h: (order[h["direction"]], h["class"], h["token"]))
 
 
-def git_show(path: str, ref: str) -> str:
-    return subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True,
-                          text=True, check=True).stdout
+def git_show(path: str, ref: str) -> str | None:
+    """PATH (relative to the cwd) as it was at ref; None when ref lacks the file."""
+    p = Path(path).resolve()
+    git = ["git", "-C", str(p.parent)]
+    subprocess.run([*git, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+                   capture_output=True, check=True)
+    r = subprocess.run([*git, "show", f"{ref}:./{p.name}"], capture_output=True, text=True, check=False)
+    return r.stdout if r.returncode == 0 else None
 
 
 def main() -> int:
@@ -235,7 +240,10 @@ def main() -> int:
     if args.git:
         try:
             src = git_show(args.git, args.ref)
-        except subprocess.CalledProcessError:
+        except (subprocess.CalledProcessError, OSError):
+            print(f"cannot read ref {args.ref!r} from the repository holding {args.git}", file=sys.stderr)
+            return 2
+        if src is None:
             print(f"{args.git} is not in {args.ref} — new file, nothing to preserve")
             return 0
         if looks_like_html(src):

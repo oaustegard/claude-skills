@@ -14,6 +14,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +24,7 @@ import hierfilter as hf  # noqa: E402
 
 
 def current_transcript(cwd: str) -> str | None:
-    slug = cwd.replace("/", "-")
+    slug = re.sub(r"[^a-zA-Z0-9]", "-", cwd)
     files = glob.glob(os.path.expanduser(f"~/.claude/projects/{slug}/*.jsonl"))
     return max(files, key=os.path.getmtime) if files else None
 

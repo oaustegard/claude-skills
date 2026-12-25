@@ -2,7 +2,7 @@
 name: describing-products
 description: "Builds a product description repo for a software product - prose documents that say, feature by feature and event by event, what the user sees, what they can do, and exactly what happens when they do it, including when they stop halfway. Use when asked to 'write a product description for X', 'describe the user experience of X', 'document how X behaves for the user', 'make a behavior-spec repo', or for an event-by-event account of an app's behavior rather than API docs. Also resumes or extends an existing product description repo."
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Describing products

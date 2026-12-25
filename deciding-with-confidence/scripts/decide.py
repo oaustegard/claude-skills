@@ -244,7 +244,7 @@ def transcript_text(spec) -> str:
     clip = lambda t: t if len(t) <= tool_chars else t[:tool_chars] + " [...]"
     turns: list[list[str]] = []
     calls: dict = {}
-    for line in find_transcript(spec).read_text(errors="ignore").splitlines():
+    for line in find_transcript(spec).read_text(errors="ignore").split("\n"):
         try:
             rec = json.loads(line)
         except ValueError:
@@ -785,7 +785,7 @@ def _read(path: str):
 
 def _jsonl(path: str) -> list[dict]:
     base = Path(path).resolve().parent
-    items = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    items = [json.loads(line) for line in Path(path).read_text().split("\n") if line.strip()]
     for it in items:
         if it.get("input_file") and not Path(it["input_file"]).expanduser().is_absolute():
             it["input_file"] = str(base / it["input_file"])
