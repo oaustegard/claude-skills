@@ -2,6 +2,12 @@
 
 All notable changes to the `searching-codebases` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.5.2] - 2026-12-25
+
+### Other
+
+- Fix 12 searching-codebases bugs (2.5.2)
+
 ## [2.5.1] - 2026-12-15
 
 ### Fixed
