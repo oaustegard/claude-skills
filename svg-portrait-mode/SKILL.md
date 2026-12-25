@@ -2,7 +2,7 @@
 name: svg-portrait-mode
 description: 'Portrait Mode for SVGs — foveated vectorization with 4-zone selective detail. Combines vision annotations, MediaPipe segmentation/landmarks, and optional saliency. Like phone portrait mode, but vectorized. Use when vectorizing a portrait or photo where subject detail should outrank background detail.'
 metadata:
-  version: 0.7.2
+  version: 0.7.3
 ---
 
 # SVG Portrait Mode
@@ -66,8 +66,7 @@ image-to-svg pipeline (K=96, unified palette)
 ```
 
 **Subtractive, not additive.** One pipeline pass produces full detail everywhere.
-Zones that don't need detail get simplified by coarsening contour approximation
-and raising minimum area thresholds. Subject stays sharp; background gets abstract.
+Zones that don't need detail get simplified by raising minimum area thresholds. Subject stays sharp; background gets abstract.
 
 ### Why This Works
 
@@ -91,13 +90,15 @@ pipeline already extracted.
 
 | Zone | Purpose | Epsilon | Min Area | Examples |
 |------|---------|---------|----------|----------|
-| **Target** | Where the eye goes first | 0.5× (tight) | 15 px² | Face, eyes, key subject |
-| **Edge** | Compositionally important | 1.0× (default) | 40 px² | Beard, hands, hat, props |
-| **Periphery** | Context, not focal | 2.5× (loose) | 100 px² | Torso, clothing, limbs |
-| **Background** | Atmosphere | 5.0× (very loose) | 200 px² | Sky, walls, landscape |
+| **Target** | Where the eye goes first | 1.0× | 15 px² | Face, eyes, key subject |
+| **Edge** | Compositionally important | 1.0× | 40 px² | Beard, hands, hat, props |
+| **Periphery** | Context, not focal | 1.0× | 150 px² | Torso, clothing, limbs |
+| **Background** | Atmosphere | 1.0× | 400 px² | Sky, walls, landscape |
 
-Epsilon multiplies the base simplification factor (0.002 × perimeter). Higher =
-fewer vertices = more abstract. Min area filters out small shapes entirely.
+Epsilon multiplies the base simplification factor (0.002 × perimeter). It is 1.0
+in every zone to prevent tearing between zones (#512); override it with
+`zone_simplification`. Min area filters out small shapes entirely and is what
+sets the visual hierarchy.
 
 ### Zone Assignment
 
