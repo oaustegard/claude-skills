@@ -378,7 +378,7 @@ def lsp_query(root: str, symbol: str, op: str = "references",
                     pos = Position.from_one_based(d.line, d.col)
                     results.append({"anchor": d, "hover": client.hover(d.file, pos.line, pos.character)})
             else:  # definition
-                anchors = occurrences or defs
+                anchors = occurrences + defs  # occurrences are capped
                 seen = set()
                 union = []
                 for a in anchors:

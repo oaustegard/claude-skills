@@ -11,7 +11,7 @@ description: >-
   4-60x less wall-clock, so those tiers survive below without being a
   default.
 metadata:
-  version: 2.5.1
+  version: 2.5.2
 ---
 
 # Searching Codebases
