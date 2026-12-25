@@ -2,7 +2,7 @@
 name: making-tinyoffice-links
 description: Makes small documents as shareable Tiny Little Office links, where the URL itself is the document. Covers slide decks, posters, zines, spreadsheets, charts and small-business models, letters, résumés, invoices, outlines, diagrams (mind map, org chart, family tree, swimlanes, timeline, Venn, seating, network), drawings, pixel art, animations, calendars, Gantt schedules, trip maps and a calculator that shows its working. Use when someone wants such a document as a link they can open, edit and pass on rather than a file, or names tinylittleoffice / TLO.
 metadata:
-  version: 0.3.0
+  version: 0.3.1
   upstream: https://github.com/aboard-io/tinylittleoffice/tree/main/skill/tinyoffice
 ---
 
