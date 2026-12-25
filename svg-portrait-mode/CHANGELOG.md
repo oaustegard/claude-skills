@@ -24,6 +24,12 @@ Changed from 0.5.0:
 - Automatic periphery generation (dilated foreground buffer)
 - Zone-tagged shapes in SVG output (<g> groups)
 
+## [0.7.3] - 2026-12-25
+
+### Other
+
+- Correct svg-portrait-mode zone table (0.7.3)
+
 ## [0.7.1] - 2026-12-15
 
 ### Fixed
