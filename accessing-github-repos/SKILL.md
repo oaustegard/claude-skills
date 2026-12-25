@@ -2,7 +2,7 @@
 name: accessing-github-repos
 description: GitHub repository access in containerized environments using REST API and credential detection. Use when git clone fails, or when accessing private repos/writing files via API.
 metadata:
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Accessing GitHub Repositories
@@ -106,11 +106,13 @@ def get_github_auth():
 
 ```python
 import base64
+import urllib.parse
 import urllib.request
 import json
 
 def fetch_file(owner: str, repo: str, path: str, ref: str = 'main', token: str = None) -> str:
     """Fetch single file. Uses API if token provided, raw URL otherwise."""
+    path = urllib.parse.quote(path)
     if token:
         # Use API (works for private repos)
         url = f'https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={ref}'
@@ -159,6 +161,7 @@ def push_file(owner: str, repo: str, path: str, content: str,
     Args:
         sha: Required when updating existing file (get via contents API)
     """
+    path = urllib.parse.quote(path)
     url = f'https://api.github.com/repos/{owner}/{repo}/contents/{path}'
 
     payload = {
@@ -186,6 +189,7 @@ def push_file(owner: str, repo: str, path: str, content: str,
 ```python
 def get_file_sha(owner: str, repo: str, path: str, token: str, ref: str = 'main') -> str:
     """Get file SHA needed for updates."""
+    path = urllib.parse.quote(path)
     url = f'https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={ref}'
     req = urllib.request.Request(url, headers={
         'Authorization': f'Bearer {token}',

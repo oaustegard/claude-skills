@@ -76,17 +76,21 @@ def check(stats: Stats, mins: List[Tuple[str, float]],
           test_filter: Optional[str]) -> List[str]:
     """Return one message per (test, threshold) that was not met."""
     misses = []
+    checked = False
     for test, events in sorted(stats.items()):
         if test_filter and not re.search(test_filter, test):
             continue
         if not test_filter and not events:
             continue
+        checked = True
         for pattern, floor in mins:
             matching = {k: v for k, v in events.items() if re.search(pattern, k)}
             best = max(matching.values(), default=0.0)
             if best < floor:
                 seen = ", ".join(f"{k}={v:g}%" for k, v in sorted(matching.items())) or "never fired"
                 misses.append(f"{test}: /{pattern}/ best {best:g}% < {floor:g}% ({seen})")
+    if not checked:
+        misses = [f"no test checked: /{p}/ never fired" for p, floor in mins if floor > 0]
     return misses
 
 

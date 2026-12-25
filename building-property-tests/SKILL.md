@@ -2,7 +2,7 @@
 name: building-property-tests
 description: Finds correctness bugs by checking code against a simple reference model over generated inputs and operation sequences, then shrinks each failure to a regression test and a fix. Use for "property test this", "model-based testing", "find bugs in this data structure", or a Hypothesis state machine.
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # Building property tests
