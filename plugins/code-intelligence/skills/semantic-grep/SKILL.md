@@ -2,7 +2,7 @@
 name: semantic-grep
 description: "Semantic search over text files or strings with Gemini embeddings through the Cloudflare AI Gateway, for conceptual matches keyword grep misses: 'sessions discussing regulatory constraints', 'code about retry logic', 'notes about burnout even without the word'. Not when an exact string or regex is wanted: grep is faster and more precise there."
 metadata:
-  version: 0.2.4
+  version: 0.2.5
 ---
 
 # Semantic Grep
@@ -125,7 +125,7 @@ Use `SEMANTIC_SIMILARITY` (symmetric) only if you're doing pairwise sim, not ret
 Verified 2026-07-21 via the CF gateway: text, image and audio all embed to the
 same space at the requested dim, L2-normalized. The retired `gemini-embedding-001`
 was text-only and rejected non-text input with HTTP 400:
-- 2,048 input token limit per text. Longer texts are truncated at ~8K chars (approximation).
+- 2,048 input token limit per text. Longer texts are truncated at 3072 chars (2048 × 1.5, a conservative approximation).
 - Matryoshka (MRL) — 3072 native dims, safely truncatable to 1536/768/256/128.
 - 3072 is auto-normalized; lower dims need client-side renorm (handled here).
 - Pricing: $0.15 / 1M input tokens. 135 medium paragraphs ≈ 15K tokens ≈ $0.002 per query.
