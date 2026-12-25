@@ -169,6 +169,11 @@ def _ensure_tree_sitter() -> None:
 
 # ── symbol → position resolution ─────────────────────────────────────────────
 
+def _utf16_col(prefix: str) -> int:
+    """1-based LSP column (UTF-16 code units) of the position after ``prefix``."""
+    return len(prefix.encode("utf-16-le", "surrogatepass")) // 2 + 1
+
+
 def _col_of(line_text: str, name: str) -> int:
     """1-based column of the first whole-word occurrence of ``name`` in a line.
 
@@ -177,9 +182,9 @@ def _col_of(line_text: str, name: str) -> int:
     """
     m = re.search(rf"\b{re.escape(name)}\b", line_text)
     if m:
-        return m.start() + 1
+        return _utf16_col(line_text[:m.start()])
     idx = line_text.find(name)
-    return (idx + 1) if idx >= 0 else 1
+    return _utf16_col(line_text[:idx]) if idx >= 0 else 1
 
 
 def _read_line(root: str, rel: str, line1: int) -> str:
@@ -241,7 +246,10 @@ def occurrence_sites(root: str, symbol: str, limit: int = _MAX_OCCURRENCES) -> l
             parts = line.split(":", 3)
             if len(parts) >= 4 and parts[1].isdigit() and parts[2].isdigit():
                 rel = os.path.relpath(parts[0], root)
-                sites.append(Site(file=rel, line=int(parts[1]), col=int(parts[2]),
+                # rg columns count bytes; LSP counts UTF-16 units
+                prefix = parts[3].encode("utf-8")[:int(parts[2]) - 1]
+                sites.append(Site(file=rel, line=int(parts[1]),
+                                  col=_utf16_col(prefix.decode("utf-8", "replace")),
                                   line_text=parts[3]))
                 if len(sites) >= limit:
                     break
@@ -260,7 +268,8 @@ def occurrence_sites(root: str, symbol: str, limit: int = _MAX_OCCURRENCES) -> l
                         m = rx.search(text)
                         if m:
                             sites.append(Site(file=os.path.relpath(fp, root), line=i,
-                                              col=m.start() + 1, line_text=text.rstrip("\n")))
+                                              col=_utf16_col(text[:m.start()]),
+                                              line_text=text.rstrip("\n")))
                             if len(sites) >= limit:
                                 return sites
             except OSError:

@@ -11,7 +11,7 @@ description: >-
   4-60x less wall-clock, so those tiers survive below without being a
   default.
 metadata:
-  version: 2.5.2
+  version: 2.5.3
 ---
 
 # Searching Codebases
@@ -108,7 +108,7 @@ symbol name and is mutually exclusive with the other two and with text queries.
   queries via pyright (see Binding-resolved mode above)
 - `--expand`: Return full function bodies via tree-sitting AST context
 - `--benchmark`: Compare indexed regex vs brute-force ripgrep
-- `--branch NAME`: Git branch for GitHub URLs (default: main)
+- `--branch NAME`: Git branch for GitHub URLs (default: the URL's `/tree/` ref, else main)
 - `--skip DIRS`: Comma-separated directories to skip
 - `--json`: Machine-readable output
 - `-v`: Show index stats and query routing decisions
