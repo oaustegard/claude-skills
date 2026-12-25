@@ -65,3 +65,10 @@ def test_no_deglare_applies_in_grid_mode(tmp_path, monkeypatch):
     _prep(monkeypatch, src, "--out", out, "--rows", "1", "--cols", "1", "--no-deglare")
     crop = json.loads((out / "manifest.json").read_text())[0]["crop"]
     assert (cv2.imread(crop) == cv2.imread(str(src))).all()
+
+
+def test_unreadable_heic_says_to_convert_it(tmp_path, monkeypatch, capsys):
+    src = tmp_path / "sheet.heic"
+    src.write_bytes(b"\x00\x00\x00\x18ftypheic")
+    _prep(monkeypatch, src, "--out", tmp_path / "out")
+    assert "convert it to JPEG or PNG" in capsys.readouterr().err

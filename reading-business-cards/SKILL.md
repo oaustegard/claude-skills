@@ -2,7 +2,7 @@
 name: reading-business-cards
 description: "Reads photographed sheets of many business cards: slices each photo into overlapping tiles and de-glares them with OpenCV/ImageMagick, extracts fields with cheap parallel Haiku or Sonnet calls, and writes deduplicated contacts to CSV. Use for 'business cards', 'card scan', 'extract contacts', 'read these cards', glare, or many cards per photo."
 metadata:
-  version: 2.3.5
+  version: 2.3.6
 ---
 
 # Reading Business Cards
