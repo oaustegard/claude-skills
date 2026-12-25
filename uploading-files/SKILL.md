@@ -2,7 +2,7 @@
 name: uploading-files
 description: File-upload bridge for Claude Code on the Web. CCotw has no native file mount; this skill creates a throwaway GitHub branch the user can drop files onto via the github.com web UI, then fetches them locally on the next turn. Use when the user wants to upload, share, or send files into the session, or when a task clearly needs files the user has on disk that aren't in the repo.
 metadata:
-  version: 0.1.3
+  version: 0.1.4
 ---
 
 # Uploading Files
@@ -69,7 +69,7 @@ Prints the repo, branch name, whether the branch exists on origin, and the uploa
 
 ## How it works
 
-- **Branch name** — `upload-<short>` where `<short>` is the first hyphen-segment of `$CLAUDE_SESSION_ID`, or of the most recent transcript filename under `~/.claude/projects/<encoded-cwd>/`, or a UTC timestamp `tsYYYYMMDD-HHMMSS` as fallback. The same session always resolves to the same branch, so re-running `init` is idempotent.
+- **Branch name** — `upload-<short>` where `<short>` is the last 12 alphanumeric characters of the session id: `$CLAUDE_CODE_SESSION_ID`, `$CLAUDE_CODE_REMOTE_SESSION_ID` or `$CLAUDE_SESSION_ID`, else the most recent transcript filename under `~/.claude/projects/<encoded-cwd>/`, or a UTC timestamp `tsYYYYMMDD-HHMMSS` as fallback. The same session always resolves to the same branch, so re-running `init` is idempotent.
 - **Repo** — parsed from `git remote get-url origin`. Must be a github.com remote.
 - **Auth** — uses `$GH_TOKEN` (then `$GITHUB_TOKEN`, `$GITHUB_PAT`, `$GH_PAT`). Token needs `Contents: write` on the working repo.
 - **Network calls** — only `api.github.com` and `raw.githubusercontent.com`.
@@ -77,6 +77,7 @@ Prints the repo, branch name, whether the branch exists on origin, and the uploa
 ## Constraints
 
 - GitHub web upload caps at **25 MB per file**. Larger files won't work via this flow.
+- `fetch` gets at most 300 files (GitHub's compare API limit) and prints a warning when it hits that.
 - Filenames are flattened to basenames in `.uploads/`. If the user uploads two files with the same name in different subdirs, the second overwrites the first. Tell them to rename first if it matters.
 - Binary files survive the round-trip fine (raw download, byte-exact).
 - The skill does not read the upload branch's history beyond "what's there now vs default". If the user pushes multiple commits, you get the union of files.

@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 UPLOADS_DIR = ".uploads"
+COMPARE_FILE_CAP = 300  # GitHub returns at most this many files per compare
 
 
 def _token() -> str:
@@ -80,7 +81,7 @@ def _origin_repo() -> tuple[str, str]:
         path = url.split("/git/", 1)[1]
     if path is None:
         sys.exit(f"error: cannot parse a github owner/repo from origin url: {url}")
-    path = path.removesuffix(".git")
+    path = path.rstrip("/").removesuffix(".git")
     owner, _, repo = path.partition("/")
     repo = repo.split("/", 1)[0]  # tolerate trailing path segments
     if not owner or not repo:
@@ -181,7 +182,11 @@ def cmd_fetch() -> int:
         return 1
     default = _default_branch(owner, repo)
     cmp_data = _api("GET", f"/repos/{owner}/{repo}/compare/{default}...{branch}")
-    files = [f for f in cmp_data.get("files", []) if f.get("status") != "removed"]
+    listed = cmp_data.get("files", [])
+    if len(listed) >= COMPARE_FILE_CAP:
+        print(f"WARNING: GitHub's compare API stops at its {COMPARE_FILE_CAP}-file limit; "
+              f"files beyond it on {branch} are NOT fetched.")
+    files = [f for f in listed if f.get("status") != "removed"]
     if not files:
         print(f"No files on {branch} yet.")
         print(f"Upload URL: {_upload_url(owner, repo, branch)}")
