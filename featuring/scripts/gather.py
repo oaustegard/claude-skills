@@ -245,7 +245,7 @@ def gather(repo_path: str, skip: set = None, source_budget: int = 8000,
 
     Args:
         repo_path: Root of the codebase to scan
-        skip: Directory names to skip
+        skip: Directory names to skip, added to tree-sitting's defaults
         source_budget: Approximate char budget for source excerpts
         area: Optional subdirectory to focus on (for sub-feature generation)
         orient: Stop after the orientation header (complexity assessment,
@@ -256,7 +256,8 @@ def gather(repo_path: str, skip: set = None, source_budget: int = 8000,
     """
     cache = setup_engine()
 
-    stats = cache.scan(repo_path, skip=skip)
+    from engine import DEFAULT_SKIP
+    stats = cache.scan(repo_path, skip=DEFAULT_SKIP | (skip or set()))
     if stats['files'] == 0:
         return f"No parseable files found in {repo_path}"
 
@@ -393,7 +394,7 @@ def gather(repo_path: str, skip: set = None, source_budget: int = 8000,
 def main():
     parser = argparse.ArgumentParser(description='Gather codebase structure for feature synthesis')
     parser.add_argument('repo', help='Path to codebase root')
-    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip')
+    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip, added to the default list')
     parser.add_argument('--area', default=None,
                         help='Focus on a specific subdirectory (for sub-feature generation)')
     parser.add_argument('--source-budget', type=int, default=8000,

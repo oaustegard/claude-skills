@@ -1,8 +1,8 @@
 ---
 name: forecasting-reverso
-description: Zero-shot univariate time series forecasting using the Reverso foundation model (NumPy/Numba CPU-only inference). Activate when users provide time series data and request forecasts, predictions, or extrapolations. Supports Reverso Small (550K params). Triggers on "forecast", "predict", "time series", "Reverso", or when tabular data with a temporal dimension needs future-value estimation.
+description: Zero-shot univariate time series forecasting using the Reverso foundation model (NumPy/Numba CPU-only inference). Activate when users provide time series data and request forecasts, predictions, or extrapolations. Runs the Reverso Small checkpoint (550K params). Triggers on "forecast", "predict future values", "time series", "Reverso", or when tabular data with a temporal dimension needs future-value estimation.
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # Reverso Time Series Forecasting

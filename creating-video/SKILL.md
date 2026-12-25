@@ -1,8 +1,8 @@
 ---
 name: creating-video
-description: "Creates video from a prompt or script by directing multi-clip AI generation: shot list, one Gemini Omni Flash clip per scene, review, and assembly into a cut. Use for 'make a video', 'generate a clip', 'short film', 'video from this script', 'storyboard to video', Omni, Veo, text-to-video or image-to-video. For transcoding or trimming use processing-video; for reading a video use parsing-video."
+description: "Creates video from a prompt or script by directing multi-clip AI generation: shot list, one Gemini Omni Flash clip per scene, review, and assembly into a cut, with Veo 3.1 as the fallback for scene extension and first+last-frame control. Use for 'make a video', 'generate a clip', 'short film', 'video from this script', 'storyboard to video', Omni, Veo, text-to-video or image-to-video. For transcoding or trimming use processing-video; for reading a video use parsing-video."
 metadata:
-  version: 0.2.3
+  version: 0.2.4
 ---
 
 # Creating Video

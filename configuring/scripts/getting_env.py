@@ -34,7 +34,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-__version__ = "2.0.1"
+__version__ = "2.0.2"
 
 # Module-level cache
 _cache: dict[str, str] = {}

@@ -1,8 +1,8 @@
 ---
 name: categorizing-bsky-accounts
-description: Analyze and categorize Bluesky accounts by topic using keyword extraction. Use when users mention Bluesky account analysis, following/follower lists, topic discovery, account curation, or network analysis.
+description: Analyze and categorize Bluesky accounts by topic using keyword extraction. Use when users mention Bluesky account analysis, following/follower lists, topic discovery, sorting a follow list by topic, or network analysis.
 metadata:
-  version: 0.3.2
+  version: 0.3.3
 ---
 
 # Categorizing Bluesky Accounts
@@ -11,7 +11,7 @@ Fetch Bluesky account data and extract keywords for Claude to categorize by topi
 
 ## Prerequisites
 
-**Requires:** extracting-keywords skill (provides YAKE venv + domain stopwords)
+**Requires:** the extracting-keywords skill (domain stopwords) and YAKE. YAKE runs from the venv that skill sets up, or from the current Python if there is no venv; without it the script says so and prints no keywords.
 
 The analyzer delegates keyword extraction to the extracting-keywords skill, which provides:
 - Optimized YAKE installation with minimal dependencies
@@ -22,7 +22,7 @@ The analyzer delegates keyword extraction to the extracting-keywords skill, whic
 
 When users request Bluesky account analysis:
 
-1. **Ensure keyword extraction is set up** - Invoke the extracting-keywords skill using the Skill tool to ensure YAKE venv exists (skip if already invoked in this session)
+1. **Ensure keyword extraction is set up** - Invoke the extracting-keywords skill using the Skill tool to set up YAKE (skip if already invoked in this session)
 
 2. **Determine input mode** based on user's request:
    - Following list → use `--following handle`
@@ -172,7 +172,7 @@ python scripts/bluesky_analyzer.py --following handle --exclude "bot,spam,promo,
 
 ### Keyword Extraction
 
-Delegates to **extracting-keywords skill** using YAKE venv:
+Runs YAKE with the **extracting-keywords** stopword lists. Reposts are not counted.
 - **Stopwords options** (--stopwords):
   - `en`: English (574 terms) - general purpose
   - `ai`: AI/ML domain (1357 terms) - filters technical noise, ML boilerplate
@@ -222,13 +222,13 @@ This agentic pattern is more flexible than hardcoded keyword matching.
 
 **Import errors**
 - Verify extracting-keywords skill is available
-- Check YAKE venv exists: `/home/claude/yake-venv/bin/python -c "import yake"`
+- Check YAKE imports: `/home/claude/yake-venv/bin/python -c "import yake"`, or `python3 -c "import yake"` if there is no venv
 - Verify Python 3.8+: `python3 --version`
 
 ## Integration with Other Skills
 
 **Built-in integration:**
-- **extracting-keywords**: Automatically delegates keyword extraction to this skill's optimized YAKE venv with domain-specific stopwords
+- **extracting-keywords**: Automatically delegates keyword extraction to this skill's YAKE setup and domain-specific stopwords
 
 ## Categorizing Output
 

@@ -2,7 +2,7 @@
 name: creating-skill
 description: Builds a new agent skill or revises one (SKILL.md, scripts and references), validated and packaged as a zip. Use for "create a skill for X", "turn this into a reusable skill", "why does my skill not trigger", or "review this SKILL.md".
 metadata:
-  version: 2.6.1
+  version: 2.6.2
 ---
 
 # Creating skills
@@ -33,14 +33,16 @@ A skill is instructions to the agent: a procedure with commands, checks and fail
 
 3. **Validate the frontmatter:**
    ```bash
-   python3 /mnt/skills/examples/skill-creator/scripts/quick_validate.py <skill-dir>
+   python3 "$SKILL_CREATOR/scripts/quick_validate.py" <skill-dir>
    ```
+   `SKILL_CREATOR` is the folder of Anthropic's `skill-creator` skill (`/mnt/skills/examples/skill-creator` in Claude.ai containers). Without that skill, check the rules below and in step 2 by hand.
    Allowed keys: `name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`. One SKILL.md per directory.
 
-4. **Check confusability** from `oaustegard/claude-workspace`:
+4. **Check confusability** (can a model tell this skill from its neighbours?) with the script in a checkout of `oaustegard/claude-workspace`, at `$HUB`:
    ```bash
-   python3 scripts/skill_confusability.py --skills <skills-root> --queries q.json
+   python3 "$HUB/scripts/skill_confusability.py" --skills <skills-root> --queries q.json
    ```
+   Without that checkout, skip the scores and read the neighbouring descriptions against your five queries.
    `q.json`: five task-shaped queries under the skill's name, negatives under `__none__`. Require top-1 on 5/5, no steals of sibling queries, no near-miss above the hit floor. A neighbour above ~0.65 cosine needs a routing row in both bodies.
 
 5. **Write the body** in this order:
@@ -82,8 +84,8 @@ A skill is instructions to the agent: a procedure with commands, checks and fail
 ## Verification
 
 ```bash
-python3 /mnt/skills/examples/skill-creator/scripts/quick_validate.py <skill-dir>
-python3 scripts/skill_confusability.py --skills <skills-root> --queries q.json   # top-1 5/5
+python3 "$SKILL_CREATOR/scripts/quick_validate.py" <skill-dir>
+python3 "$HUB/scripts/skill_confusability.py" --skills <skills-root> --queries q.json   # top-1 5/5
 wc -l <skill-dir>/SKILL.md                                                       # under 500
 grep -n "Diagnosed\|20[0-9][0-9]-[0-9][0-9]-" <skill-dir>/SKILL.md                # dated stories left in the body
 ```

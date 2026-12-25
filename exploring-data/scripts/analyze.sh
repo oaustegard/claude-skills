@@ -9,8 +9,8 @@ DATAFILE="$1"
 MODE="${2:-minimal}"  # default: minimal
 FORMAT="${3:-html}"   # default: html
 
-VENV_PYTHON="/home/claude/.venvs/exploring-data/bin/python"
-OUTPUT_DIR="/mnt/user-data/outputs"
+VENV_PYTHON="${VENV_PYTHON:-/home/claude/.venvs/exploring-data/bin/python}"
+OUTPUT_DIR="${OUTPUT_DIR:-/mnt/user-data/outputs}"
 
 if [ ! -f "$VENV_PYTHON" ]; then
     echo "Error: ydata-profiling not installed"
@@ -46,44 +46,47 @@ else
 fi
 
 # Generate report
-"$VENV_PYTHON" << PYEOF
+# Values go in as arguments, so quotes in a filename are not read as Python
+"$VENV_PYTHON" - "$DATAFILE" "$OUTPUT_DIR" "$MINIMAL_FLAG" "$GENERATE_HTML" "$GENERATE_JSON" << 'PYEOF'
 import sys
 from pathlib import Path
 from ydata_profiling import ProfileReport
 import pandas as pd
 
-filepath = Path("$DATAFILE")
+datafile, outdir, minimal_flag, gen_html, gen_json = sys.argv[1:]
+filepath = Path(datafile)
+suffix = filepath.suffix.lower()
 
 # Load data
-if filepath.suffix == '.csv':
+if suffix == '.csv':
     df = pd.read_csv(filepath)
-elif filepath.suffix == '.xlsx':
+elif suffix == '.xlsx':
     df = pd.read_excel(filepath)
-elif filepath.suffix == '.json':
+elif suffix == '.json':
     df = pd.read_json(filepath)
-elif filepath.suffix == '.parquet':
+elif suffix == '.parquet':
     df = pd.read_parquet(filepath)
-elif filepath.suffix == '.tsv':
+elif suffix == '.tsv':
     df = pd.read_csv(filepath, sep='\t')
 else:
     print(f"Unsupported format: {filepath.suffix}")
     sys.exit(1)
 
 # Generate profile
-minimal = $MINIMAL_FLAG
+minimal = minimal_flag == "True"
 profile = ProfileReport(df, minimal=minimal, title=f"EDA: {filepath.name}")
 
 # Output files
-output_dir = Path("$OUTPUT_DIR")
+output_dir = Path(outdir)
 html_path = output_dir / "eda_report.html"
 json_path = output_dir / "eda_report.json"
 
 # Generate requested outputs
-if "$GENERATE_HTML" == "true":
+if gen_html == "true":
     profile.to_file(html_path)
     print(f"✓ HTML report: {html_path}")
 
-if "$GENERATE_JSON" == "true":
+if gen_json == "true":
     profile.to_file(json_path)
     print(f"✓ JSON report: {json_path}")
 

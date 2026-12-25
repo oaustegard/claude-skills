@@ -93,6 +93,9 @@ def suggest_charts(fields):
     quantitative = [f for f in fields if f["type"] == "quantitative"]
     temporal = [f for f in fields if f["type"] == "temporal"]
     nominal = [f for f in fields if f["type"] == "nominal"]
+    # With no continuous column, the few-valued integers are the measures.
+    if not quantitative:
+        quantitative = [f for f in fields if f["type"] == "ordinal"]
     
     # DISTRIBUTION PATTERNS
     # Pattern: Single quantitative = histogram

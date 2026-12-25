@@ -36,3 +36,17 @@ def test_relative_features_path_is_found_in_the_repo(tmp_path):
         done = run("check.py", repo, "--features", "_FEATURES.md", cwd=where)
         assert done.returncode == 0, done.stdout + done.stderr
         assert "Feature files: 2" in done.stdout
+
+
+def test_skip_adds_to_the_default_skip_list(tmp_path):
+    repo = tmp_path / "repo"
+    for d in ("node_modules", "extra"):
+        (repo / d).mkdir(parents=True)
+        (repo / d / "x.py").write_text(f"def in_{d}():\n    pass\n")
+    (repo / "a.py").write_text("def go():\n    pass\n")
+    (repo / "_FEATURES.md").write_text("## Go\n`a.py#go`\n")
+    out = run("gather.py", repo, "--skip", "extra", cwd=tmp_path).stdout
+    assert "go" in out and "in_node_modules" not in out and "in_extra" not in out
+    done = run("check.py", repo, "--skip", "extra", "-v", cwd=tmp_path)
+    assert "Feature files: 1" in done.stdout
+    assert "in_node_modules" not in done.stdout and "in_extra" not in done.stdout

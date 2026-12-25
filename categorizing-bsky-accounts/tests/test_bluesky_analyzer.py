@@ -52,3 +52,33 @@ def test_one_bad_handle_does_not_blank_the_other_bios(monkeypatch):
     monkeypatch.setattr(ba.requests, "get", get)
     accounts = ba.add_profiles(ba.get_accounts_from_handles("alice.test,bad handle"))
     assert accounts[0]["description"] == "Studies lichens"
+
+
+TEXT = "Lichen symbiosis research in boreal forests. " * 5
+
+
+def test_keywords_use_current_interpreter_without_the_venv(monkeypatch):
+    real = ba.os.path.exists
+    monkeypatch.setattr(ba.os.path, "exists", lambda p: p != ba.VENV_PYTHON and real(p))
+    ran = []
+
+    def fake_run(cmd, **kw):
+        ran.append(cmd[0])
+        return ba.subprocess.CompletedProcess(cmd, 1, "", "ModuleNotFoundError: No module named 'yake'")
+
+    monkeypatch.setattr(ba.subprocess, "run", fake_run)
+    assert ba.extract_keywords(TEXT) == []
+    assert ran == [sys.executable]
+
+
+def test_missing_yake_is_reported(monkeypatch, capsys):
+    monkeypatch.setattr(ba.subprocess, "run", lambda cmd, **kw: ba.subprocess.CompletedProcess(
+        cmd, 1, "", "ModuleNotFoundError: No module named 'yake'"))
+    assert ba.extract_keywords(TEXT) == []
+    assert "yake is not installed" in capsys.readouterr().err
+
+
+def test_reposts_do_not_count_toward_keywords():
+    feed = [{"post": {"record": {"text": "mine"}}},
+            {"post": {"record": {"text": "theirs"}}, "reason": {"$type": "app.bsky.feed.defs#reasonRepost"}}]
+    assert ba.extract_text_from_posts(feed) == "mine"

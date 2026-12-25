@@ -181,19 +181,20 @@ def build_and_push(
     repo: str,
     tag: str,
     token: str,
-):
+) -> bool:
     """
     Create a tarball from snapshot_paths and upload as a GitHub Release asset.
+    Returns False if there was something to cache and it was not saved.
     """
     if not snapshot_paths:
         print("  No paths to snapshot")
-        return
+        return True
     
     # Filter to existing paths
     existing = [p for p in snapshot_paths if os.path.exists(p)]
     if not existing:
         print("  No existing paths to snapshot")
-        return
+        return True
     
     print("  Paths to snapshot:")
     for p in existing:
@@ -226,8 +227,8 @@ def build_and_push(
         pass
 
     if not os.path.exists(tarball):
-        print(f"  Tarball creation failed: {result.stderr.strip()}")
-        return
+        print(f"  Tarball creation failed: {result.stdout.strip()}")
+        return False
     
     size_mb = os.path.getsize(tarball) / (1024 * 1024)
     print(f"  Layer tarball: {size_mb:.1f} MB")
@@ -235,7 +236,7 @@ def build_and_push(
     if size_mb > 2000:
         print(f"  WARNING: tarball is {size_mb:.0f} MB — GitHub release assets max at 2GB")
         os.remove(tarball)
-        return
+        return False
     
     # Create release and upload
     try:
@@ -251,8 +252,10 @@ def build_and_push(
         release = _create_release(repo, tag, token)
         _upload_asset(release["upload_url"], tarball, token)
         print(f"  ✓ Layer cached as {repo} release: {tag}")
+        return True
     except Exception as e:
         print(f"  Cache push failed: {e}")
+        return False
     finally:
         if os.path.exists(tarball):
             os.remove(tarball)

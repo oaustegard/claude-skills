@@ -1,8 +1,8 @@
 ---
 name: deciding-with-confidence
-description: "Routes, triages, flags and rates text with a calibrated probability for every option, using Claude Haiku in the shape of OpenAI's Decisions API or TypeSafe's Jev API. Use for 'route this ticket', 'triage these', 'classify with a confidence', 'give me a probability that', 'rate the severity', 'score against this rubric', guardrail checks before a tool call, or a stand-in for Jev."
+description: "Routes, triages, flags and rates text with a calibrated probability for every option, using Claude Haiku; accepts requests written for OpenAI's Decisions API or for Jev (TypeSafe's decision model) and answers in the same format, without calling either. Use for 'route this ticket', 'triage these', 'classify with a confidence', 'give me a probability that', 'rate the severity', 'score against this rubric', guardrail checks before a tool call, or a stand-in for Jev."
 metadata:
-  version: 0.4.3
+  version: 0.4.4
 ---
 
 # Deciding with confidence
@@ -125,7 +125,7 @@ them. Rewrite the options (distinct, observable criteria) before sampling more.
    python3 $S/decide.py run request.json            # one low-effort sample
    python3 $S/decide.py run request.json --stack    # three angles, pooled: use when confidence gates an action
    echo '{...}' | python3 $S/decide.py run -
-   python3 $S/decide.py batch requests.jsonl --out responses.jsonl   # one request per line, resumable
+   python3 $S/decide.py batch requests.jsonl --out responses.jsonl   # one request per line; rerun to resume (a request without an id is matched by its content)
    ```
    From Python: `sys.path.insert(0, S); import decide; decide.decide(req)` returns
    the response dict, or None when no sample was usable; pass

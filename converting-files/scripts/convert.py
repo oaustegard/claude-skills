@@ -50,6 +50,14 @@ def family(e):
     return None
 
 
+# Text formats LibreOffice can write from the Office files pandoc cannot read.
+LO_TEXT_EXPORTS = {
+    "xlsx": ("csv", "html", "htm"), "xls": ("csv", "html", "htm"),
+    "ods": ("csv", "html", "htm"), "doc": ("html", "htm", "rtf"),
+    "ppt": ("html", "htm"), "odp": ("html", "htm"),
+}
+
+
 def choose(src_ext, dst_ext):
     """Return (engine, reason) or (None, reason)."""
     sf, df = family(src_ext), family(dst_ext)
@@ -84,7 +92,11 @@ def choose(src_ext, dst_ext):
             # docx -> md etc: pandoc reads docx/odt well.
             if src_ext in ("docx", "odt", "pptx"):
                 return "pandoc", f"Office .{src_ext} to markup: pandoc"
-            return "libreoffice", f"legacy Office .{src_ext}: LibreOffice (pandoc can't read it)"
+            if dst_ext not in LO_TEXT_EXPORTS.get(src_ext, ()):
+                first = {"doc": "docx", "ppt": "pptx", "odp": "pptx"}.get(src_ext, "csv")
+                return None, (f"no direct route .{src_ext} -> .{dst_ext}; "
+                              f"convert to .{first} first")
+            return "libreoffice", f".{src_ext} to .{dst_ext}: LibreOffice (pandoc can't read it)"
         return "libreoffice", f"Office conversion .{src_ext}->.{dst_ext}: LibreOffice"
 
     if sf == "text" and df == "text":
@@ -135,16 +147,43 @@ def run(cmd, engine, inp, out):
             stem = os.path.splitext(os.path.basename(inp))[0]
             produced = os.path.join(tmp, stem + "." + ext(out))
             if r.returncode != 0 or not os.path.exists(produced):
-                sys.stderr.write(r.stderr[-2000:])
+                report_failure(r, engine, out)
                 return 3
             os.replace(produced, target)
         return 0
+    if engine == "imagemagick":
+        return run_imagemagick(cmd, out)
     r = subprocess.run(cmd, capture_output=True, text=True,
                        timeout=300 if engine == "ffmpeg" else 120)
-    if r.returncode != 0:
-        sys.stderr.write(r.stderr[-2000:])
+    if r.returncode != 0 or not os.path.exists(out):
+        report_failure(r, engine, out)
         return 3
-    return 0 if os.path.exists(out) else 3
+    return 0
+
+
+def report_failure(r, engine, out):
+    detail = (r.stderr or r.stdout)[-2000:]
+    sys.stderr.write(detail or f"{engine} exited {r.returncode} without writing {out}\n")
+
+
+def run_imagemagick(cmd, out):
+    """One image lands at OUTPUT; several frames land beside it as name-N.ext."""
+    target = os.path.abspath(out)
+    folder = os.path.dirname(target)
+    os.makedirs(folder, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        cmd = cmd[:-1] + [os.path.join(tmp, os.path.basename(target))]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        made = sorted(os.listdir(tmp), key=lambda n: (len(n), n))
+        if r.returncode != 0 or not made:
+            report_failure(r, "imagemagick", out)
+            return 3
+        for name in made:
+            os.replace(os.path.join(tmp, name), os.path.join(folder, name))
+    if made != [os.path.basename(target)]:
+        names = [os.path.join(os.path.dirname(out), n) for n in made]
+        print(f"ok: {len(names)} files via imagemagick: {', '.join(names)}")
+    return 0
 
 
 def main(argv):
@@ -193,7 +232,7 @@ def main(argv):
         return 0
 
     rc = run(cmd, engine, inp, out)
-    if rc == 0:
+    if rc == 0 and os.path.exists(out):
         sz = os.path.getsize(out)
         print(f"ok: {out} ({sz} bytes) via {engine}")
     return rc

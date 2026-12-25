@@ -72,8 +72,10 @@ def _infer_default(desc: str):
                 key = key.rstrip("[]").strip()
                 if not key or not key.isidentifier():
                     continue
-                keys.append((key, is_list_key))
-            return [{k: ([] if is_l else "") for k, is_l in keys}] if keys else []
+                # "kind: 'a|b'" lists the allowed values; start with the first.
+                choice = _re.search(r":\s*'([^'|]+)\|", raw_key)
+                keys.append((key, [] if is_list_key else choice.group(1) if choice else ""))
+            return [dict(keys)] if keys else []
         return []
     if d.startswith("dict") or "dict[" in d:
         return {}

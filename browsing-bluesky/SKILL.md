@@ -2,7 +2,7 @@
 name: browsing-bluesky
 description: Browse Bluesky content via API and firehose - search posts, fetch user activity, sample trending topics, read feeds and lists, analyze and categorize accounts. Supports authenticated access for personalized feeds. Use for Bluesky research, user monitoring, trend analysis, feed reading, firehose sampling, account categorization.
 metadata:
-  version: 0.8.5
+  version: 0.8.6
 ---
 
 # Browsing Bluesky
@@ -155,7 +155,7 @@ Returns dict with keys:
 - **topWords**: `[[word, count], ...]` — top 50 words (count >= 3)
 - **topPhrases**: `[[bigram, count], ...]` — top 30 bigrams (count >= 2)
 - **topTrigrams**: `[[trigram, count], ...]` — top 20 trigrams (count >= 2)
-- **entities**: `[[entity, count], ...]` — top 25 handles/hashtags (count >= 2)
+- **entities**: `[[entity, count], ...]` — top 25 runs of capitalized words such as "New York" (capitalized phrases, count >= 2)
 - **samplePosts**: `[{text, altTexts, hasImages}, ...]` — first 50 matching posts
 
 ### Read Feeds and Lists
@@ -318,7 +318,7 @@ Profile function returns: `handle`, `display_name`, `description`, `followers`, 
 
 ## Account Analysis
 
-Analyze accounts for categorization by topic. Fetches profile and posts, extracts keywords, and returns structured data for Claude to categorize.
+Analyze accounts for categorization by topic. Fetches profile and posts, extracts keywords, and returns structured data for Claude to categorize. The `categorizing-bsky-accounts` skill does the same from the command line.
 
 ### Analyze a User's Network
 
@@ -351,7 +351,7 @@ Stopwords parameter filters domain-specific noise:
 results = analyze_accounts(following="handle", stopwords="ai")
 ```
 
-**Requires**: `extracting-keywords` skill with YAKE venv for keyword extraction.
+**Requires**: YAKE, from the `extracting-keywords` venv or the current Python; without it `keywords` is empty and stderr says why. Reposts are not counted.
 
 ### Filtering Accounts
 

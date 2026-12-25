@@ -28,7 +28,7 @@ import store as store_mod
 import topics as topics_mod
 import vet
 
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 OSKAR = "austegard.com"
 AI_LIST = "at://did:plc:r2whjvupgfw55mllpksnombn/app.bsky.graph.list/3lankcdrlip2f"
 LIST_NAME = "Muninn reads"
@@ -148,6 +148,9 @@ def score_accounts(dids, models, enc, prune=True, keep_texts=False):
                 r["fail"] = "feed unavailable"
                 continue
             r.update(vet.stats(posts, now))
+            if not posts:       # how many days the feed shows no post of the account's own
+                reach = getattr(posts, "reach", now)
+                r["no_own_days"] = (now - reach) / 86400 if reach else float("inf")
             r["samples"] = vet.samples(d, posts)
             r["scores"] = topics_mod.norm_scores(models, X[idx[d]]) if idx[d] else {}
             r["topic"], r["norm"] = topics_mod.best(r["scores"])
@@ -531,6 +534,10 @@ def evaluate_members(members, rows, st, params):
             m["insights"] = counts.get(did, 0)
         if r.get("last_days") is not None and r["last_days"] > params["silent_days"]:
             drops.append((1, {"did": did, "handle": m["handle"], "reason": f"silent {r['last_days']:.0f} days"}))
+            continue
+        if r.get("no_own_days", 0) > params["silent_days"]:
+            drops.append((1, {"did": did, "handle": m["handle"],
+                              "reason": f"no own posts in {params['silent_days']} days"}))
             continue
         if m["kind"] == "topic":
             if m["norm"] is None or m["norm"] < params["topic_drop"]:

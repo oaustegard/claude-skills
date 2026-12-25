@@ -1,15 +1,15 @@
 ---
 name: container-layer
 description: >-
-  Authors and caches a personalized container environment from a Dockerfile-
-  like spec, as a single layer or as a composition of independently cached
+  Authors and caches a personalized container environment from a
+  Dockerfile-like spec, as a single layer or as a composition of independently cached
   layers. Use when the user mentions "container layer", "Containerfile",
-  "custom container", "cache my installs", "composable layers", "uv shim",
+  "custom container", "cache my installs", "composable layers", "uv shim" (records `uv pip install`s in the spec),
   or wants package installations, skills and environment config to survive
   an ephemeral session. Also for snapshotting, restoring or rebuilding that
   environment, and for capturing ad-hoc installs into a reproducible spec.
 metadata:
-  version: 0.4.2
+  version: 0.4.3
 ---
 
 # Container Layer

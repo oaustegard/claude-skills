@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -655,6 +656,8 @@ def search_users(query: str, limit: int = 25) -> list[dict[str, Any]]:
 # Account Analysis Functions (consolidated from categorizing-bsky-accounts)
 # ============================================================================
 
+VENV_PYTHON = "/home/claude/yake-venv/bin/python"
+
 def _paginated_graph_fetch(
     handle: str,
     endpoint: str,
@@ -775,7 +778,8 @@ def extract_keywords(
 ) -> list[str]:
     """Extract keywords from text using YAKE via extracting-keywords skill.
 
-    Requires the extracting-keywords skill to be available with its YAKE venv.
+    Runs YAKE from the extracting-keywords venv, or this interpreter if there
+    is no venv. Prints why to stderr when extraction fails.
 
     Args:
         text: Text to extract keywords from
@@ -790,8 +794,7 @@ def extract_keywords(
         return []
 
     try:
-        # Path to extracting-keywords venv
-        venv_python = "/home/claude/yake-venv/bin/python"
+        python = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
 
         # Try multiple possible paths for extracting-keywords assets
         possible_paths = [
@@ -845,7 +848,7 @@ for kw, score in keywords:
 """
 
         result = subprocess.run(
-            [venv_python, "-c", extraction_script],
+            [python, "-c", extraction_script],
             capture_output=True,
             text=True,
             timeout=30
@@ -855,10 +858,15 @@ for kw, score in keywords:
 
         if result.returncode == 0:
             return [line.strip() for line in result.stdout.strip().split('\n') if line.strip()]
+        if "No module named 'yake'" in result.stderr:
+            print(f"Keywords skipped: yake is not installed for {python} (pip install yake, "
+                  "or set up the extracting-keywords venv)", file=sys.stderr)
+        else:
+            print(f"Keyword extraction error: {result.stderr}", file=sys.stderr)
         return []
 
-    except (subprocess.SubprocessError, FileNotFoundError, OSError):
-        # YAKE venv not available or subprocess failed - return empty gracefully
+    except (subprocess.SubprocessError, OSError) as e:
+        print(f"Keyword extraction error: {e}", file=sys.stderr)
         return []
 
 
@@ -885,6 +893,8 @@ def analyze_account(
 
     # Get posts and extract text
     posts = get_user_posts(handle, limit=posts_limit)
+    own = (profile.get("handle") or handle).lower()
+    posts = [p for p in posts if p.get("author_handle", "").lower() == own]  # reposts are others' words
     text = extract_post_text(posts)
 
     # Extract keywords

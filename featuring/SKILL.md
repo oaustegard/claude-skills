@@ -2,14 +2,13 @@
 name: featuring
 description: >-
   Generate hierarchical _FEATURES.md files that describe what a codebase DOES from a
-  user/consumer perspective, anchored to source symbols via tree-sitting. Supports large
-  complex codebases through feature-driven decomposition into sub-feature files. Uses a
-  multi-pass synthesis: orientation → detail → overview rewrite. Use when someone says
+  user/consumer perspective, anchored to source symbols via tree-sitting. Large codebases
+  are split into sub-feature files by capability. Use when someone says
   "what does this do", "document features", "feature inventory", "_FEATURES.md",
   or needs to understand a codebase's purpose before modifying it. Complements
   tree-sitting (structural) with semantic (why/what-for) layer.
 metadata:
-  version: 0.4.2
+  version: 0.4.3
 ---
 
 # Featuring

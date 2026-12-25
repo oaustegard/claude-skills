@@ -59,3 +59,11 @@ def test_prepare_keeps_float_values(tmp_path):
     rows = _prepare(tmp_path, "f.csv", "x,y\n0.1,16777217.0\n1234.567,2.5\n")
     assert [r["x"] for r in rows] == [0.1, 1234.567]
     assert rows[0]["y"] == 16777217.0
+
+
+def test_few_distinct_integers_still_get_charts(tmp_path):
+    src = tmp_path / "c.csv"
+    src.write_text("city,sales\na,1\nb,2\nc,3\n")
+    charts = _run("analyze_data.py", src)["suggested_charts"]
+    assert {"type": "bar", "x": "city", "y": "sales"} in [
+        {"type": c["type"], "x": c["encoding"].get("x"), "y": c["encoding"].get("y")} for c in charts]

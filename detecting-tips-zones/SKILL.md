@@ -1,8 +1,8 @@
 ---
 name: detecting-tips-zones
-description: Text-prompted image zone detection using TIPSv2 B/14 on CPU. Produces `focus_targets` / `focus_edges` bbox lists from natural-language labels, ready to feed into `svg-portrait-mode`. Use when you want automatic foreground/background separation from prompts like "dog face" + "wooden floor" instead of hand-annotating bboxes.
+description: Text-prompted image zone detection using TIPSv2 B/14 (a Google DeepMind image-text model) on CPU. Produces bbox lists, `focus_targets` (main subject) and `focus_edges` (sub-regions that matter to the composition), from natural-language labels, ready to feed into `svg-portrait-mode`. Use when you want automatic foreground/background separation from prompts like "dog face" + "wooden floor" instead of hand-annotating bboxes.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Detecting TIPS Zones

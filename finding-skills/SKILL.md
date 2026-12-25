@@ -1,8 +1,8 @@
 ---
 name: finding-skills
-description: Discover and load skills on demand from /mnt/skills/user/. Use when you need a capability but don't know which skill provides it, when the boot-emitted skill list is names-only and you need a full description, or when you want to list the catalog. Verbs are list (names only), search (rank by name/description match against a query), and show (emit the full SKILL.md for a named skill).
+description: Discover and load skills on demand from /mnt/skills/user/. Use when you need a capability but don't know which skill provides it, when the session's skill list shows names only and you need a full description, or when you want to list the catalog. Its script has three commands, list (names only), search (rank by name/description match against a query), and show (emit the full SKILL.md for a named skill).
 metadata:
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # Finding Skills
@@ -31,7 +31,7 @@ python3 "$PY" show challenging
 ## When to reach for this
 
 - You have a task where a skill might help but no obvious name comes to mind → `search <keywords>`
-- The boot emitted names-only and you want the description of a candidate → `show <name>`
+- The session start listed names only and you want the description of a candidate → `show <name>`
 - You want catalog breadth before picking an approach → `list`
 
 ## Pattern
