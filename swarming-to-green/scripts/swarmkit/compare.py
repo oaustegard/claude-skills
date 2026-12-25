@@ -166,6 +166,10 @@ def one(ctx: Ctx, job, base: str, sample: list[str], work: Path) -> dict:
 
 
 def run(ctx: Ctx, a) -> int:
+    sp = ctx.worker["system_prompt"]
+    if not sp or not resolve(ctx.root, sp).is_file():
+        print(f"worker.system_prompt {'missing: ' + sp if sp else 'is not set'}; compare run needs it")
+        return 1
     spec = json.loads(Path(a.set).read_text())
     work = Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)

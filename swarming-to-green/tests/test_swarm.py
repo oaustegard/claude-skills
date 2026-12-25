@@ -122,3 +122,27 @@ def test_stats_report_counts_stale_workers():
     cols = [c.strip() for c in head.split("|")]
     assert "stale" in cols
     assert row.split("|")[cols.index("stale")].strip() == "1"
+
+
+@pytest.mark.parametrize("prompt_path", ["", "no-such.md"])
+def test_compare_run_refuses_a_missing_system_prompt_before_any_work(tmp_path, capsys, prompt_path):
+    root, base = repo(tmp_path, {"src/a.py": "a\n"})
+    cfg = config.load(None)
+    cfg["worker"]["system_prompt"] = prompt_path
+    spec = tmp_path / "set.json"
+    spec.write_text(json.dumps({"base": base, "items": [], "sample": []}))
+    a = argparse.Namespace(set=str(spec), work=str(tmp_path / "work"), n=1, reps=1, concurrency=1, arms="")
+    assert compare.run(Ctx(root=root, cfg=cfg), a) == 1
+    assert "worker.system_prompt" in capsys.readouterr().out
+    assert not (tmp_path / "work").exists()
+
+
+@pytest.mark.parametrize("cmd", ["cluster", "doctor"])
+def test_missing_results_file_is_a_message_not_a_traceback(tmp_path, cmd):
+    root, _ = repo(tmp_path, {"a": "a\n"})
+    swarm = Path(__file__).resolve().parents[1] / "scripts" / "swarm.py"
+    p = subprocess.run([sys.executable, "-B", str(swarm), cmd, str(tmp_path / "nope.json"), "--root", str(root)],
+                       capture_output=True, text=True)
+    assert p.returncode == 1
+    assert "nope.json" in p.stdout + p.stderr
+    assert "Traceback" not in p.stderr
