@@ -12,6 +12,7 @@ C2, ref=max, top_db=80), f0 (Hz per frame, NaN = unvoiced), chroma, times.
 """
 
 import argparse
+import os
 
 import librosa
 import librosa.display
@@ -72,7 +73,7 @@ f0, _, _ = librosa.pyin(
 )
 chroma = librosa.feature.chroma_cqt(y=y, sr=sr, hop_length=hop)
 times = librosa.times_like(D, sr=sr, hop_length=hop) + a.t0
-np.savez(a.out.rsplit(".", 1)[0] + ".npz", D=D, f0=f0, chroma=chroma, times=times)
+np.savez(os.path.splitext(a.out)[0] + ".npz", D=D, f0=f0, chroma=chroma, times=times)
 
 fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
 gs = fig.add_gridspec(

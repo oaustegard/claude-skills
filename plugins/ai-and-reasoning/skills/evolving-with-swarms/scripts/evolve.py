@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -148,7 +149,7 @@ class Run:
     def score_of(self, metrics: dict) -> float:
         """The configured metric; 0 when missing, on error, or above the sanity bound."""
         v = metrics.get(self.pr["score_key"])
-        if not isinstance(v, (int, float)) or metrics.get("error"):
+        if not isinstance(v, (int, float)) or not math.isfinite(v) or metrics.get("error"):
             return 0.0
         mx = self.pr.get("score_max")
         if mx is not None and v > mx:

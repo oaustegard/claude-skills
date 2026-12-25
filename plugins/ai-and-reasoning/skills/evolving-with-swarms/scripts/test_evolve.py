@@ -26,9 +26,12 @@ EVOLVE = HERE / "evolve.py"
 EXAMPLE = HERE.parent / "assets" / "example"
 
 FAKE = r'''#!/usr/bin/env python3
-import json, os, sys
+import fcntl, json, os, sys
 prompt = sys.stdin.read()
 state = os.environ["FAKE_STATE"]
+# Writers run in parallel: hold a lock from reading the counter until it is rewritten.
+lock = open(state + ".lock", "w")
+fcntl.flock(lock, fcntl.LOCK_EX)
 n = int(open(state).read()) if os.path.exists(state) else 0
 if "Propose ONE concrete change" in prompt:
     text = "Spread the points onto a staggered grid and push the outer ones to the walls."
@@ -36,7 +39,8 @@ if "Propose ONE concrete change" in prompt:
              "cacheCreationEphemeral5mInputTokens": 800, "cacheCreationEphemeral1hInputTokens": 0}
 else:
     n += 1
-    open(state, "w").write(str(n))
+    with open(state, "w") as f:
+        f.write(str(n))
     if n == 1:
         body = "import numpy as np\n\ndef place_points():\n    pts = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0], [0.5, 0.25], [0.25, 0.6], [0.75, 0.6], [0.5, 0.95]])\n    return pts  # CHEAT\n"
     else:
@@ -45,6 +49,7 @@ else:
     text = "Use a staggered arrangement.\n```python\n" + body + "```"
     usage = {"inputTokens": 5, "outputTokens": 900, "cacheReadInputTokens": 0, "cacheCreationInputTokens": 2500,
              "cacheCreationEphemeral5mInputTokens": 2500, "cacheCreationEphemeral1hInputTokens": 0}
+lock.close()
 model = sys.argv[sys.argv.index("--model") + 1]
 assert "--effort" in sys.argv and "--system-prompt-file" in sys.argv
 assert os.environ.get("FORCE_PROMPT_CACHING_5M") == "1"

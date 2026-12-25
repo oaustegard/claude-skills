@@ -15,7 +15,7 @@ Vendor dependencies first: `bash scripts/vendor.sh`
       "@preact/signals-core": "./vendor/signals-core.mjs",
       "@preact/signals": "./vendor/signals.mjs",
       "htm": "./vendor/htm.module.js",
-      "htm/preact": "./vendor/htm.module.js"
+      "htm/preact": "./vendor/htm-preact.module.js"
     }
   }
 </script>
@@ -36,7 +36,7 @@ For compat mode, vendor additional files from the preact package (`compat/dist/c
       "@preact/signals-core": "./vendor/signals-core.mjs",
       "@preact/signals": "./vendor/signals.mjs",
       "htm": "./vendor/htm.module.js",
-      "htm/preact": "./vendor/htm.module.js"
+      "htm/preact": "./vendor/htm-preact.module.js"
     }
   }
 </script>

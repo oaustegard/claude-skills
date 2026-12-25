@@ -94,10 +94,13 @@ def setup():
     """Full setup: install Mojo + compile. Returns (binary_path, backend_name)."""
     if os.path.exists(MOJO_BIN):
         return MOJO_BIN, "mojo"
-    if ensure_mojo():
-        path = compile_mojo()
-        if path:
-            return path, "mojo"
+    try:
+        if ensure_mojo():
+            path = compile_mojo()
+            if path:
+                return path, "mojo"
+    except (OSError, subprocess.TimeoutExpired) as e:  # no uv/mojo, or too slow
+        print(f"Mojo setup failed: {e}")
     return None, "python"
 
 
@@ -126,62 +129,134 @@ def _run_mojo(prog, max_steps=5000000, repeat=0):
 def _run_python(prog, max_steps=5000000):
     """Pure Python fallback executor (no deps beyond stdlib)."""
     # Minimal stack machine - same semantics as Mojo executor
-    from isa_lite import MASK32
-    
-    stack = {}
-    sp = 0
-    ip = 0
+    import operator
+
+    import isa_lite as I
+
+    def u32(v):
+        return v & I.MASK32
+
+    def s32(v):
+        return (u32(v) ^ 0x80000000) - 0x80000000
+
+    binary = {
+        I.OP_ADD: lambda b, a: u32(b + a),
+        I.OP_SUB: lambda b, a: u32(b - a),
+        I.OP_MUL: lambda b, a: u32(b * a),
+        I.OP_DIV_S: lambda b, a: u32(I._trunc_div(s32(b), s32(a))),
+        I.OP_DIV_U: lambda b, a: u32(b) // u32(a),
+        I.OP_REM_S: lambda b, a: u32(I._trunc_rem(s32(b), s32(a))),
+        I.OP_REM_U: lambda b, a: u32(b) % u32(a),
+        I.OP_AND: lambda b, a: u32(b) & u32(a),
+        I.OP_OR: lambda b, a: u32(b) | u32(a),
+        I.OP_XOR: lambda b, a: u32(b) ^ u32(a),
+        I.OP_SHL: lambda b, a: u32(u32(b) << (a & 31)),
+        I.OP_SHR_S: I._shr_s,
+        I.OP_SHR_U: I._shr_u,
+        I.OP_ROTL: I._rotl32,
+        I.OP_ROTR: I._rotr32,
+    }
+    for name, fn, view in (
+        ("EQ", operator.eq, u32), ("NE", operator.ne, u32),
+        ("LT_S", operator.lt, s32), ("LT_U", operator.lt, u32),
+        ("GT_S", operator.gt, s32), ("GT_U", operator.gt, u32),
+        ("LE_S", operator.le, s32), ("LE_U", operator.le, u32),
+        ("GE_S", operator.ge, s32), ("GE_U", operator.ge, u32),
+    ):
+        binary[I._NAME_TO_OP[name]] = lambda b, a, fn=fn, view=view: int(fn(view(b), view(a)))
+    unary = {
+        I.OP_EQZ: lambda a: int(a == 0),
+        I.OP_CLZ: I._clz32,
+        I.OP_CTZ: I._ctz32,
+        I.OP_POPCNT: I._popcnt32,
+        I.OP_ABS: lambda a: u32(abs(s32(a))),
+        I.OP_NEG: lambda a: u32(-a),
+    }
+    # load: (mask, signed); store: mask
+    loads = {
+        I.OP_I32_LOAD: (None, False),
+        I.OP_I32_LOAD8_U: (0xFF, False), I.OP_I32_LOAD8_S: (0xFF, True),
+        I.OP_I32_LOAD16_U: (0xFFFF, False), I.OP_I32_LOAD16_S: (0xFFFF, True),
+    }
+    stores = {I.OP_I32_STORE: None, I.OP_I32_STORE8: 0xFF, I.OP_I32_STORE16: 0xFFFF}
+
+    stack, local, heap, frames = {}, {}, {}, []
+    sp = ip = base = 0
     lines = []
-    
+
+    def peek(depth=0):
+        return stack.get(sp - depth, 0)
+
     for _step in range(max_steps):
         if ip >= len(prog):
             break
         instr = prog[ip]
         op, arg = instr.op, instr.arg
         next_ip = ip + 1
-        top = 0
-        
-        if op == 1:  # PUSH
-            sp += 1; stack[sp] = arg; top = arg
-        elif op == 2:  # POP
-            sp -= 1; top = stack.get(sp, 0) if sp > 0 else 0
-        elif op == 3:  # ADD
-            a, b = stack.get(sp, 0), stack.get(sp-1, 0)
-            sp -= 1; stack[sp] = (a + b) & MASK32; top = stack[sp]
-        elif op == 4:  # DUP
-            v = stack.get(sp, 0); sp += 1; stack[sp] = v; top = v
-        elif op == 5:  # HALT
-            top = stack.get(sp, 0) if sp > 0 else 0
+
+        if op == I.OP_PUSH:
+            sp += 1; stack[sp] = arg
+        elif op == I.OP_POP:
+            sp -= 1
+        elif op in (I.OP_DUP, I.OP_OVER):
+            v = peek(op == I.OP_OVER); sp += 1; stack[sp] = v
+        elif op == I.OP_SWAP:
+            stack[sp], stack[sp-1] = peek(1), peek()
+        elif op == I.OP_ROT:
+            stack[sp], stack[sp-1], stack[sp-2] = peek(2), peek(), peek(1)
+        elif op == I.OP_HALT:
+            top = peek() if sp > 0 else 0
             lines.append(f"{op} {arg} {sp} {top}")
             return lines, top
-        elif op == 6:  # SUB
-            a, b = stack.get(sp, 0), stack.get(sp-1, 0)
-            sp -= 1; stack[sp] = (b - a) & MASK32; top = stack[sp]
-        elif op == 7:  # JZ
-            cond = stack.get(sp, 0); sp -= 1
-            top = stack.get(sp, 0) if sp > 0 else 0
-            if cond == 0: next_ip = arg
-        elif op == 8:  # JNZ
-            cond = stack.get(sp, 0); sp -= 1
-            top = stack.get(sp, 0) if sp > 0 else 0
-            if cond != 0: next_ip = arg
-        elif op == 10:  # SWAP
-            a, b = stack.get(sp, 0), stack.get(sp-1, 0)
-            stack[sp] = b; stack[sp-1] = a; top = b
-        elif op == 11:  # OVER
-            v = stack.get(sp-1, 0); sp += 1; stack[sp] = v; top = v
-        elif op == 12:  # ROT
-            a, b, c = stack.get(sp, 0), stack.get(sp-1, 0), stack.get(sp-2, 0)
-            stack[sp] = c; stack[sp-1] = a; stack[sp-2] = b; top = c
-        elif op == 13:  # MUL
-            a, b = stack.get(sp, 0), stack.get(sp-1, 0)
-            sp -= 1; stack[sp] = (a * b) & MASK32; top = stack[sp]
-        else:
-            top = stack.get(sp, 0) if sp > 0 else 0
-        
+        elif op in binary:
+            a, b = peek(), peek(1)
+            if a == 0 and op in (I.OP_DIV_S, I.OP_DIV_U, I.OP_REM_S, I.OP_REM_U):
+                lines.append(f"{I.OP_TRAP} 0 {sp} 0")
+                return lines, 0
+            sp -= 1; stack[sp] = binary[op](b, a)
+        elif op in unary:
+            stack[sp] = unary[op](peek())
+        elif op == I.OP_SELECT:
+            v = peek(2) if peek() != 0 else peek(1)
+            sp -= 2; stack[sp] = v
+        elif op == I.OP_LOCAL_GET:
+            sp += 1; stack[sp] = local.get(base + arg, 0)
+        elif op == I.OP_LOCAL_SET:
+            local[base + arg] = peek(); sp -= 1
+        elif op == I.OP_LOCAL_TEE:
+            local[base + arg] = peek()
+        elif op in loads:
+            mask, signed = loads[op]
+            v = heap.get(peek(), 0)
+            if mask is not None:
+                v &= mask
+                if signed and v > mask >> 1:
+                    v -= mask + 1
+            stack[sp] = v
+        elif op in stores:
+            mask = stores[op]
+            heap[peek(1)] = peek() if mask is None else peek() & mask
+            sp -= 2
+        elif op == I.OP_CALL:
+            frames.append((ip + 1, sp, base))
+            base = max(local, default=-1) + 1
+            next_ip = arg
+        elif op == I.OP_RETURN:
+            if not frames:
+                lines.append(f"{I.OP_TRAP} 0 {sp} 0")
+                return lines, 0
+            v = peek()
+            next_ip, saved_sp, base = frames.pop()
+            sp = saved_sp + 1; stack[sp] = v
+        elif op in (I.OP_JZ, I.OP_JNZ):
+            cond = peek(); sp -= 1
+            if (cond == 0) == (op == I.OP_JZ):
+                next_ip = arg
+
+        top = peek() if sp > 0 else 0
         lines.append(f"{op} {arg} {sp} {top}")
         ip = next_ip
-    
+
     return lines, stack.get(sp, 0) if sp > 0 else 0
 
 
@@ -196,6 +271,8 @@ def execute(prog, max_steps=5000000, verbose=True, benchmark_repeat=0):
     """
     prog = _unpack(prog)
     backend = "mojo" if os.path.exists(MOJO_BIN) else "python"
+    if not prog:  # the Mojo binary would wait on stdin for a program
+        return 0, [], backend, {"wall_ns": 0}
     
     if backend == "mojo":
         if benchmark_repeat > 0:
@@ -217,6 +294,14 @@ def execute(prog, max_steps=5000000, verbose=True, benchmark_repeat=0):
                 trace_lines.append(line)
         return result, trace_lines, "mojo", {"wall_ns": wall_ns}
     else:
+        if benchmark_repeat > 0:
+            samples = []
+            for _ in range(benchmark_repeat):
+                t0 = time.perf_counter_ns()
+                _run_python(prog, max_steps)
+                samples.append(time.perf_counter_ns() - t0)
+            median_ns = sorted(samples)[len(samples) // 2]
+            return None, [], "python", {"median_ns": median_ns, "repeat": benchmark_repeat}
         t0 = time.perf_counter_ns()
         lines, result = _run_python(prog, max_steps)
         elapsed = time.perf_counter_ns() - t0

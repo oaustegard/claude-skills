@@ -2,7 +2,7 @@
 name: detecting-tips-zones
 description: Text-prompted image zone detection using TIPSv2 B/14 on CPU. Produces `focus_targets` / `focus_edges` bbox lists from natural-language labels, ready to feed into `svg-portrait-mode`. Use when you want automatic foreground/background separation from prompts like "dog face" + "wooden floor" instead of hand-annotating bboxes.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Detecting TIPS Zones
@@ -158,5 +158,5 @@ preprocessing) does not. For correctly-oriented source images they agree; for
 EXIF-rotated phone photos the detected bboxes will be in the *raw pixel*
 orientation. Either:
 
-- Re-save the source with EXIF baked in: `Image.open(p).rotate(0, expand=True).save(p)`
+- Re-save the source with EXIF baked in: `ImageOps.exif_transpose(Image.open(p)).save(p)`
 - Or call `ImageOps.exif_transpose(pil)` before passing to `detect_zones`.

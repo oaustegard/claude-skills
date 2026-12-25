@@ -55,7 +55,10 @@ def assemble(clips, out, beat=5.42, xfade=0.5, keep_audio=False,
         # hold last frame on the final clip by extending it via tpad
         beat_i = beat + (tail_hold if last else 0.0)
         if last and overlay_last and font:
-            dt = (f",drawtext=fontfile='{font}':text='{overlay_last}':"
+            # a text file needs no filtergraph escaping of quotes, colons or %
+            words = tmp / "overlay.txt"
+            words.write_text(overlay_last, encoding="utf-8")
+            dt = (f",drawtext=fontfile='{font}':textfile='{words}':expansion=none:"
                   f"fontcolor=white:fontsize=72:x=(w-text_w)/2:y=h*0.82:"
                   f"alpha='if(lt(t,{overlay_at}),0,min((t-{overlay_at})/1.5,0.94))':"
                   f"shadowcolor=black:shadowx=3:shadowy=3")

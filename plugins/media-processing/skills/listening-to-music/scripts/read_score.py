@@ -88,10 +88,14 @@ pickup = 0.0
 if first is not None and first.duration.quarterLength < bar_ql:
     pickup = bar_ql - first.duration.quarterLength
 events = []
+names = set()
 for i, part in enumerate(sc.parts or [sc]):
     name = str(part.partName or "").strip().strip('"').replace(" ", "_")
     if not name:
         name = f"P{i + 1}"
+    if name in names:  # e.g. two staves both called Piano
+        name = f"{name}_{i + 1}"
+    names.add(name)
     for n in part.flatten().notes:
         off = float(n.getOffsetInHierarchy(part)) + pickup
         dur = float(n.quarterLength) or 0.25
@@ -106,7 +110,7 @@ for i, part in enumerate(sc.parts or [sc]):
             )
 cycles = max((e["t1"] for e in events), default=0)
 bpm = mm.getQuarterBPM() if mm else None
-save(a.out, events, cycles=cycles, beats=round(float(bar_ql)), bpm=bpm)
+save(a.out, events, cycles=cycles, beats=int(bar_ql) if bar_ql == int(bar_ql) else float(bar_ql), bpm=bpm)
 key = sc.analyze("key") if events else None
 print(
     f"{a.src}: key {key}, metre {ts.ratioString}, {cycles:.1f} bars, pickup {pickup} quarters, tempo {bpm or 'unmarked'}"

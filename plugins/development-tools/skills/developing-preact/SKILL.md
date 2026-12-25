@@ -2,7 +2,7 @@
 name: developing-preact
 description: "Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports."
 metadata:
-  version: 1.4.2
+  version: 1.4.3
 ---
 
 # Preact Developer
@@ -92,7 +92,7 @@ Always use this exact import map structure for standalone examples. Dependencies
       "@preact/signals-core": "./vendor/signals-core.mjs",
       "@preact/signals": "./vendor/signals.mjs",
       "htm": "./vendor/htm.module.js",
-      "htm/preact": "./vendor/htm.module.js"
+      "htm/preact": "./vendor/htm-preact.module.js"
     }
   }
 </script>
@@ -427,7 +427,7 @@ import { users, isAuthenticated } from './state.js';
         "@preact/signals-core": "./vendor/signals-core.mjs",
         "@preact/signals": "./vendor/signals.mjs",
         "htm": "./vendor/htm.module.js",
-        "htm/preact": "./vendor/htm.module.js"
+        "htm/preact": "./vendor/htm-preact.module.js"
       }
     }
   </script>

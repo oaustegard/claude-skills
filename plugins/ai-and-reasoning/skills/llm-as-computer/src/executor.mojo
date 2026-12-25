@@ -100,7 +100,7 @@ struct MemSpace:
     var direct: List[Int]       # direct[addr] = latest value
     var direct_valid: List[Bool] # whether direct[addr] has been written
 
-    fn __init__(out self, capacity: Int = 0):
+    def __init__(out self, capacity: Int = 0):
         self.k0s = List[Float64]()
         self.k1s = List[Float64]()
         self.vals = List[Int]()
@@ -127,7 +127,7 @@ struct CallFrame(Copyable, Movable):
 
 # ─── Parabolic memory primitives ─────────────────────────────────
 
-fn compact(mut ms: MemSpace):
+def compact(mut ms: MemSpace):
     """Remove stale entries: keep only latest write per address.
 
     Walk backward (latest first); keep first occurrence of each address.
@@ -178,7 +178,7 @@ fn compact(mut ms: MemSpace):
 
 
 @always_inline
-fn mem_write(mut ms: MemSpace, addr: Int, val: Int):
+def mem_write(mut ms: MemSpace, addr: Int, val: Int):
     var a = Float64(addr)
     ms.k0s.append(2.0 * a)
     ms.k1s.append(-(a * a) + EPS * Float64(ms.write_count))
@@ -191,7 +191,7 @@ fn mem_write(mut ms: MemSpace, addr: Int, val: Int):
 
 
 @always_inline
-fn mem_write_compact(mut ms: MemSpace, addr: Int, val: Int):
+def mem_write_compact(mut ms: MemSpace, addr: Int, val: Int):
     """Write + trigger periodic compaction. Use for stack/heap, NOT locals."""
     mem_write(ms, addr, val)
     if len(ms.k0s) >= COMPACT_INTERVAL and len(ms.k0s) % COMPACT_INTERVAL == 0:
@@ -201,7 +201,7 @@ fn mem_write_compact(mut ms: MemSpace, addr: Int, val: Int):
 comptime SIMD_W = 4  # SIMD width for dot-product scan
 
 @always_inline
-fn mem_read(ms: MemSpace, addr: Int) -> Int:
+def mem_read(ms: MemSpace, addr: Int) -> Int:
     # Direct-map fast path: O(1) for small addresses
     if addr >= 0 and addr < DIRECT_LIMIT and ms.direct_valid[addr]:
         return ms.direct[addr]
@@ -221,7 +221,7 @@ fn mem_read(ms: MemSpace, addr: Int) -> Int:
 
     var i = 1
     while i + SIMD_W <= n:
-        var scores = k0_ptr.load[width=SIMD_W](i) * q0_vec + k1_ptr.load[width=SIMD_W](i) * q1_vec
+        var scores = k0_ptr.unsafe_load[width=SIMD_W](i) * q0_vec + k1_ptr.unsafe_load[width=SIMD_W](i) * q1_vec
         for j in range(SIMD_W):
             if scores[j] > best_score:
                 best_score = scores[j]
@@ -245,8 +245,14 @@ fn mem_read(ms: MemSpace, addr: Int) -> Int:
 # ─── Math helpers ────────────────────────────────────────────────
 
 @always_inline
-fn mask32(v: Int) -> Int:
+def mask32(v: Int) -> Int:
     return v & MASK32
+
+
+@always_inline
+def s32(val: Int) -> Int:
+    """Read a stored value as a signed 32-bit integer."""
+    return ((val & MASK32) ^ 0x80000000) - 0x80000000
 
 
 def trunc_div(b: Int, a: Int) -> Int:
@@ -272,18 +278,18 @@ def trunc_rem(b: Int, a: Int) -> Int:
 
 
 @always_inline
-fn to_i32(val: Int) -> Int:
+def to_i32(val: Int) -> Int:
     return val & MASK32
 
 
 @always_inline
-fn shr_u(b: Int, a: Int) -> Int:
+def shr_u(b: Int, a: Int) -> Int:
     """Logical (unsigned) right shift."""
     return to_i32(b) >> (a & 31)
 
 
 @always_inline
-fn shr_s(b: Int, a: Int) -> Int:
+def shr_s(b: Int, a: Int) -> Int:
     """Arithmetic (signed) right shift."""
     var v = to_i32(b)
     var shift = a & 31
@@ -296,7 +302,7 @@ fn shr_s(b: Int, a: Int) -> Int:
 
 
 @always_inline
-fn rotl32(b: Int, a: Int) -> Int:
+def rotl32(b: Int, a: Int) -> Int:
     var v = to_i32(b)
     var shift = a & 31
     if shift == 0:
@@ -305,7 +311,7 @@ fn rotl32(b: Int, a: Int) -> Int:
 
 
 @always_inline
-fn rotr32(b: Int, a: Int) -> Int:
+def rotr32(b: Int, a: Int) -> Int:
     var v = to_i32(b)
     var shift = a & 31
     if shift == 0:
@@ -314,7 +320,7 @@ fn rotr32(b: Int, a: Int) -> Int:
 
 
 @always_inline
-fn clz32(val: Int) -> Int:
+def clz32(val: Int) -> Int:
     var v = to_i32(val)
     if v == 0:
         return 32
@@ -337,7 +343,7 @@ fn clz32(val: Int) -> Int:
 
 
 @always_inline
-fn ctz32(val: Int) -> Int:
+def ctz32(val: Int) -> Int:
     var v = to_i32(val)
     if v == 0:
         return 32
@@ -360,7 +366,7 @@ fn ctz32(val: Int) -> Int:
 
 
 @always_inline
-fn popcnt32(val: Int) -> Int:
+def popcnt32(val: Int) -> Int:
     var v = to_i32(val)
     v = v - ((v >> 1) & 0x55555555)
     v = (v & 0x33333333) + ((v >> 2) & 0x33333333)
@@ -372,7 +378,7 @@ fn popcnt32(val: Int) -> Int:
 
 
 @always_inline
-fn _popcnt32(val: Int) -> Int:
+def _popcnt32(val: Int) -> Int:
     """Correct popcount for 32-bit value."""
     var v = to_i32(val)
     var count = 0
@@ -383,7 +389,7 @@ fn _popcnt32(val: Int) -> Int:
 
 
 @always_inline
-fn sign_extend_8(val: Int) -> Int:
+def sign_extend_8(val: Int) -> Int:
     var v = val & 0xFF
     if v >= 0x80:
         return v - 0x100
@@ -391,7 +397,7 @@ fn sign_extend_8(val: Int) -> Int:
 
 
 @always_inline
-fn sign_extend_16(val: Int) -> Int:
+def sign_extend_16(val: Int) -> Int:
     var v = val & 0xFFFF
     if v >= 0x8000:
         return v - 0x10000
@@ -415,6 +421,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
     var call_stack  = List[CallFrame]()
 
     var locals_base = 0
+    var locals_top = 0  # one past the highest local slot written
     var ip = 0
     var sp = 0
 
@@ -507,7 +514,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
                     print(OP_TRAP, 0, sp, 0)
                 return 0
             var vb = mem_read(stack_keys, sp - 1)
-            var res = mask32(trunc_div(vb, va))
+            var res = mask32(trunc_div(s32(vb), s32(va)) if op == OP_DIV_S else trunc_div(mask32(vb), mask32(va)))
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -519,7 +526,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
                     print(OP_TRAP, 0, sp, 0)
                 return 0
             var vb = mem_read(stack_keys, sp - 1)
-            var res = mask32(trunc_rem(vb, va))
+            var res = mask32(trunc_rem(s32(vb), s32(va)) if op == OP_REM_S else trunc_rem(mask32(vb), mask32(va)))
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -534,7 +541,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         elif op == OP_EQ:
             var va = mem_read(stack_keys, sp)
             var vb = mem_read(stack_keys, sp - 1)
-            var res = 1 if va == vb else 0
+            var res = 1 if mask32(va) == mask32(vb) else 0
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -542,7 +549,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         elif op == OP_NE:
             var va = mem_read(stack_keys, sp)
             var vb = mem_read(stack_keys, sp - 1)
-            var res = 1 if va != vb else 0
+            var res = 1 if mask32(va) != mask32(vb) else 0
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -550,7 +557,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         elif op == OP_LT_S or op == OP_LT_U:
             var va = mem_read(stack_keys, sp)
             var vb = mem_read(stack_keys, sp - 1)
-            var res = 1 if vb < va else 0
+            var res = 1 if (s32(vb) < s32(va) if op == OP_LT_S else mask32(vb) < mask32(va)) else 0
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -558,7 +565,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         elif op == OP_GT_S or op == OP_GT_U:
             var va = mem_read(stack_keys, sp)
             var vb = mem_read(stack_keys, sp - 1)
-            var res = 1 if vb > va else 0
+            var res = 1 if (s32(vb) > s32(va) if op == OP_GT_S else mask32(vb) > mask32(va)) else 0
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -566,7 +573,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         elif op == OP_LE_S or op == OP_LE_U:
             var va = mem_read(stack_keys, sp)
             var vb = mem_read(stack_keys, sp - 1)
-            var res = 1 if vb <= va else 0
+            var res = 1 if (s32(vb) <= s32(va) if op == OP_LE_S else mask32(vb) <= mask32(va)) else 0
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -574,7 +581,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         elif op == OP_GE_S or op == OP_GE_U:
             var va = mem_read(stack_keys, sp)
             var vb = mem_read(stack_keys, sp - 1)
-            var res = 1 if vb >= va else 0
+            var res = 1 if (s32(vb) >= s32(va) if op == OP_GE_S else mask32(vb) >= mask32(va)) else 0
             sp -= 1
             mem_write_compact(stack_keys, sp, res)
             top = res
@@ -665,7 +672,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
 
         elif op == OP_ABS:
             var va = mem_read(stack_keys, sp)
-            var res = -va if va < 0 else va
+            var res = mask32(abs(s32(va)))
             mem_write_compact(stack_keys, sp, res)
             top = res
 
@@ -697,12 +704,14 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
             sp -= 1
             var actual_idx = locals_base + arg
             mem_write(locals_keys, actual_idx, v)
+            locals_top = max(locals_top, actual_idx + 1)
             top = mem_read(stack_keys, sp) if sp > 0 else 0
 
         elif op == OP_LOCAL_TEE:
             var v = mem_read(stack_keys, sp)
             var actual_idx = locals_base + arg
             mem_write(locals_keys, actual_idx, v)
+            locals_top = max(locals_top, actual_idx + 1)
             top = v
 
         # ── Linear memory ────────────────────────────────────────
@@ -760,7 +769,7 @@ def execute(prog_ops: List[Int], prog_args: List[Int], verbose: Bool = True, max
         # ── Function calls ───────────────────────────────────────
         elif op == OP_CALL:
             call_stack.append(CallFrame(ip + 1, sp, locals_base))
-            locals_base = len(locals_keys.k0s)
+            locals_base = locals_top
             top = mem_read(stack_keys, sp) if sp > 0 else 0
             next_ip = arg
 
@@ -854,13 +863,13 @@ def main() raises:
     var i = 0
     while i < len(tokens):
         var tok = tokens[i]
-        if len(tok) == 0:
+        if tok.byte_length() == 0:
             i += 1
             continue
         var op = atol(tok)
         i += 1
         var arg = 0
-        if i < len(tokens) and len(tokens[i]) > 0:
+        if i < len(tokens) and tokens[i].byte_length() > 0:
             arg = atol(tokens[i])
             i += 1
         prog_ops.append(op)

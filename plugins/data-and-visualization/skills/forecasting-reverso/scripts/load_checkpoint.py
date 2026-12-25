@@ -25,6 +25,20 @@ TORCH_DTYPE_MAP = {
     "torch.bool": np.bool_,
 }
 
+# Legacy storage class names found in the pickle stream
+STORAGE_DTYPES = {
+    "FloatStorage": "torch.float32",
+    "DoubleStorage": "torch.float64",
+    "HalfStorage": "torch.float16",
+    "BFloat16Storage": "torch.bfloat16",
+    "IntStorage": "torch.int32",
+    "LongStorage": "torch.int64",
+    "ShortStorage": "torch.int16",
+    "CharStorage": "torch.int8",
+    "ByteStorage": "torch.uint8",
+    "BoolStorage": "torch.bool",
+}
+
 TORCH_DTYPE_SIZES = {
     "torch.float32": 4,
     "torch.float64": 8,
@@ -69,18 +83,8 @@ class TorchUnpickler(pickle.Unpickler):
         if module == "torch._utils" and name == "_rebuild_tensor_v2":
             return self._rebuild_tensor_v2
 
-        if module == "torch" and name == "BFloat16Storage":
-            return lambda *a, **kw: self._make_storage("torch.bfloat16", *a, **kw)
-        if module == "torch" and name == "FloatStorage":
-            return lambda *a, **kw: self._make_storage("torch.float32", *a, **kw)
-        if module == "torch" and name == "HalfStorage":
-            return lambda *a, **kw: self._make_storage("torch.float16", *a, **kw)
-        if module == "torch" and name == "DoubleStorage":
-            return lambda *a, **kw: self._make_storage("torch.float64", *a, **kw)
-        if module == "torch" and name == "LongStorage":
-            return lambda *a, **kw: self._make_storage("torch.int64", *a, **kw)
-        if module == "torch" and name == "IntStorage":
-            return lambda *a, **kw: self._make_storage("torch.int32", *a, **kw)
+        if module == "torch" and name in STORAGE_DTYPES:
+            return STORAGE_DTYPES[name]
 
         # Handle _rebuild_tensor_v3 if present
         if module == "torch._utils" and name == "_rebuild_tensor_v3":
@@ -106,7 +110,10 @@ class TorchUnpickler(pickle.Unpickler):
             data_path = f"{self.archive_prefix}/data/{key}"
             raw_data = self.zip_file.read(data_path)
             # Determine dtype from the storage type
-            dtype_str = self._infer_dtype(storage_type_fn, raw_data, numel)
+            if isinstance(storage_type_fn, str):
+                dtype_str = storage_type_fn
+            else:
+                dtype_str = self._infer_dtype(storage_type_fn, raw_data, numel)
             return _FakeTypedStorage(dtype_str, raw_data)
         return None
 
@@ -142,27 +149,14 @@ class TorchUnpickler(pickle.Unpickler):
             return np.zeros(size, dtype=np.float32)
 
         arr = storage.to_numpy()
-        # Apply offset and shape
-        total = 1
-        for s in size:
-            total *= s
-        start = storage_offset
-        flat = arr[start : start + total]
 
-        # Check if stride is contiguous
-        if len(size) > 0:
-            expected_stride = []
-            s = 1
-            for dim in reversed(size):
-                expected_stride.insert(0, s)
-                s *= dim
-            if list(stride) == expected_stride:
-                return flat.reshape(size).copy()
-            else:
-                # Non-contiguous: use stride tricks then copy
-                return flat.reshape(size).copy()  # simplified
-
-        return flat.reshape(size).copy()
+        # Transposed and sliced views are non-contiguous: honour the stride
+        itemsize = arr.dtype.itemsize
+        return np.lib.stride_tricks.as_strided(
+            arr[storage_offset:],
+            shape=tuple(size),
+            strides=tuple(st * itemsize for st in stride),
+        ).copy()
 
 
 def load_checkpoint(path: str) -> dict:
@@ -223,6 +217,8 @@ if __name__ == "__main__":
     if "--save" in sys.argv:
         idx = sys.argv.index("--save")
         out_path = sys.argv[idx + 1]
+        if not out_path.endswith(".npz"):
+            out_path += ".npz"  # np.savez appends it
         np.savez_compressed(out_path, **data)
         import os
         print(f"\nSaved to {out_path} ({os.path.getsize(out_path)/1024:.1f} KB)")

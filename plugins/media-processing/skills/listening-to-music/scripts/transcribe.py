@@ -131,6 +131,8 @@ if not bpm:
     tempo, _ = librosa.beat.beat_track(y=y, sr=sr)
     bpm = float(np.atleast_1d(tempo)[0])
     print(f"tempo guess {bpm:.1f} BPM (pass --bpm to override)")
+if bpm <= 0:
+    raise SystemExit(f"no tempo found in {a.wav} (silent take?); pass --bpm")
 bar = a.beats * 60 / bpm
 onsets = librosa.onset.onset_detect(
     y=y, sr=sr, hop_length=hop, units="time", backtrack=True

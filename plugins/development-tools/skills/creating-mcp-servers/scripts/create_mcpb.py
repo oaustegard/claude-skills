@@ -64,6 +64,7 @@ def extract_dependencies(requirements_file: Path) -> list[str]:
     deps = []
     for line in requirements_file.read_text().splitlines():
         line = line.strip()
+        line = re.sub(r'\s+#.*$', '', line)  # inline comment
         if line and not line.startswith('#'):
             deps.append(line)
     return deps
@@ -160,52 +161,44 @@ def create_bundle(
         'node_modules',
     ]
     
-    exclude_patterns = (exclude_patterns or []) + default_excludes
-    
+    import fnmatch
+
     def should_exclude(path: Path) -> bool:
-        """Check if path matches exclusion patterns."""
-        import fnmatch
-        for pattern in exclude_patterns:
-            if fnmatch.fnmatch(str(path), f"*{pattern}*"):
-                return True
-        return False
-    
+        """Check if path matches exclusion patterns.
+
+        Only the part below the working directory counts. The default
+        exclusions match whole file or directory names.
+        """
+        rel = path.relative_to(Path.cwd())
+        if any(fnmatch.fnmatch(part, pat) for part in rel.parts for pat in default_excludes):
+            return True
+        return any(fnmatch.fnmatch(str(rel), f"*{pat}*") for pat in exclude_patterns or [])
+
+    # arcname -> source; one entry per name. Collected before the ZIP is opened
+    # so that a bad --include leaves no half-made bundle behind.
+    files: dict[str, Path] = {server_path.name: server_path}
+
+    # requirements.txt, README and LICENSE from the server's directory
+    for extra in ('requirements.txt', 'README.md', 'LICENSE'):
+        path = server_path.parent / extra
+        if path.exists():
+            files.setdefault(extra, path)
+
+    for pattern in include_files or []:
+        matches = list(Path.cwd().glob(pattern))
+        if not matches:
+            sys.exit(f"❌ --include matched nothing: {pattern}")
+        for match in matches:
+            for path in (match.rglob('*') if match.is_dir() else [match]):
+                if path.is_file() and path.resolve() != output_path.resolve() and not should_exclude(path):
+                    # Preserve directory structure
+                    files.setdefault(path.relative_to(Path.cwd()).as_posix(), path)
+
     with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED) as zf:
-        # Add manifest
-        zf.writestr('mcpb.json', json.dumps(manifest, indent=2))
-        
-        # Add server file
-        zf.write(server_path, server_path.name)
-        
-        # Add requirements.txt if exists
-        req_file = server_path.parent / 'requirements.txt'
-        if req_file.exists():
-            zf.write(req_file, 'requirements.txt')
-        
-        # Add README if exists
-        readme = server_path.parent / 'README.md'
-        if readme.exists():
-            zf.write(readme, 'README.md')
-        
-        # Add LICENSE if exists
-        license_file = server_path.parent / 'LICENSE'
-        if license_file.exists():
-            zf.write(license_file, 'LICENSE')
-        
-        # Add explicitly included files
-        if include_files:
-            for pattern in include_files:
-                for path in Path.cwd().glob(pattern):
-                    if path.is_file() and not should_exclude(path):
-                        # Preserve directory structure
-                        arcname = str(path.relative_to(Path.cwd()))
-                        zf.write(path, arcname)
-                    elif path.is_dir():
-                        # Add directory recursively
-                        for subpath in path.rglob('*'):
-                            if subpath.is_file() and not should_exclude(subpath):
-                                arcname = str(subpath.relative_to(Path.cwd()))
-                                zf.write(subpath, arcname)
+        files.pop('manifest.json', None)  # the generated manifest wins
+        zf.writestr('manifest.json', json.dumps(manifest, indent=2))
+        for arcname, path in files.items():
+            zf.write(path, arcname)
 
 def validate_bundle(bundle_path: Path) -> bool:
     """Validate MCPB bundle structure."""
@@ -214,12 +207,12 @@ def validate_bundle(bundle_path: Path) -> bool:
             names = zf.namelist()
             
             # Check required files
-            if 'mcpb.json' not in names:
-                print("❌ Missing mcpb.json manifest")
+            if 'manifest.json' not in names:
+                print("❌ Missing manifest.json")
                 return False
             
             # Validate manifest
-            manifest = json.loads(zf.read('mcpb.json'))
+            manifest = json.loads(zf.read('manifest.json'))
             
             # Required fields
             required = ['manifest_version', 'name', 'version', 'server']

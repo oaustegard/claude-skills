@@ -2,7 +2,7 @@
 name: capturing-browser-logs
 description: "Gets runtime evidence from a web page the agent cannot run itself, using Agent Log, a script that records console calls, errors, fetch/XHR traffic and the events and DOM changes of elements the user picks. Use when debugging a page, web app, browser game or bookmarklet that misbehaves on the user's device, when the user says 'it doesn't work' about a page and you need to see what happened, when you want to add console.log instrumentation and read it back, when you need to see what happens on a specific button, field or element, or when the user hands you an OTLP JSON log export or a file named agent-log-*.json."
 metadata:
-  version: 0.2.3
+  version: 0.2.4
 ---
 
 # Capturing browser logs
@@ -74,6 +74,8 @@ def value(v):
     if "kvlistValue" in v: return attrs(v["kvlistValue"].get("values"))
     return v.get("bytesValue")
 
+def text_of(v): return str(v).lower() if isinstance(v, bool) else str(v)  # true/false, as in the export
+
 def attrs(lst): return {a["key"]: value(a.get("value")) for a in lst or []}
 
 def loads(doc):
@@ -114,7 +116,7 @@ def main():
             if a.event and not any(r["event"].startswith(e) for e in a.event): continue
             text = f"{r['body']} {json.dumps(r['attrs'], default=str)}"
             if a.grep and a.grep.lower() not in text.lower(): continue
-            if any(str(r["attrs"].get(k)) != v for k, v in (x.split("=", 1) for x in a.attr)): continue
+            if any(text_of(r["attrs"].get(k)) != v for k, v in (x.split("=", 1) for x in a.attr)): continue
             out.append(r)
     for r in out[-a.tail:] if a.tail else out:
         if a.jsonl: print(json.dumps({k: v for k, v in r.items() if k != "sevn"}, default=str))

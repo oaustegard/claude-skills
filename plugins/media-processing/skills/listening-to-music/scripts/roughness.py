@@ -53,6 +53,8 @@ def track(path, band=(60, 4000), n_fft=8192, hop=2048, peaks=24):
 
 def stats(r):
     r = r[~np.isnan(r)]
+    if not len(r):  # silent take
+        return np.nan, np.nan
     return np.median(r), np.percentile(r, 90)
 
 

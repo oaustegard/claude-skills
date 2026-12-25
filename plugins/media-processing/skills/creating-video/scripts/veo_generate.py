@@ -72,6 +72,8 @@ def _req(method, url, hdr, tries=4, **kw):
         try:
             r = requests.request(method, url, headers=hdr, timeout=kw.pop("timeout", 120), **kw)
             if r.status_code >= 500 or r.status_code == 429:
+                if r.status_code == 429 and i == tries - 1:
+                    return r  # the caller waits for a free slot
                 raise RuntimeError(f"HTTP {r.status_code}: {(r.text or '')[:120]}")
             return r
         except Exception:
@@ -192,7 +194,6 @@ def _main():
     if not a.prompts:
         ap.error("provide a prompts JSON file or --list")
     prompts = json.loads(Path(a.prompts).read_text())
-    logf = open(Path(a.out) / "generate.log", "a") if Path(a.out).exists() or True else None
     Path(a.out).mkdir(parents=True, exist_ok=True)
     logf = open(Path(a.out) / "generate.log", "a")
 
