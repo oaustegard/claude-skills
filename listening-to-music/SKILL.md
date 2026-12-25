@@ -2,7 +2,7 @@
 name: listening-to-music
 description: "Judges generated music by measuring and reading it: renders Strudel or a Web Audio page in headless Chromium and reads spectrograms, pitch lines, chroma and roughness meters, or transcribes a melody or score (MusicXML, MIDI, ABC) into notes. Use for 'does it sound better', 'clashing chords', 'render and check', 'reproduce this track', 'sheet music', 'transcribe'. Writing Strudel code goes to strudeling."
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Listening to music

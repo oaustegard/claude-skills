@@ -424,13 +424,13 @@ def make_compare_binary(op, a, b):
         OP_EQ:   lambda va, vb: vb == va,
         OP_NE:   lambda va, vb: vb != va,
         OP_LT_S: lambda va, vb: vb < va,
-        OP_LT_U: lambda va, vb: vb < va,
+        OP_LT_U: lambda va, vb: _to_i32(vb) < _to_i32(va),
         OP_GT_S: lambda va, vb: vb > va,
-        OP_GT_U: lambda va, vb: vb > va,
+        OP_GT_U: lambda va, vb: _to_i32(vb) > _to_i32(va),
         OP_LE_S: lambda va, vb: vb <= va,
-        OP_LE_U: lambda va, vb: vb <= va,
+        OP_LE_U: lambda va, vb: _to_i32(vb) <= _to_i32(va),
         OP_GE_S: lambda va, vb: vb >= va,
-        OP_GE_U: lambda va, vb: vb >= va,
+        OP_GE_U: lambda va, vb: _to_i32(vb) >= _to_i32(va),
     }
     expected = 1 if CMP_SEMANTICS[op](b, a) else 0
     return [

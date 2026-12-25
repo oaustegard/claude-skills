@@ -63,7 +63,7 @@ a = ap.parse_args()
 d = load(a.events)
 bpm = a.bpm or d.get("bpm") or 100
 beats = d.get("beats", 4)
-grid = a.grid or beats * 4
+grid = a.grid or round(beats * 4)
 lo, hi = (
     (1, int(-(-d["cycles"] // 1)))
     if not a.bars
