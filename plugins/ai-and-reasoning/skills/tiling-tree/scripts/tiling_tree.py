@@ -188,12 +188,15 @@ def build_tree(problem: str, max_depth: int = 2) -> Node:
                     definition=b.get("leaf_idea") or b["definition"],
                     parent_id=node.id,
                     depth=node.depth + 1,
-                    is_leaf=b.get("is_leaf", node.depth + 1 >= max_depth),
+                    is_leaf=b.get("is_leaf", False) or node.depth + 1 >= max_depth,
                     exclusions=b.get("exclusions", ""),
                 )
                 node.children.append(child)
                 if not child.is_leaf:
                     next_frontier.append(child)
+
+            if not node.children:
+                node.is_leaf = True
 
         frontier = next_frontier
 
@@ -213,7 +216,7 @@ def evaluate_leaves(leaves: list, criteria: list[str]) -> None:
             prompt=_evaluator_prompt(leaves, criteria),
             system=EVALUATOR_SYSTEM,
             model="claude-sonnet-5-6",
-            max_tokens=4096,
+            max_tokens=max(4096, 150 * len(leaves)),
             temperature=0.8,
         )
         data = parse_json_response(raw)
@@ -314,7 +317,8 @@ def main():
     print("\n" + render_tree(root))
 
     md = render_markdown(root, args.problem, criteria)
-    with open(args.output, "w") as f:
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
         f.write(md)
     print(f"\n  Saved: {args.output}")
 

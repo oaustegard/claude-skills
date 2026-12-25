@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -97,7 +99,7 @@ def _session_id() -> str:
             return sid
     projects = Path.home() / ".claude" / "projects"
     if projects.is_dir():
-        encoded = "-" + str(Path.cwd().resolve()).replace("/", "-")
+        encoded = re.sub(r"[^A-Za-z0-9]", "-", str(Path.cwd().resolve()))
         proj = projects / encoded
         if proj.is_dir():
             jsonls = sorted(proj.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)
@@ -190,7 +192,7 @@ def cmd_fetch() -> int:
     fetched: list[tuple[Path, int]] = []
     for f in files:
         rel = f["filename"]
-        raw_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{rel}"
+        raw_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{urllib.parse.quote(rel)}"
         req = urllib.request.Request(raw_url)
         req.add_header("Authorization", f"token {_token()}")
         with urllib.request.urlopen(req) as r:

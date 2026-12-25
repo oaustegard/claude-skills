@@ -2,7 +2,7 @@
 name: semantic-grep
 description: "Semantic search over text files or strings with Gemini embeddings through the Cloudflare AI Gateway, for conceptual matches keyword grep misses: 'sessions discussing regulatory constraints', 'code about retry logic', 'notes about burnout even without the word'. Not when an exact string or regex is wanted: grep is faster and more precise there."
 metadata:
-  version: 0.2.3
+  version: 0.2.4
 ---
 
 # Semantic Grep

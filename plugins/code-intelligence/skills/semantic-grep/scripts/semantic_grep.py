@@ -238,8 +238,11 @@ def chunk_text(text: str, *, path: str = "<stdin>",
                granularity: Granularity = "paragraph") -> list[Chunk]:
     """Split text into chunks with source line numbers preserved."""
     chunks: list[Chunk] = []
+    # Split on newlines only, as grep does: splitlines() also breaks on form feed
+    # and U+2028, which shifts every later line number.
+    lines = text.split("\n")
     if granularity == "line":
-        for i, line in enumerate(text.splitlines(), start=1):
+        for i, line in enumerate(lines, start=1):
             s = line.strip()
             if s:
                 chunks.append(Chunk(path=path, line=i, text=s))
@@ -248,7 +251,7 @@ def chunk_text(text: str, *, path: str = "<stdin>",
     # paragraph: split on blank lines, track the starting line of each paragraph
     cur_lines: list[str] = []
     cur_start: int | None = None
-    for i, line in enumerate(text.splitlines(), start=1):
+    for i, line in enumerate(lines, start=1):
         if line.strip() == "":
             if cur_lines:
                 chunks.append(Chunk(path=path, line=cur_start,
@@ -319,7 +322,7 @@ def semantic_grep(query: str, corpus: str | Path | list[Chunk], *,
         chunks = corpus
     else:
         chunks = load_corpus(corpus, include=include, granularity=granularity)
-    if not chunks:
+    if not chunks or (top_k is not None and top_k <= 0):
         return []
 
     q_task: TaskType = "CODE_RETRIEVAL_QUERY" if task == "code" else "RETRIEVAL_QUERY"

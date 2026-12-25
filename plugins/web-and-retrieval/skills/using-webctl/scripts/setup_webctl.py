@@ -78,6 +78,7 @@ def main():
     else:
         print("    WARNING: Could not find expected code block to patch")
         print("    Manual patching may be required - see SKILL.md")
+        return 1
     
     print("\n✓ Setup complete!")
     print("\nTest with:")
