@@ -37,6 +37,7 @@ Detail levels (tree overview rows show per-file symbol lists with line ranges):
 
 import argparse
 import os
+import posixpath
 import sys
 
 if sys.version_info < (3, 10):
@@ -91,12 +92,19 @@ FORMATTERS = {
 }
 
 
+def normalize_dir(path: str) -> str:
+    """Turn '.', './x' and 'x/' into the form used by cached relative paths."""
+    path = posixpath.normpath(path).strip('/') if path else ''
+    return '' if path == '.' else path
+
+
 def tree_overview(cache, depth, detail, scope_path=''):
     """Progressive-disclosure tree overview with depth/detail control."""
     if not cache.root:
         return "No codebase scanned."
 
     fmt = FORMATTERS[detail]
+    scope_path = normalize_dir(scope_path)
 
     # Collect directory stats
     dir_entries = {}  # dirpath -> {files: [...], subdirs: set()}
@@ -242,7 +250,7 @@ def run_query(cache, query_str, detail='normal'):
         parts = args.split(':')
         pattern = parts[0]
         kind = parts[1] if len(parts) > 1 and parts[1] else None
-        limit = int(parts[2]) if len(parts) > 2 else 20
+        limit = int(parts[2]) if len(parts) > 2 and parts[2] else 20
         results = cache.find_symbol(pattern, kind=kind, limit=limit)
         if not results:
             return f"No symbols matching '{pattern}'"
@@ -268,9 +276,13 @@ def run_query(cache, query_str, detail='normal'):
         parts = args.split(':', 1)
         symbol_name = parts[0]
         file_filter = parts[1] if len(parts) > 1 else None
-        results = cache.find_symbol(symbol_name, limit=5)
         if file_filter:
-            results = [s for s in results if file_filter in s.file]
+            # Filter every match by file before any limit applies.
+            results = cache.find_symbol(symbol_name, limit=None)
+            files = set(cache.match_files(file_filter))
+            results = [s for s in results if s.file in files]
+        else:
+            results = cache.find_symbol(symbol_name, limit=5)
         if not results:
             return f"Symbol '{symbol_name}' not found"
         sym = max(results, key=lambda s: s.end_line - s.line)
@@ -282,9 +294,11 @@ def run_query(cache, query_str, detail='normal'):
 
     elif cmd == 'refs':
         # refs:SYMBOL[:LIMIT]
-        parts = args.split(':', 1)
-        symbol_name = parts[0]
-        limit = int(parts[1]) if len(parts) > 1 else 20
+        # Only a trailing number is a limit; 'Foo::new' is all symbol.
+        symbol_name, limit = args, 20
+        head, sep, tail = args.rpartition(':')
+        if sep and tail.isdigit():
+            symbol_name, limit = head, int(tail)
         refs = cache.references(symbol_name, limit=limit)
         if not refs:
             return f"No references to '{symbol_name}'"
@@ -300,7 +314,7 @@ def run_query(cache, query_str, detail='normal'):
         return f"Imports in {args}:\n  " + '\n  '.join(imps)
 
     elif cmd == 'dir':
-        return cache.dir_overview(args)
+        return cache.dir_overview(normalize_dir(args))
 
     else:
         return f"Unknown command: {cmd}\nAvailable: find, symbols, source, refs, imports, dir"
@@ -340,11 +354,14 @@ def main():
         print("ERROR: tree-sitting engine not found.", file=sys.stderr)
         sys.exit(1)
 
-    from engine import CodeCache
+    from engine import DEFAULT_SKIP, CodeCache
+
+    if not os.path.isdir(args.repo):
+        sys.exit(f"ERROR: {args.repo} is not a directory")
 
     # Scan
     cache = CodeCache()
-    skip = set(args.skip.split(',')) if args.skip else None
+    skip = DEFAULT_SKIP | set(args.skip.split(',')) if args.skip else None
     t0 = time.perf_counter()
     use_cache = not args.no_cache
     rebuild_cache = args.rebuild_cache

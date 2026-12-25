@@ -2,6 +2,12 @@
 
 All notable changes to the `tree-sitting` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.10.4] - 2026-12-25
+
+### Other
+
+- Fix 8 tree-sitting query and extraction bugs (0.10.4)
+
 ## [0.10.3] - 2026-12-20
 
 ### Other
