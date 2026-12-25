@@ -41,7 +41,7 @@ DOC_EXTS = {'.md', '.rst', '.txt', '.adoc'}
 
 # Test path heuristics — these refs matter for "what tests exercise this?"
 TEST_PATH_PATTERNS = re.compile(r'(^|/)(tests?|__tests__|spec|specs)(/|$)', re.IGNORECASE)
-TEST_FILE_PATTERN = re.compile(r'(^|/)(test_|_test\.|\.test\.|\.spec\.)', re.IGNORECASE)
+TEST_FILE_PATTERN = re.compile(r'(^|/)test_|(_test|\.test|\.spec)\.[^/]*$', re.IGNORECASE)
 
 
 def find_skill(name: str) -> Path | None:

@@ -21,8 +21,17 @@ Output: structured markdown to stdout, suitable as LLM prompt input.
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path
+
+
+# Whole words only: "latest", "contest" and "inspect" are not tests or specs.
+_TEST_PATH = re.compile(r'(?i:(^|[/_.-])(tests?|specs?|__tests__|testing)([/_.-]|$))|(Tests?|Spec)\.\w+$')
+
+
+def is_test_path(relpath: str) -> bool:
+    return bool(_TEST_PATH.search(relpath))
 
 
 def find_skill(name: str) -> Path | None:
@@ -93,7 +102,7 @@ def classify_symbols(cache, area_prefix=None) -> dict:
             continue
         if entry.lang == 'markdown':
             continue
-        is_test_file = any(p in relpath.lower() for p in ('test', 'spec', '__tests__'))
+        is_test_file = is_test_path(relpath)
         for sym in entry.symbols:
             name_lower = sym.name.lower()
 
@@ -138,7 +147,7 @@ def identify_key_files(cache, source_budget: int, area_prefix=None, repo_path=No
     for relpath, entry in cache.files.items():
         if area_prefix and not relpath.startswith(area_prefix):
             continue
-        if any(p in relpath.lower() for p in ('test', 'spec', '__tests__', 'vendor', 'node_modules')):
+        if is_test_path(relpath) or any(p in relpath.lower() for p in ('vendor', 'node_modules')):
             continue
         if entry.lang in ('json', 'yaml', 'toml', 'css', 'html', 'markdown'):
             continue
@@ -186,7 +195,7 @@ def compute_complexity(cache, area_prefix=None) -> dict:
             continue
         if entry.lang in ('json', 'yaml', 'toml', 'css', 'html', 'markdown'):
             continue
-        if any(p in relpath.lower() for p in ('test', 'spec', '__tests__', 'vendor')):
+        if is_test_path(relpath) or 'vendor' in relpath.lower():
             continue
 
         file_count += 1

@@ -8,7 +8,7 @@ description: >-
   "recreate this setup somewhere else". Operates on the Claude.ai workspace
   you are talking in, and reads nothing from disk.
 metadata:
-  version: 1.3.0
+  version: 1.3.1
 ---
 
 # Cloning Project
@@ -60,6 +60,7 @@ ls -lh /mnt/user-data/uploads/
 
 If knowledge files exist, copy them to the working directory for bundling:
 ```bash
+mkdir -p /home/claude/project-export
 cp /mnt/user-data/uploads/* /home/claude/project-export/
 ```
 

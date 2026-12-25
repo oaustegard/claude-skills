@@ -61,13 +61,18 @@ def _parse_meta(path: pathlib.Path) -> tuple[str | None, str | None]:
         name = name_match.group(1).strip()
 
     desc = None
+    # The key's own line, then every indented or blank line that continues it.
     desc_match = re.search(
-        r"^description:\s*(.+?)(?=^\S|^\s*$)",
+        r"^description:[ \t]*(.*(?:\n(?:[ \t]+.*|[ \t]*$))*)",
         frontmatter,
-        re.MULTILINE | re.DOTALL,
+        re.MULTILINE,
     )
     if desc_match:
-        desc = " ".join(desc_match.group(1).split())
+        value = re.sub(r"\A[>|][+-]?\d*\s", "", desc_match.group(1))
+        value = " ".join(value.split())
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        desc = value or None
 
     return name, desc
 

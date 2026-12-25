@@ -9,7 +9,7 @@ description: >-
   or needs to understand a codebase's purpose before modifying it. Complements
   tree-sitting (structural) with semantic (why/what-for) layer.
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Featuring
