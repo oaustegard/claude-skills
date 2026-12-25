@@ -9,7 +9,7 @@ import math
 import os
 from collections import Counter
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 OUT_DIR = "/home/claude"
 
@@ -18,7 +18,12 @@ def _out(name):
     return os.path.join(OUT_DIR, f"see_{name}.png")
 
 def _load(path):
-    return Image.open(path).convert('RGB')
+    """Open as RGB, upright per EXIF, with transparency shown on mid-gray."""
+    img = ImageOps.exif_transpose(Image.open(path))
+    if 'A' in img.getbands() or 'transparency' in img.info:
+        backdrop = Image.new('RGBA', img.size, (128, 128, 128, 255))
+        img = Image.alpha_composite(backdrop, img.convert('RGBA'))
+    return img.convert('RGB')
 
 def _font(size=11):
     try:
@@ -83,6 +88,8 @@ def sample(path, points, radius=3):
     results = []
     
     for px, py in points:
+        if not (0 <= px < W and 0 <= py < H):
+            raise ValueError(f"point ({px},{py}) is outside the {W}x{H} image")
         if radius == 0:
             r, g, b = img.getpixel((px, py))
         else:
@@ -92,12 +99,9 @@ def sample(path, points, radius=3):
                     nx, ny = px + dx, py + dy
                     if 0 <= nx < W and 0 <= ny < H:
                         pixels.append(img.getpixel((nx, ny)))
-            if pixels:
-                r = sum(p[0] for p in pixels) // len(pixels)
-                g = sum(p[1] for p in pixels) // len(pixels)
-                b = sum(p[2] for p in pixels) // len(pixels)
-            else:
-                r, g, b = 0, 0, 0
+            r = sum(p[0] for p in pixels) // len(pixels)
+            g = sum(p[1] for p in pixels) // len(pixels)
+            b = sum(p[2] for p in pixels) // len(pixels)
         
         results.append({
             'x': px, 'y': py,
