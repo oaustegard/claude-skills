@@ -261,7 +261,8 @@ def _discover_from_code(codebase: Path, base_url: str) -> list[PageInfo]:
     seen = set()
 
     for ref in discover_html_files(codebase):
-        if ref in SKIP_PATTERNS:
+        parts = Path(ref).parts
+        if Path(ref).name in SKIP_PATTERNS or any(p in SKIP_DIRS for p in parts):
             continue
         path = "/" + ref
         norm = path.rstrip("/") or "/"

@@ -143,7 +143,8 @@ def _detect_font_profile(pdf):
             sz = round(c['size'], 1)
             size_counts[sz] = size_counts.get(sz, 0) + 1
 
-    body_size = max(size_counts, key=size_counts.get)
+    # A PDF with no text layer (blank or scanned) has nothing to count.
+    body_size = max(size_counts, key=size_counts.get, default=10.0)
     heading_sizes = sorted([s for s in size_counts if s > body_size * 1.1], reverse=True)
 
     return {
@@ -281,12 +282,21 @@ def parse_structure(pdf_path: str) -> tuple[list[Section], dict]:
             title=h['text'],
             level=h['level'],
             page_start=h['page'],
-            page_end=page_end if next_h and next_h['page'] > h['page'] else h['page'],
+            page_end=page_end,
             text=section_text,
             equations=equations,
             figures=figures,
             tables=tables,
         ))
+
+    # Ids key the semantic results, so they must be unique.
+    seen = set()
+    for s in sections:
+        base = s.id or 'section'
+        s.id, n = base, 2
+        while s.id in seen:
+            s.id, n = f"{base}-{n}", n + 1
+        seen.add(s.id)
 
     for s in sections:
         if s.level == 0:
@@ -552,7 +562,7 @@ def generate_anchors(sections: list[Section], semantics: dict) -> list[dict]:
 
 
 def generate_usage_snippet(stem: str, out_dir: str, metadata: dict,
-                           semantics: dict) -> str:
+                           semantics: dict, pdf_path: str | None = None) -> str:
     """Generate a snippet for CLAUDE.md / project instructions.
 
     This is the glue between the map and the agent's instruction file.
@@ -566,11 +576,12 @@ def generate_usage_snippet(stem: str, out_dir: str, metadata: dict,
 
     # Use out_dir as the relative path prefix
     rel = out_dir.rstrip('/')
+    source = pdf_path or f"{rel}/{stem}.pdf"
 
     lines = [
         f"## Reference: {title}",
         "",
-        f"Source document: `{rel}/{stem}.pdf` ({pages} pages)",
+        f"Source document: `{source}` ({pages} pages)",
         "",
         "### How to use the document map",
         "",
@@ -580,7 +591,7 @@ def generate_usage_snippet(stem: str, out_dir: str, metadata: dict,
         f"2. **`{rel}/{stem}_MAP.md`** — machine-generated section map with typed",
         "   claims, symbol definitions, and dependencies. Read this for any question",
         "   about what the document says. Replaces reading the raw PDF in most cases.",
-        f"3. **`{rel}/{stem}.pdf`** — the original. Read only when you need exact",
+        f"3. **`{source}`** — the original. Read only when you need exact",
         "   wording, figures, or proofs.",
         "",
     ]
@@ -686,23 +697,24 @@ def main():
     print(f"Generating outputs in {out_dir}/", file=sys.stderr)
 
     map_content = generate_map(sections, semantics, metadata)
-    map_path.write_text(map_content)
+    map_path.write_text(map_content, encoding='utf-8')
     print(f"  ✓ {map_path} ({len(map_content):,} chars)", file=sys.stderr)
 
     if semantics:
         symbols = generate_symbols(semantics)
-        symbols_path.write_text(json.dumps(symbols, indent=2))
+        symbols_path.write_text(json.dumps(symbols, indent=2), encoding='utf-8')
         print(f"  ✓ {symbols_path} ({len(symbols)} symbols)", file=sys.stderr)
 
         anchors = generate_anchors(sections, semantics)
-        anchors_path.write_text(json.dumps(anchors, indent=2))
+        anchors_path.write_text(json.dumps(anchors, indent=2), encoding='utf-8')
         print(f"  ✓ {anchors_path} ({len(anchors)} claims)", file=sys.stderr)
 
     # Pass 4: Usage snippet for CLAUDE.md / project instructions
     if not args.no_usage_snippet:
         snippet_path = out_dir / f"{stem}_USAGE.md"
-        snippet = generate_usage_snippet(stem, str(args.out), metadata, semantics)
-        snippet_path.write_text(snippet)
+        snippet = generate_usage_snippet(stem, str(args.out), metadata, semantics,
+                                         pdf_path)
+        snippet_path.write_text(snippet, encoding='utf-8')
         print(f"  ✓ {snippet_path} (paste into CLAUDE.md or project instructions)",
               file=sys.stderr)
 
