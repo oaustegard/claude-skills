@@ -17,12 +17,13 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 
 # Format families. Membership decides which engine owns a target extension.
 DOC_TEXT = {  # pandoc's wheelhouse: markup <-> markup
     "md", "markdown", "rst", "html", "htm", "tex", "latex", "org",
     "rtf", "epub", "textile", "asciidoc", "adoc", "docbook", "man",
-    "ipynb", "json", "opml", "mediawiki", "typ", "typst", "csv", "tsv",
+    "ipynb", "json", "opml", "mediawiki", "typ", "typst", "csv", "tsv", "jira",
 }
 DOC_OFFICE = {"docx", "pptx", "xlsx", "odt", "ods", "odp", "doc", "ppt", "xls"}
 IMAGE = {"png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff", "tif", "ico",
@@ -71,6 +72,13 @@ def choose(src_ext, dst_ext):
         # and cannot read xls/ppt/doc legacy at all. LibreOffice owns Office.
         # Exception: text-markup -> docx/odt/pptx is pandoc's job and is better.
         if sf == "text" and df == "office":
+            # pandoc writes only these Office formats; for any other extension
+            # it either errors or silently writes HTML.
+            if dst_ext not in ("docx", "pptx", "odt"):
+                if src_ext in ("csv", "tsv", "html", "htm", "rtf"):
+                    return "libreoffice", f".{src_ext} to .{dst_ext}: LibreOffice"
+                return None, (f"no direct route .{src_ext} -> .{dst_ext}; "
+                              "convert to .docx first")
             return "pandoc", f"markup .{src_ext} to Office .{dst_ext}: pandoc"
         if sf == "office" and df == "text":
             # docx -> md etc: pandoc reads docx/odt well.
@@ -113,20 +121,24 @@ def build_cmd(engine, inp, out, extra):
     raise ValueError(engine)
 
 
-def run(cmd, engine, out):
+def run(cmd, engine, inp, out):
     # LibreOffice ignores the exact output filename (uses input stem). Handle rename.
     if engine == "libreoffice":
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-        if r.returncode != 0:
-            sys.stderr.write(r.stderr)
-            return 3
-        produced = os.path.join(
-            os.path.dirname(os.path.abspath(out)) or ".",
-            os.path.splitext(os.path.basename(cmd[-1]))[0] + "." + ext(out),
-        )
-        if produced != os.path.abspath(out) and os.path.exists(produced):
-            os.replace(produced, out)
-        return 0 if os.path.exists(out) else 3
+        target = os.path.abspath(out)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        # Convert into a private directory so a sibling named <input-stem>.<ext>
+        # is never overwritten and a stale OUTPUT never counts as success.
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(target)) as tmp:
+            cmd = list(cmd)
+            cmd[cmd.index("--outdir") + 1] = tmp
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            stem = os.path.splitext(os.path.basename(inp))[0]
+            produced = os.path.join(tmp, stem + "." + ext(out))
+            if r.returncode != 0 or not os.path.exists(produced):
+                sys.stderr.write(r.stderr[-2000:])
+                return 3
+            os.replace(produced, target)
+        return 0
     r = subprocess.run(cmd, capture_output=True, text=True,
                        timeout=300 if engine == "ffmpeg" else 120)
     if r.returncode != 0:
@@ -146,6 +158,11 @@ def main(argv):
             plan_only = True
         elif a == "--engine":
             i += 1
+            if i >= len(argv) or argv[i] not in (
+                    "pandoc", "libreoffice", "imagemagick", "ffmpeg"):
+                sys.stderr.write("--engine needs pandoc, libreoffice, "
+                                 "imagemagick or ffmpeg\n")
+                return 4
             forced = argv[i]
         else:
             args.append(a)
@@ -175,7 +192,7 @@ def main(argv):
         print(f"cmd:    {' '.join(shlex.quote(c) for c in cmd)}")
         return 0
 
-    rc = run(cmd, engine, out)
+    rc = run(cmd, engine, inp, out)
     if rc == 0:
         sz = os.path.getsize(out)
         print(f"ok: {out} ({sz} bytes) via {engine}")

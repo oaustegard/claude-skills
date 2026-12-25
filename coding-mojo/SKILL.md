@@ -2,7 +2,7 @@
 name: coding-mojo
 description: Develop and run Mojo code in Claude.ai containers. Handles installation, compilation, and execution. Use when writing Mojo code, benchmarking Mojo vs Python, or when user mentions Mojo, Modular, or MAX. Routes to Modular's official skills (mojo-syntax, mojo-python-interop, mojo-gpu-fundamentals) for language-specific correction layers.
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Mojo Development in Claude.ai Containers
@@ -74,7 +74,7 @@ Pretrained models generate outdated Mojo. These corrections are current as of Mo
 | `__str__` / `Stringable` | `write_to` / `Writable` | String conversion protocol |
 | `String(self.x)` for int→str | `String(self.x)` | This one is actually correct, but `str()` is not |
 | `list.append(item)` | `list.append(item^)` | Non-copyable types require `^` transfer operator |
-| `var x: Int = perf_counter_ns()` | `var x: UInt = perf_counter_ns()` | Time functions return `UInt`, not `Int` |
+| `var x: UInt = perf_counter_ns()` | `var x = Int(perf_counter_ns())` | 26.2 returned `UInt`, Mojo 1.3 returns `Int`; `Int(...)` works on both |
 | Implicit copy of `List[T]` | `.copy()` or `^` transfer | `List` is not implicitly copyable; use explicit copy or move |
 
 ## Companion Skills (Modular Official)
@@ -142,12 +142,12 @@ def main():
     _ = fib(90)
     
     # Timed runs
-    var total_ns: UInt = 0
-    var min_ns: UInt = 999999999
+    var total_ns = 0
+    var min_ns = 999999999
     for _ in range(100):
-        var start = perf_counter_ns()
+        var start = Int(perf_counter_ns())
         _ = fib(90)
-        var elapsed = perf_counter_ns() - start
+        var elapsed = Int(perf_counter_ns()) - start
         total_ns += elapsed
         if elapsed < min_ns:
             min_ns = elapsed

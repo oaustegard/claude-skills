@@ -45,6 +45,12 @@ uv() {
                     --system|--break-system-packages|--quiet|-q)
                         ;;
                     *)
+                        # Quote what the shell would reinterpret on replay
+                        case "$arg" in
+                            *[!A-Za-z0-9_./=:,@+-]*)
+                                local sq="'" esc="'\\''"
+                                arg=$sq${arg//$sq/$esc}$sq ;;
+                        esac
                         args_after_install="$args_after_install $arg"
                         ;;
                 esac
@@ -58,7 +64,7 @@ uv() {
             
             # Check if this line already exists in the Containerfile
             if [ -f "$_CONTAINERFILE" ]; then
-                if ! grep -qF "$install_line" "$_CONTAINERFILE"; then
+                if ! grep -qxF -- "$install_line" "$_CONTAINERFILE"; then
                     echo "$install_line" >> "$_CONTAINERFILE"
                     echo "uv_shim: captured → $install_line" >&2
                 fi

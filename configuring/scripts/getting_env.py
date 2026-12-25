@@ -29,11 +29,12 @@ Usage:
 
 import json
 import os
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 # Module-level cache
 _cache: dict[str, str] = {}
@@ -199,7 +200,8 @@ def _parse_single_value_file(path: Path, key_name: str) -> dict[str, str]:
     content = path.read_text().strip()
     
     # Check if it's already in KEY=value format
-    if '=' in content and '\n' not in content:
+    # A trailing '=' is base64 padding, not an assignment.
+    if re.fullmatch(r'[A-Za-z_]\w*=(?!=).+', content):
         key, _, value = content.partition('=')
         return {key.strip(): value.strip()}
     
@@ -547,6 +549,8 @@ def load_env(path: str | Path) -> dict[str, str]:
     else:
         loaded = _parse_env_file(path)
     
+    # Fill the cache first, or get_env would treat this file as the only source.
+    load_all()
     _cache.update(loaded)
     return loaded
 
