@@ -2,7 +2,7 @@
 name: verifying-claims
 description: "Checks whether a README, guide, spec or docstring still tells the truth about the code: reads the prose, the code and the tests, and reports or fixes where they disagree. Use whenever the user asks 'is this still accurate', mentions documentation drift, stale docs or doc-code sync, before merging a docs change, or for a periodic doc-accuracy sweep."
 metadata:
-  version: 0.2.2
+  version: 0.2.3
 ---
 
 # verifying-claims
@@ -49,7 +49,8 @@ prose pinned to them.
 3. **Extract the claims** the prose makes — every checkable assertion about the
    code (signatures, behavior, return shapes, defaults, guarantees, examples).
    Do this by reading; there are no claim markers.
-4. **Judge each claim** against the API surface and the tests:
+4. **Judge each claim** against the API surface and the tests (the surface shows
+   a default only as `=...`; read the source for its value):
    - Does the code actually do what the prose says?
    - Is the claim backed by a test, or merely asserted?
    - Does it reference something that no longer exists?

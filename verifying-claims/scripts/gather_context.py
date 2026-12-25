@@ -62,6 +62,20 @@ def _doc1(node) -> str:
     return d.strip().splitlines()[0].strip() if d else ""
 
 
+def _top_level(body):
+    """Module statements, looking inside `if`/`try` blocks (not the __main__ guard)."""
+    for node in body:
+        if isinstance(node, ast.If):
+            if "__name__" not in ast.dump(node.test):
+                yield from _top_level(node.body)
+            yield from _top_level(node.orelse)
+        elif type(node).__name__ in ("Try", "TryStar"):
+            handled = [s for h in node.handlers for s in h.body]
+            yield from _top_level(node.body + handled + node.orelse + node.finalbody)
+        else:
+            yield node
+
+
 def api_surface(src_paths):
     out = []
     for path in _iter_py(src_paths):
@@ -71,7 +85,7 @@ def api_surface(src_paths):
             out.append({"file": path, "error": str(e), "defs": []})
             continue
         defs = []
-        for node in tree.body:
+        for node in _top_level(tree.body):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("_"):
                 defs.append({"name": node.name, "sig": _sig(node), "doc": _doc1(node)})
             elif isinstance(node, ast.ClassDef) and not node.name.startswith("_"):

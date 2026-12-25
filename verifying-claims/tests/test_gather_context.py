@@ -59,3 +59,18 @@ def test_unparsable_test_file_is_reported_not_dropped(tmp_path):
 
     assert "test_bad.py" in out
     assert "parse error" in out
+
+
+def test_defs_under_top_level_if_and_try_are_in_the_surface(tmp_path):
+    src = tmp_path / "m.py"
+    src.write_text(
+        "import sys\n"
+        "if sys:\n    def a(): pass\nelse:\n    def a(x): pass\n"
+        "try:\n    def b(): pass\nexcept ImportError:\n    def c(): pass\n"
+        "else:\n    class D: pass\nfinally:\n    def e(): pass\n"
+        "if __name__ == '__main__':\n    def script_only(): pass\n",
+        encoding="utf-8")
+
+    names = [d["name"] for d in gc.api_surface([str(src)])[0]["defs"]]
+
+    assert names == ["a", "a", "b", "c", "D", "e"]
