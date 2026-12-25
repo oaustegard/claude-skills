@@ -2,6 +2,12 @@
 
 All notable changes to the `building-github-index` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.0.3] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
 ## [2.0.2] - 2026-12-25
 
 ### Fixed

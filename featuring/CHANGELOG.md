@@ -54,6 +54,12 @@ Initial release.
 - Single flat _FEATURES.md format
 - CI integration example
 
+## [0.4.3] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
 ## [0.4.2] - 2026-12-25
 
 ### Fixed

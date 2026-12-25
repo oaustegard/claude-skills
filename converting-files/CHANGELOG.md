@@ -35,6 +35,12 @@ string against extension sets (`df in AUDIO` where `df=="audio"`), so wav→mp3
 returned NO ROUTE. Corrected to compare families to families and extensions to
 extensions.
 
+## [0.1.5] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
 ## [0.1.4] - 2026-12-25
 
 ### Fixed
