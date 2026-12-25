@@ -11,7 +11,7 @@ import base64
 import os
 import socket
 import threading
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 _proxy_server = None
 _proxy_thread = None
@@ -50,7 +50,7 @@ def start_auth_proxy():
     proxy_url = os.environ.get("HTTP_PROXY") or os.environ.get("HTTPS_PROXY")
     parsed = urlparse(proxy_url)
     
-    credentials = f"{parsed.username}:{parsed.password}"
+    credentials = f"{unquote(parsed.username)}:{unquote(parsed.password or '')}"
     auth_header = f"Basic {base64.b64encode(credentials.encode()).decode()}"
     upstream_host = parsed.hostname
     upstream_port = parsed.port
@@ -81,38 +81,28 @@ def start_auth_proxy():
                     data += parts[1]
             
             # Forward to upstream
-            proxy_sock.send(data)
+            proxy_sock.sendall(data)
+            # The timeout covers connecting only: an open tunnel may sit idle
+            proxy_sock.settimeout(None)
             
-            # Read response headers
-            response = b""
-            while b"\r\n\r\n" not in response:
-                chunk = proxy_sock.recv(4096)
-                if not chunk:
-                    break
-                response += chunk
+            # Relay both ways at once. The response is passed through whatever
+            # its status, and a request body may still be on its way.
+            def forward(src, dst):
+                try:
+                    while True:
+                        d = src.recv(4096)
+                        if not d:
+                            break
+                        dst.sendall(d)
+                except OSError:
+                    pass
             
-            # Send response to client
-            client_sock.send(response)
-            
-            # If CONNECT succeeded (200), establish bidirectional tunnel
-            status_line = response.split(b"\r\n")[0]
-            if b"200" in status_line:
-                def forward(src, dst):
-                    try:
-                        while True:
-                            d = src.recv(4096)
-                            if not d:
-                                break
-                            dst.send(d)
-                    except Exception:
-                        pass
-                
-                t1 = threading.Thread(target=forward, args=(client_sock, proxy_sock), daemon=True)
-                t2 = threading.Thread(target=forward, args=(proxy_sock, client_sock), daemon=True)
-                t1.start()
-                t2.start()
-                t1.join()
-                t2.join()
+            upload = threading.Thread(target=forward, args=(client_sock, proxy_sock), daemon=True)
+            upload.start()
+            forward(proxy_sock, client_sock)
+            # Upstream is done: end the client's stream, which also unblocks upload
+            client_sock.shutdown(socket.SHUT_RDWR)
+            upload.join()
                 
         except Exception:
             pass
