@@ -11,7 +11,7 @@ command -v pngquant  >/dev/null 2>&1 || need="$need pngquant"
 command -v pdftotext >/dev/null 2>&1 || need="$need poppler-utils"
 
 for l in "$@"; do
-  tesseract --list-langs 2>/dev/null | grep -qx "$l" || need="$need tesseract-ocr-$l"
+  tesseract --list-langs 2>/dev/null | grep -qx "$l" || need="$need tesseract-ocr-$(echo "$l" | tr _ -)"
 done
 
 if [ -n "$need" ]; then

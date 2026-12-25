@@ -11,7 +11,7 @@ description: >-
   check fail", "known-bad", "negative control", "calibration gate", "sanity
   check my results", "is this test actually testing anything".
 metadata:
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # gating

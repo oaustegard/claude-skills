@@ -2,7 +2,7 @@
 name: ocring-pdfs
 description: "Adds a searchable text layer to a scanned PDF with ocrmypdf, including non-English scans. Use when a PDF's pages are images and the deliverable is a file to keep or search: 'make this PDF searchable', 'OCR this scan', 'I can't select the text in this PDF', 'the pdf skill returned nothing'. Not for charts, diagrams, handwriting or slide layouts: use transcribing-images."
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # OCRing PDFs

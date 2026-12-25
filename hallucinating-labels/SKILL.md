@@ -2,7 +2,7 @@
 name: hallucinating-labels
 description: "Assigns items to a CLOSED label vocabulary too large to put in a prompt (product taxonomies, category hierarchies, tag lists, ICD/SIC-style code lists): a cheap model writes the label it expects and an embedder snaps it to the nearest legal value, so the schema is never sent. Use for 'classify these into our taxonomy', 'tag these against our tag list', 'the enum is too big to send'. Not for a vocabulary that fits in a prompt."
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # hallucinating-labels

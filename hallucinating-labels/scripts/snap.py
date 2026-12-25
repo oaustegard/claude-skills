@@ -87,7 +87,7 @@ def interleave(a, b, k):
 
 
 def _lines(path):
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         return [l.rstrip("\n") for l in fh]
 
 
@@ -123,7 +123,7 @@ def main(argv=None):
     with open(a.index, "rb") as fh:
         idx = pickle.load(fh)
     labels = _lines(a.labels)
-    ranked = idx.rank(labels, k=max(1, a.k))
+    ranked = idx.rank(labels, k=max(1, a.k)) if labels else []
 
     if a.union:
         if not a.items:
@@ -132,14 +132,17 @@ def main(argv=None):
         if len(items) != len(labels):
             raise SystemExit(f"snap: {len(items)} items vs {len(labels)} labels — "
                              "they must correspond line for line")
-        direct = idx.rank(items, k=max(1, a.k))
+        direct = idx.rank(items, k=max(1, a.k)) if items else []
         ranked = [interleave(d, h, a.k) for d, h in zip(direct, ranked)]
 
     out = []
     for written, r in zip(labels, ranked):
         top, score = r[0]
+        # A dropped line (blank, no item to fall back on) or zero overlap ties every
+        # label at once; picking the first one would be a guess.
+        resolved = score != 0 and (a.union or written.strip()) and score >= a.min_score
         out.append({"written": written,
-                    "label": top if score >= a.min_score else None,
+                    "label": top if resolved else None,
                     "score": score,
                     "alternatives": r})
     print(json.dumps(out, indent=1, ensure_ascii=False))
