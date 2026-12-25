@@ -5,6 +5,7 @@ Setup script for webctl with authenticated proxy support.
 Run: python3 scripts/setup_webctl.py   (from the skill folder, the one holding SKILL.md)
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -53,28 +54,28 @@ def main():
     
     content = session_mgr.read_text()
     
-    old_block = '''        # Create context
-        context = await browser.new_context(
-            storage_state=storage_state, viewport={"width": 1280, "height": 720}
-        )'''
+    # webctl 0.4.2 has two new_context calls (mobile and desktop); older has one
+    call = "await browser.new_context("
+    start = re.search(
+        r"^( *)(?:if mode .*cfg\.mobile_emulation:|context = await browser\.new_context\()",
+        content,
+        re.MULTILINE,
+    )
     
-    new_block = '''        # Create context with proxy from env (with auth handling)
-        from .auth_proxy import get_local_proxy_url
-        proxy_url = get_local_proxy_url()
-        proxy_config = {"server": proxy_url} if proxy_url else None
-        
-        context = await browser.new_context(
-            storage_state=storage_state, 
-            viewport={"width": 1280, "height": 720},
-            proxy=proxy_config
-        )'''
-    
-    if old_block in content:
-        content = content.replace(old_block, new_block)
+    if "get_local_proxy_url" in content:
+        print("    Already patched")
+    elif start and call in content:
+        pad = start.group(1)
+        setup_lines = (
+            f"{pad}# Proxy from env (with auth handling)\n"
+            f"{pad}from .auth_proxy import get_local_proxy_url\n"
+            f"{pad}proxy_url = get_local_proxy_url()\n"
+            f'{pad}proxy_config = {{"server": proxy_url}} if proxy_url else None\n'
+        )
+        content = content[:start.start()] + setup_lines + content[start.start():]
+        content = content.replace(call, call + "proxy=proxy_config,")
         session_mgr.write_text(content)
         print("    Patched session_manager.py")
-    elif "get_local_proxy_url" in content:
-        print("    Already patched")
     else:
         print("    WARNING: Could not find expected code block to patch")
         print("    Manual patching may be required - see SKILL.md")
