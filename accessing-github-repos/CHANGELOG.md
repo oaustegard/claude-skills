@@ -2,6 +2,21 @@
 
 All notable changes to the `accessing-github-repos` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.0.1] - 2026-12-25
+
+### Added
+
+- add line numbers, markdown ToC, and other files listing
+
+### Fixed
+
+- script bugs
+- limit markdown ToC to h1/h2 headings only
+
+### Other
+
+- Remove _MAP.md files, direct agents to tree-sitting for code navigation (#545)
+
 ## [2.0.0] - 2026-01-06
 
 ### Added

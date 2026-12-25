@@ -2,6 +2,12 @@
 
 All notable changes to the `creating-kb` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.3.2] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed
