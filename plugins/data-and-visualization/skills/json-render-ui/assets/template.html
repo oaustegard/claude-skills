@@ -71,9 +71,15 @@
         if ('and' in condition) return condition.and.every(c => evaluateVisibility(c, data));
         if ('or' in condition) return condition.or.some(c => evaluateVisibility(c, data));
         if ('not' in condition) return !evaluateVisibility(condition.not, data);
-        if ('eq' in condition) {
-          const [a, b] = condition.eq.map(v => typeof v === 'object' && 'path' in v ? getByPath(data, v.path) : v);
-          return a === b;
+        const ops = {
+          eq: (a, b) => a === b, neq: (a, b) => a !== b,
+          gt: (a, b) => a > b, gte: (a, b) => a >= b,
+          lt: (a, b) => a < b, lte: (a, b) => a <= b
+        };
+        const op = Object.keys(ops).find(k => k in condition);
+        if (op) {
+          const [a, b] = condition[op].map(v => v && typeof v === 'object' && 'path' in v ? getByPath(data, v.path) : v);
+          return ops[op](a, b);
         }
       }
       return true;
@@ -94,7 +100,9 @@
         return new Intl.NumberFormat('en-US').format(value);
       }
       if (format === 'date' && value) {
-        return new Date(value).toLocaleDateString();
+        // A bare YYYY-MM-DD parses as UTC midnight, so print it in UTC too.
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+        return new Date(value).toLocaleDateString(undefined, dateOnly ? { timeZone: 'UTC' } : {});
       }
       return String(value);
     }
@@ -191,7 +199,7 @@
 
       if (type === 'line' || type === 'area') {
         const points = values.map((v, i) => {
-          const x = (i / (values.length - 1)) * width;
+          const x = (values.length > 1 ? i / (values.length - 1) : 0.5) * width;
           const y = chartHeight - (v / max) * chartHeight;
           return `${x},${y}`;
         }).join(' ');
@@ -204,7 +212,7 @@
               ${type === 'area' && html`<polygon points=${areaPoints} fill="#3b82f6" fill-opacity="0.1"/>`}
               <polyline points=${points} fill="none" stroke="#3b82f6" stroke-width="2"/>
               ${values.map((v, i) => {
-                const x = (i / (values.length - 1)) * width;
+                const x = (values.length > 1 ? i / (values.length - 1) : 0.5) * width;
                 const y = chartHeight - (v / max) * chartHeight;
                 return html`
                   <g>
@@ -229,7 +237,8 @@
             ${title && html`<div class="text-sm font-medium text-gray-700 mb-2">${title}</div>`}
             <svg viewBox="0 0 100 80" class="w-full" style="height: ${height}px">
               ${values.map((v, i) => {
-                const angle = (v / total) * 2 * Math.PI;
+                // Just under a full turn: an arc whose ends coincide draws nothing.
+                const angle = Math.min((v / total) * 2 * Math.PI, 2 * Math.PI - 0.0001);
                 const x1 = cx + r * Math.cos(currentAngle);
                 const y1 = cy + r * Math.sin(currentAngle);
                 currentAngle += angle;

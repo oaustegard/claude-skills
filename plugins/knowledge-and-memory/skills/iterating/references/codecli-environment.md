@@ -36,7 +36,7 @@ elif [ -f "worklog.md" ]; then
   cat worklog.md
 else
   # Find any WorkLog file
-  find . -maxdepth 1 -name "*WorkLog*.md" -o -name "*WORKLOG*.md" | head -1
+  find . -maxdepth 1 -name "*WorkLog*.md" -o -name "*WORKLOG*.md" | sort -V | tail -1
 fi
 ```
 

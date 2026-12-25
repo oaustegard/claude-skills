@@ -3,7 +3,7 @@
   "name": "oaustegard-claude-skills",
   "description": "Community skills for Claude Code and Claude.ai",
   "metadata": {
-    "version": "2026.1225.0532"
+    "version": "2026.1225.0533"
   },
   "owner": {
     "name": "Oskar Austegard"
@@ -71,7 +71,7 @@
       "name": "data-and-visualization",
       "description": "Data analysis, charting, forecasting, and interactive visualization tools.",
       "source": "./plugins/data-and-visualization",
-      "version": "0.10.11",
+      "version": "0.10.13",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",
@@ -147,7 +147,7 @@
       "name": "knowledge-and-memory",
       "description": "Research methodology, corpus search, persistent memory, iterative workflows, and project knowledge management.",
       "source": "./plugins/knowledge-and-memory",
-      "version": "4.15.20",
+      "version": "4.15.21",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",
@@ -168,7 +168,7 @@
       "name": "media-processing",
       "description": "Image manipulation, video/audio processing, file format conversion, SVG conversion, and computer vision augmentation.",
       "source": "./plugins/media-processing",
-      "version": "5.43.41",
+      "version": "5.43.42",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",

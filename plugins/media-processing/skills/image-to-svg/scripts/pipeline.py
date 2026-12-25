@@ -153,6 +153,9 @@ def configure(source_path, mode="painting", svg_width=1000, palette=None, bg_col
         if palette not in PALETTES:
             raise ValueError(f"Unknown palette '{palette}'. Choose from: {list(PALETTES.keys())}")
         palette = PALETTES[palette]
+    if cv2.imread(str(source_path)) is None:
+        raise FileNotFoundError(f"Cannot read: {source_path}")
+    _cfg.clear()  # a previous call's overrides must not carry over
     _cfg.update({
         "source_path": str(source_path), "svg_width": svg_width,
         "palette": palette, "bg_color": bg_color, "smooth": smooth,
@@ -392,7 +395,7 @@ def quantize(preprocess):
     blurred, h, w = preprocess["blurred"], preprocess["h"], preprocess["w"]
     K = _cfg["K"]
 
-    small = cv2.resize(blurred, (600, int(600 * h / w)))
+    small = cv2.resize(blurred, (600, max(1, int(600 * h / w))))
     pixels = small.reshape(-1, 3).astype(np.float32)
     from sklearn.cluster import MiniBatchKMeans
     mbk = MiniBatchKMeans(n_clusters=K, batch_size=4096, max_iter=30,
@@ -1007,11 +1010,11 @@ def image_to_svg_batch(source_path, variants, svg_width=1000):
     from collections import defaultdict
     groups = defaultdict(list)
     for cfg in resolved:
-        groups[cfg["K"]].append(cfg)
+        groups[(cfg["K"], cfg["smooth"], str(cfg["bg_clusters"]))].append(cfg)
 
     results = {}
 
-    for K, group_variants in groups.items():
+    for (K, *_), group_variants in groups.items():
         tg = time.time()
         # Use loosest dark-shape gating for shared extraction
         # (most permissive = smallest thresholds = keeps all plausible shapes)

@@ -90,6 +90,8 @@ def clean(payload: str) -> str:
 
 def unpack(payload: str) -> str:
     p = clean(payload)
+    if not p:
+        raise ValueError("the link holds no document")
     flag, data = p[0], b64d(p[1:])
     if flag == "r":
         return data.decode("utf-8")
@@ -106,8 +108,8 @@ def with_head(doc: str, **fields: str | None) -> str:
         return doc
     kv, body = head(doc)
     lines = doc.split("\n")
-    if kv or (lines and lines[0].strip() == "---"):
-        end = lines.index("---", 1)
+    end = next((i for i, l in enumerate(lines) if i and l.strip() == "---"), None)
+    if kv or (lines[0].strip() == "---" and end):
         have = {l.split(":", 1)[0].strip() for l in lines[1:end]}
         add = [f"{k}: {v}" for k, v in fields.items() if k not in have]
         return "\n".join(lines[:1] + add + lines[1:])
@@ -155,8 +157,9 @@ def repair(url: str, tilde: bool = False) -> str:
 def read(url):
     """Link -> (app or None, params dict); a packed link's text comes back as params['doc']."""
     u = urlsplit(url)
-    if u.fragment.startswith("/v1/"):
-        _, _, where, payload = u.fragment.split("/", 3)
+    frag = unquote(u.fragment) if u.fragment.startswith("%2F") else u.fragment
+    if frag.startswith("/v1/"):
+        _, _, where, payload = frag.split("/", 3)
         return where.split(".")[0], {"doc": unpack(payload.split("?")[0])}
     app = u.path.strip("/") or None
     return app, dict(parse_qsl(u.fragment, keep_blank_values=True))
@@ -203,6 +206,8 @@ def names(lines):
 
 
 def lint(app, doc):
+    if app not in APPS:
+        raise SystemExit(f"unknown app {app!r}; one of: {', '.join(APPS)}")
     findings = []
     add = lambda at, kind, msg: findings.append(f"{app} · {at} · {kind}: {msg}")
     kv, body = head(doc)
@@ -234,7 +239,7 @@ def lint(app, doc):
         kind = kv.get("kind", "")
         listed = names(lines)
         for l in lines:
-            m = re.match(r"^~ (.+?) (?:->|<-|<->|--) (.+?)(?::.*)?$", l)
+            m = re.match(r"^~ (.+?) (?:->|<-|<->|--) (.+?)(?::.*)?(?:\s*\{[^}]*\})?$", l)
             if not m:
                 continue
             if kind in ("lanes", "timeline", "venn", "seating"):
@@ -263,7 +268,7 @@ def lint(app, doc):
 def source(path):
     if path in (None, "-"):
         return sys.stdin.read()
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:
         return f.read()
 
 
