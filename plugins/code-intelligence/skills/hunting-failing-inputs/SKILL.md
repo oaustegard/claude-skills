@@ -2,7 +2,7 @@
 name: hunting-failing-inputs
 description: Finds inputs that make a parser, decoder or WGSL compute shader index out of bounds or overflow, using Z3. Use for "can this crash", "find an input that breaks this", or when fuzzing found nothing on code that reads untrusted bytes.
 metadata:
-  version: 0.3.3
+  version: 0.3.4
 ---
 
 # Hunting failing inputs
@@ -30,7 +30,7 @@ input cannot build, or returns `unknown` twice.
 ## Setup
 
 ```bash
-python3 -m pip install z3-solver tree-sitter-language-pack
+python3 -m pip install z3-solver 'tree-sitter-language-pack<2'
 SKILL=${CLAUDE_SKILL_DIR}
 python3 $SKILL/scripts/selftest.py   # optional: SKIP means a missing toolchain, not a pass
 ```

@@ -75,9 +75,11 @@ def opened(events, name):
 def grade(command, task, work, timeout=300):
     """(passed, problems); passed is None when the grader itself failed."""
     try:
-        g = subprocess.run([*shlex.split(command), task, str(work.resolve())], text=True, capture_output=True, timeout=timeout)
+        g = subprocess.run([*shlex.split(command), task, str(work.resolve())], text=True, errors="replace", capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return None, [f"grader error: no answer in {timeout} s"]
+    except OSError as e:
+        return None, [f"grader error: {e}"]
     problems = [l for l in g.stdout.splitlines() if l.strip()]
     if g.returncode == 0:
         return True, []
@@ -143,6 +145,8 @@ def report(folders, details=False):
     """Held-out failures are listed only on request: an edit made after reading them turns those tasks into practice."""
     for f in folders:
         rs = load(f)
+        if not rs:
+            sys.exit(f"no results in {f}")
         for split in ("practice", "held_out"):
             r = [x for x in rs if x["split"] == split]
             if not r:
@@ -175,6 +179,8 @@ def cmd_run(a):
         sys.exit(f"no matching {a.split} tasks")
     if a.out.exists():
         sys.exit(f"{a.out} exists; use a new folder for each run")
+    if a.skill:
+        skill_name(a.skill)  # fail before --out is created
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         for f in [ex.submit(one, a, t, n, a.out) for t in tasks for n in range(1, a.reps + 1)]:
             f.result()

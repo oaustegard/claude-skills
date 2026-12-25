@@ -2,7 +2,7 @@
 name: optimizing-skills
 description: Improves an EXISTING skill from a model's failed attempts at using it, and ships a version only when it scores better on tasks its editor never saw. Includes a script that runs the attempts, grades them and has a stronger model edit the skill. Use when a skill underperforms (observed failures, drift, complaints), when a skill should work on a cheaper model such as Haiku, when asked to optimize, tune or iteratively rewrite a skill, or when versioning-skills / creating-skill defer to it before applying edits. Not for authoring a brand-new skill from scratch (use creating-skill) or one-off prose.
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Optimizing Skills

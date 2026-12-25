@@ -22,7 +22,7 @@ negative index that Python or JavaScript silently accepts.
 ## Quick start
 
 ```bash
-python3 -m pip install z3-solver tree-sitter-language-pack
+python3 -m pip install z3-solver 'tree-sitter-language-pack<2'
 SKILL=${CLAUDE_SKILL_DIR}
 python3 $SKILL/scripts/list_traps.py parser.py --func parse_record
 python3 $SKILL/scripts/selftest.py      # optional; SKIP means a missing toolchain

@@ -1,7 +1,7 @@
 {
   "name": "skill-development",
   "description": "Tools for creating, versioning, installing, inspecting, and orchestrating Claude skills.",
-  "version": "4.25.18",
+  "version": "4.25.19",
   "author": {
     "name": "Oskar Austegard",
     "url": "https://austegard.com"
