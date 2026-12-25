@@ -101,7 +101,7 @@ def _from_large(d):
         cols.append(rec)
     return {
         "title": d.get("file", "Dataset"),
-        "n_rows": d.get("n_rows"),
+        "n_rows": d.get("rows", d.get("n_rows")),
         "n_cols": len(cols),
         "p_cells_missing": None,
         "alerts": d.get("flags", []),

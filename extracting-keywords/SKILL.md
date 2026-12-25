@@ -2,7 +2,7 @@
 name: extracting-keywords
 description: Extract keywords from documents using YAKE algorithm with support for 34 languages (Arabic to Chinese). Use when users request keyword extraction, key terms, topic identification, content summarization, or document analysis. Includes domain-specific stopwords for AI/ML and life sciences. Optional deeper extraction mode (n=2+n=3 combined) for comprehensive coverage.
 metadata:
-  version: 0.2.2
+  version: 0.2.3
 ---
 
 # Extracting Keywords
@@ -84,7 +84,7 @@ for kw, score in keywords:
 
 ```bash
 # Copy life sciences stopwords to YAKE package
-cp assets/stopwords_ls.txt /home/claude/yake-venv/lib/python3.12/site-packages/yake/core/StopwordsList/stopwords_ls.txt
+cp ${CLAUDE_SKILL_DIR}/assets/stopwords_ls.txt /home/claude/yake-venv/lib/python3.12/site-packages/yake/core/StopwordsList/stopwords_ls.txt
 
 # Use with lan="ls"
 kw_extractor = yake.KeywordExtractor(lan="ls", n=3, top=20)
@@ -94,7 +94,7 @@ kw_extractor = yake.KeywordExtractor(lan="ls", n=3, top=20)
 
 ```python
 # Load stopwords from file
-with open('assets/stopwords_ls.txt', 'r') as f:
+with open('${CLAUDE_SKILL_DIR}/assets/stopwords_ls.txt', 'r') as f:
     custom_stops = set(line.strip().lower() for line in f)
 
 # Pass to extractor
@@ -254,7 +254,7 @@ print("\n".join(results))
 import yake
 
 # Load life sciences stopwords
-with open('assets/stopwords_ls.txt', 'r') as f:
+with open('${CLAUDE_SKILL_DIR}/assets/stopwords_ls.txt', 'r') as f:
     ls_stops = set(line.strip().lower() for line in f)
 
 # Extract with English stopwords
@@ -383,7 +383,7 @@ with open('/mnt/user-data/outputs/keywords.json', 'w') as f:
 
 **Generic terms appearing:** Add custom stopwords for your domain:
 ```python
-with open('assets/stopwords_ls.txt', 'r') as f:
+with open('${CLAUDE_SKILL_DIR}/assets/stopwords_ls.txt', 'r') as f:
     stops = set(line.strip().lower() for line in f)
 
 # Add domain-specific terms
