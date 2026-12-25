@@ -87,8 +87,8 @@ def premerge_rebase(wt: Path, patch: str, code_dirs: list[str]) -> list[str] | N
     it applied cleanly), or None when it could not be applied at all (the worker re-applies by hand)."""
     p = subprocess.run(["git", "-C", str(wt), "apply", "--3way", "--whitespace=nowarn", patch],
                        capture_output=True, text=True, check=False)
-    unmerged = subprocess.run(["git", "-C", str(wt), "diff", "--name-only", "--diff-filter=U"],
-                              capture_output=True, text=True, check=False).stdout.split()
+    unmerged = subprocess.run(["git", "-C", str(wt), "-c", "core.quotepath=false", "diff", "--name-only",
+                               "--diff-filter=U"], capture_output=True, text=True, check=False).stdout.splitlines()
     if p.returncode != 0 and not unmerged:
         subprocess.run(["git", "-C", str(wt), "checkout", "--", "."], capture_output=True, check=False)
         for d in code_dirs:
@@ -403,7 +403,7 @@ def preflight(ctx: Ctx, a: argparse.Namespace) -> list[str]:
         errs.append(f"no branch/commit in {ctx.root}: {e}")
     watched = tuple(ctx.paths["code"]) + (ctx.tests["tests_tree"],)
     dirty = [x for x in git(ctx.root, "status", "--porcelain", check=False).splitlines()
-             if x and x[3:].startswith(watched)]
+             if x and x[3:].lstrip('"').startswith(watched)]
     if dirty:
         errs.append(f"main checkout has uncommitted changes under code/tests (fast-forward merges may fail): "
                     f"{', '.join(x[3:] for x in dirty[:5])}")

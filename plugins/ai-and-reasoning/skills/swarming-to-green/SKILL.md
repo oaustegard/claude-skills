@@ -2,7 +2,7 @@
 name: swarming-to-green
 description: "Drives a large failing-test backlog to green with a long swarm of cheap headless workers: failures clustered by signature, one worker per cluster in its own git worktree, a serial no-regression merge gate, resumable across restarts. Use for 'fix these thousands of failing tests with a Haiku swarm', 'drive the suite to green with hundreds of agents', 'check in on the swarm loop', 'the swarm is stuck or rejecting every merge'. Not for a handful of failing tests."
 metadata:
-  version: 0.7.3
+  version: 0.7.4
 ---
 
 # Swarming to green

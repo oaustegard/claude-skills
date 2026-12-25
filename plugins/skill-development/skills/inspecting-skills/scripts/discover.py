@@ -75,6 +75,10 @@ def discover_skill(skill_path: Path) -> SkillLayout | None:
                 layout_type = "package"
         python_files.extend(root_py_files)
 
+    # Simple package: all code lives in __init__.py
+    if layout_type == "none" and root_init.exists():
+        layout_type = "package"
+
     # Determine entry module from __init__.py exports if not set
     if has_init and not entry_module:
         entry_module = name.replace("-", "_")

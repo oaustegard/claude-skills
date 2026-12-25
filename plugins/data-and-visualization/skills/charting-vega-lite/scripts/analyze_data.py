@@ -6,6 +6,7 @@ Output: JSON with data summary and chart recommendations
 """
 
 import json
+import re
 import sys
 
 import numpy as np
@@ -15,7 +16,11 @@ import pandas as pd
 class NumpyEncoder(json.JSONEncoder):
     """JSON encoder that handles numpy types and NaN values."""
     def default(self, obj):
-        if isinstance(obj, np.integer):
+        if obj is pd.NaT:
+            return None
+        elif hasattr(obj, 'isoformat'):
+            return obj.isoformat()
+        elif isinstance(obj, np.integer):
             return int(obj)
         elif isinstance(obj, np.floating):
             if np.isnan(obj) or np.isinf(obj):
@@ -38,12 +43,27 @@ def infer_field_type(series):
         return "quantitative"
     elif pd.api.types.is_datetime64_any_dtype(series):
         return "temporal"
+    elif is_iso_date(series):
+        return "temporal"
     else:
         # Nominal vs ordinal heuristic
         unique_count = series.nunique()
         if unique_count < 20 and unique_count < len(series) / 2:
             return "nominal"
         return "nominal"  # Default to nominal for text
+
+def is_iso_date(series):
+    """True if every non-null value is a string that parses as an ISO 8601 date."""
+    values = series.dropna()
+    if values.empty or not all(
+        isinstance(v, str) and re.match(r"\d{4}-\d{2}-\d{2}", v) for v in values
+    ):
+        return False
+    return bool(pd.to_datetime(values, format="ISO8601", errors="coerce", utc=True).notna().all())
+
+def records(df):
+    """Rows as dicts, with missing values as None (NaN is not valid JSON)."""
+    return df.astype(object).where(df.notna(), None).to_dict(orient='records')
 
 def analyze_field(series):
     """Analyze a single field and return its characteristics."""
@@ -55,7 +75,7 @@ def analyze_field(series):
         "sample_values": series.dropna().head(5).tolist()
     }
     
-    if pd.api.types.is_numeric_dtype(series):
+    if pd.api.types.is_numeric_dtype(series) and series.notna().any():
         field_info["stats"] = {
             "min": float(series.min()),
             "max": float(series.max()),
@@ -295,7 +315,7 @@ def main():
             "column_count": len(df.columns),
             "fields": fields,
             "suggested_charts": suggestions,
-            "sample_data": df.head(10).to_dict(orient='records')
+            "sample_data": records(df.head(10))
         }
         
         print(json.dumps(result, indent=2, cls=NumpyEncoder))

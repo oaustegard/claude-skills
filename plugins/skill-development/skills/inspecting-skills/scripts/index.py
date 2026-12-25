@@ -49,20 +49,17 @@ def get_signature(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     args = node.args
     parts = []
 
-    # Positional-only args (Python 3.8+)
-    for arg in args.posonlyargs:
-        parts.append(format_arg(arg))
-    if args.posonlyargs:
-        parts.append("/")
-
-    # Regular args
-    defaults_offset = len(args.args) - len(args.defaults)
-    for i, arg in enumerate(args.args):
+    # Positional-only and regular args share one list of trailing defaults
+    positional = args.posonlyargs + args.args
+    defaults_offset = len(positional) - len(args.defaults)
+    for i, arg in enumerate(positional):
         default_idx = i - defaults_offset
         if default_idx >= 0:
             parts.append(format_arg(arg, args.defaults[default_idx]))
         else:
             parts.append(format_arg(arg))
+        if i == len(args.posonlyargs) - 1:
+            parts.append("/")
 
     # *args
     if args.vararg:
@@ -261,6 +258,10 @@ def index_skill(layout: SkillLayout) -> SkillIndex:
         except Exception:
             # Skip files that can't be read/parsed
             continue
+
+    # A simple package keeps all of its code in __init__.py
+    if init_path.exists() and not layout.python_files:
+        modules.append(init_index)
 
     return SkillIndex(
         name=layout.name,

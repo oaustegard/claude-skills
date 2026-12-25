@@ -76,7 +76,7 @@ def design_system(spec: dict) -> dict:
     if spacing:
         bars = []
         for s in spacing:
-            px = int(s.get("px", 0))
+            px = int(s.get("px") or 0)
             bars.append(
                 f'<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">'
                 f'<div style="background:var(--clay);border-radius:3px;height:14px;width:{max(px,4)}px;"></div>'
@@ -90,7 +90,7 @@ def design_system(spec: dict) -> dict:
     if radii:
         chips = []
         for r in radii:
-            px = int(r.get("px", 0))
+            px = int(r.get("px") or 0)
             chips.append(
                 f'<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">'
                 f'<div style="width:64px;height:64px;background:var(--oat);border:1.5px solid var(--clay);border-radius:{px}px;"></div>'

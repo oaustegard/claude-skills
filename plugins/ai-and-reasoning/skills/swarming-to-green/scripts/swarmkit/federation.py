@@ -65,7 +65,7 @@ def names(ctx: Ctx) -> tuple[str, str, str]:
 def fgit(ctx: Ctx, cwd: Path, *args: str, input: str | None = None, timeout: int = NET_TIMEOUT,
          check: bool = True) -> subprocess.CompletedProcess:
     try:
-        p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, errors="surrogateescape",
+        p = subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=cwd, capture_output=True, text=True, errors="surrogateescape",
                            input=input, env=git_env(ctx), timeout=timeout, check=False)
     except subprocess.TimeoutExpired:
         p = subprocess.CompletedProcess(args, 124, "", f"git {args[0]} timed out after {timeout}s")

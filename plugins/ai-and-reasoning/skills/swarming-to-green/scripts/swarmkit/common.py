@@ -148,8 +148,8 @@ def git(cwd: Path, *args: str, check: bool = True, input: str | None = None, ctx
     for attempt in range(20):
         # surrogateescape: diffs can carry non-UTF-8 bytes (Latin-1 sources); they must round-trip
         # through patch files and `git apply` unchanged instead of crashing the loop.
-        p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, errors="surrogateescape",
-                           input=input, env=git_env(ctx), check=False)
+        p = subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=cwd, capture_output=True, text=True,
+                           errors="surrogateescape", input=input, env=git_env(ctx), check=False)
         if p.returncode != 0 and "index.lock" in p.stderr and attempt < 19:
             time.sleep(0.5 + attempt * 0.25)
             continue

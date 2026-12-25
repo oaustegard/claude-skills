@@ -237,14 +237,20 @@ def read_file(repo: str, path: str, branch: str = "main") -> str:
         >>> content = read_file("octocat/Hello-World", "README", "main")
         >>> print(content)
     """
-    endpoint = f"/repos/{repo}/contents/{path}"
+    endpoint = f"/repos/{repo}/contents/{parse.quote(path)}"
     params = {"ref": branch}
     endpoint_with_params = f"{endpoint}?{parse.urlencode(params)}"
 
     response = _make_api_request(endpoint_with_params, method="GET")
 
+    if isinstance(response, list):
+        raise GitHubAPIError(f"'{path}' is not a file (type: dir)")
     if response.get("type") != "file":
         raise GitHubAPIError(f"'{path}' is not a file (type: {response.get('type')})")
+
+    # The contents API leaves files over 1 MB empty (encoding "none")
+    if response.get("encoding") == "none":
+        response = _make_api_request(f"/repos/{repo}/git/blobs/{response['sha']}")
 
     # GitHub returns content as base64-encoded
     content_b64 = response.get("content", "")
@@ -296,7 +302,7 @@ def commit_file(
     file_sha = None
     try:
         current_file = _make_api_request(
-            f"/repos/{repo}/contents/{path}?ref={branch}",
+            f"/repos/{repo}/contents/{parse.quote(path)}?{parse.urlencode({'ref': branch})}",
             method="GET"
         )
         file_sha = current_file.get("sha")
@@ -319,7 +325,7 @@ def commit_file(
         data["sha"] = file_sha  # Required for updates
 
     response = _make_api_request(
-        f"/repos/{repo}/contents/{path}",
+        f"/repos/{repo}/contents/{parse.quote(path)}",
         method="PUT",
         data=data
     )
@@ -372,7 +378,7 @@ def commit_files(
         _ensure_branch_exists(repo, branch, create_branch_from)
 
     # Get current branch reference
-    ref_data = _make_api_request(f"/repos/{repo}/git/refs/heads/{branch}")
+    ref_data = _make_api_request(f"/repos/{repo}/git/ref/heads/{parse.quote(branch)}")
     base_commit_sha = ref_data["object"]["sha"]
 
     # Get base tree SHA
@@ -425,7 +431,7 @@ def commit_files(
 
     # Update branch reference
     _make_api_request(
-        f"/repos/{repo}/git/refs/heads/{branch}",
+        f"/repos/{repo}/git/refs/heads/{parse.quote(branch)}",
         method="PATCH",
         data={"sha": commit_response["sha"]}
     )
@@ -504,13 +510,13 @@ def _ensure_branch_exists(repo: str, branch: str, create_from: str) -> None:
     """
     try:
         # Check if branch exists
-        _make_api_request(f"/repos/{repo}/git/refs/heads/{branch}")
+        _make_api_request(f"/repos/{repo}/git/ref/heads/{parse.quote(branch)}")
         # Branch exists, nothing to do
     except GitHubAPIError as e:
         if e.status_code == 404:
             # Branch doesn't exist, create it
             # Get SHA of source branch
-            source_ref = _make_api_request(f"/repos/{repo}/git/refs/heads/{create_from}")
+            source_ref = _make_api_request(f"/repos/{repo}/git/ref/heads/{parse.quote(create_from)}")
             source_sha = source_ref["object"]["sha"]
 
             # Create new branch

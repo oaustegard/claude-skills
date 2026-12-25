@@ -1,7 +1,7 @@
 {
   "name": "github-and-git",
   "description": "GitHub repository access, CLI operations, indexing, and git workflow tools.",
-  "version": "5.5.3",
+  "version": "5.5.5",
   "author": {
     "name": "Oskar Austegard",
     "url": "https://austegard.com"

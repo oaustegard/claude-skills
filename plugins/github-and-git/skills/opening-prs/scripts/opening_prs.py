@@ -12,6 +12,7 @@ import base64
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Iterable
 from pathlib import Path
@@ -103,16 +104,18 @@ def _put_file(repo: str, branch: str, path: str, content: str,
         "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
         "branch": branch,
     }
+    url_path = urllib.parse.quote(path)
     try:
         existing = _gh_api(
-            "GET", f"/repos/{repo}/contents/{path}?ref={branch}"
+            "GET",
+            f"/repos/{repo}/contents/{url_path}?{urllib.parse.urlencode({'ref': branch})}",
         )
         if isinstance(existing, dict) and existing.get("sha"):
             payload["sha"] = existing["sha"]
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-    return _gh_api("PUT", f"/repos/{repo}/contents/{path}", payload)
+    return _gh_api("PUT", f"/repos/{repo}/contents/{url_path}", payload)
 
 
 def _create_pull_request(repo: str, head: str, base: str,
