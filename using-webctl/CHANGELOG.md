@@ -2,6 +2,12 @@
 
 All notable changes to the `using-webctl` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.0.4] - 2026-12-25
+
+### Other
+
+- Fix using-webctl proxy relay, password decoding and setup exit code (0.0.4)
+
 ## [0.0.3] - 2026-12-15
 
 ### Fixed
