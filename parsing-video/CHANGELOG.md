@@ -2,6 +2,12 @@
 
 All notable changes to the `parsing-video` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.4.2] - 2026-12-25
+
+### Other
+
+- Fix 2 parsing-video bugs (0.4.2)
+
 ## [0.4.1] - 2026-12-20
 
 ### Other
