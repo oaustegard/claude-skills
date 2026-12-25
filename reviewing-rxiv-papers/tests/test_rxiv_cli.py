@@ -1,6 +1,7 @@
 """Offline tests for scripts/rxiv.py. Each asserts a claim the skill relies on."""
 import copy
 import importlib.util
+import io
 import json
 import os
 import tempfile
@@ -261,3 +262,14 @@ def test_wrongly_shaped_review_is_reported_not_raised(work, field, value):
     r = good()
     r[field] = value
     assert any("expected" in e for e in run(work, r)[0])
+
+
+def test_reader_url_without_scheme_names_the_handle():
+    for t in ("rxiv.mino.mobi/a.example/demo/v2/", "https://rxiv.mino.mobi/a.example/demo/v2/"):
+        assert rxiv.parse_target(t) == ("a.example", "demo", 2)
+
+
+def test_non_json_reply_is_an_rxiv_error(monkeypatch):
+    monkeypatch.setattr(rxiv.urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"<html>oops</html>"))
+    with pytest.raises(rxiv.RxivError, match="not JSON"):
+        rxiv.http("https://example.invalid/x?y=1")

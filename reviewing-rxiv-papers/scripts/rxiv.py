@@ -65,7 +65,12 @@ def http(url, data=None, headers=None, method=None, timeout=60, raw=False):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 out = r.read()
-                return out if raw else json.loads(out)
+                if raw:
+                    return out
+                try:
+                    return json.loads(out)
+                except ValueError:
+                    raise RxivError(f"reply from {url.split('?')[0]} is not JSON: {out[:200]!r}")
         except urllib.error.HTTPError as e:
             detail = e.read()[:500].decode("utf-8", "replace")
             last = f"HTTP {e.code} from {url.split('?')[0]}: {detail}"
@@ -121,6 +126,8 @@ def parse_target(t):
         if coll == PAPER_NSID and rkey:
             return did, rkey, None
         raise RxivError(f"not a paper or version URI: {t}")
+    if t.startswith(urllib.parse.urlparse(READER).netloc + "/"):
+        t = "https://" + t
     path = urllib.parse.urlparse(t).path if "://" in t else t
     parts = [p for p in path.split("/") if p]
     if len(parts) < 2:

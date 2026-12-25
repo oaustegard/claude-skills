@@ -3,7 +3,7 @@ name: reviewing-rxiv-papers
 description: >-
   Reviews a paper published on rxiv (papers as AT Protocol records) and writes the review as a com.minomobi.rxiv.review record: fetches the pinned version, checks claims one by one, grounds every quote in the source, publishes on go-ahead. Use for "review this rxiv paper", "audit the paper at rxiv.mino.mobi", "what reviews does this rxiv paper have", "write a review record".
 metadata:
-  version: 0.1.3
+  version: 0.1.4
 ---
 
 # Reviewing rxiv papers
