@@ -76,7 +76,7 @@ def load_findings(obj) -> list[dict]:
         if f.get("failure_scenario"):
             desc = f"{desc}\nFailure scenario: {f['failure_scenario']}".strip()
         out.append({
-            "id": str(f.get("id") or i + 1),
+            "id": str(i + 1 if f.get("id") in (None, "") else f["id"]),
             "file": f["file"],
             "line": f.get("line"),
             "description": desc,

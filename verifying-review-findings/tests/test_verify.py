@@ -342,3 +342,8 @@ def test_ref_reads_a_non_utf8_file(tmp_path):
     _git(tmp_path, "add", "l.py")
     _git(tmp_path, "commit", "-qm", "x")
     assert "x = BUG" in verify.read_source(tmp_path, "l.py", "HEAD")
+
+
+def test_explicit_id_zero_is_kept():
+    fs = verify.load_findings([{"file": "a", "id": 0}, {"file": "b"}])
+    assert [f["id"] for f in fs] == ["0", "2"]
