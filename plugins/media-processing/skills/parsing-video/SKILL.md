@@ -2,7 +2,7 @@
 name: parsing-video
 description: "Reads a video by sampling frames into timestamped contact sheets, with scene and cut detection. Use for 'watch this video', 'what's in this video', 'summarize the video', 'describe the footage', 'review this clip', 'find the scene where', storyboards, shot boundaries, or QA of video content. For converting, trimming or transcoding use processing-video."
 metadata:
-  version: 0.4.1
+  version: 0.4.2
 ---
 
 # Parsing Video

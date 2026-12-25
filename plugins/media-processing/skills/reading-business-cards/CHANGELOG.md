@@ -2,6 +2,12 @@
 
 All notable changes to the `reading-business-cards` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.3.5] - 2026-12-25
+
+### Other
+
+- Fix 4 reading-business-cards bugs (2.3.5)
+
 ## [2.3.4] - 2026-12-22
 
 ### Other
