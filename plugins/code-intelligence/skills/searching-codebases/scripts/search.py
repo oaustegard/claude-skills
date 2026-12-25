@@ -201,8 +201,10 @@ def _run_benchmark(index, pattern, root, skip_dirs):
     print(f"\n{'='*60}")
     print(f"BENCHMARK: '{pattern}'")
     print(f"{'='*60}")
-    print(f"  Indexed:  {t_idx:8.1f}ms  ({len(indexed)} matches, {len(idx_files)} files)")
-    print(f"  Brute rg: {t_brute:8.1f}ms  ({len(brute)} matches, {len(brute_files)} files)")
+    print(f"  Indexed:  {t_idx:8.1f}ms  ({len(indexed)}{'+ capped' if indexed.capped else ''} matches, {len(idx_files)} files)")
+    print(f"  Brute rg: {t_brute:8.1f}ms  ({len(brute)}{'+ capped' if brute.capped else ''} matches, {len(brute_files)} files)")
+    for note in indexed.notes:
+        print(f"  note: {note}")
     if t_brute > 0:
         print(f"  Speedup:  {t_brute / max(t_idx, 0.1):.1f}x")
     if missed:
@@ -214,6 +216,12 @@ def _run_benchmark(index, pattern, root, skip_dirs):
 def format_results(results: dict, root: str, output_json: bool = False) -> str:
     """Format search results for display."""
     if output_json:
+        # The JSON shape is {query: [matches]}, so incompleteness goes to stderr
+        for q, matches in results.items():
+            for c in getattr(matches, "capped", []):
+                print(f"note: '{q}' results capped at {c}; more exist", file=sys.stderr)
+            for n in getattr(matches, "notes", []):
+                print(f"note: {n}", file=sys.stderr)
         # Make paths relative
         for q, matches in results.items():
             for m in matches:
@@ -228,11 +236,18 @@ def format_results(results: dict, root: str, output_json: bool = False) -> str:
         if len(results) > 1:
             lines.append(f"\n--- {query} ---")
 
+        capped = getattr(matches, "capped", [])
+        notes = [f"  note: {n}" for n in getattr(matches, "notes", [])]
         if not matches:
             lines.append("No matches found.")
+            lines.extend(notes)
             continue
 
-        lines.append(f"{len(matches)} match{'es' if len(matches) != 1 else ''}")
+        if capped:
+            lines.append(f"{len(matches)}+ matches (capped at {', '.join(capped)}; more exist)")
+        else:
+            lines.append(f"{len(matches)} match{'es' if len(matches) != 1 else ''}")
+        lines.extend(notes)
 
         for m in matches[:30]:
             try:
@@ -296,7 +311,8 @@ def main():
                              "(follows imports across files)")
     parser.add_argument("--hover", metavar="SYMBOL", default=None,
                         help="Inferred type/signature for a Python SYMBOL (pyright)")
-    parser.add_argument("--branch", default="main", help="Git branch for GitHub URLs")
+    parser.add_argument("--branch", default=None,
+                        help="Git branch for GitHub URLs (default: the URL's /tree/ ref, else main)")
     parser.add_argument("--skip", default=None, help="Comma-separated directories to skip")
     parser.add_argument("--json", action="store_true", help="JSON output")
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -366,7 +382,10 @@ def main():
                                   verbose=args.verbose, skip_dirs=skip_dirs)
         all_results.update(results)
 
-    if not args.benchmark:
+    # --benchmark reports regex queries itself; semantic ones still need printing
+    if args.benchmark and semantic_queries:
+        print("note: --benchmark only measures regex queries", file=sys.stderr)
+    if all_results or not args.benchmark:
         print(format_results(all_results, root, args.json))
 
 

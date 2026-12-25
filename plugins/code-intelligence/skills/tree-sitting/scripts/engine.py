@@ -169,7 +169,12 @@ DEFAULT_SKIP = {
 }
 
 # Cache format version — bump this to invalidate all existing caches
-CACHE_FORMAT_VERSION = 2
+CACHE_FORMAT_VERSION = 3
+
+
+def _skip_dir(name: str, skip: set[str]) -> bool:
+    """True if a directory name is in `skip`, or matches a `*` pattern in it."""
+    return name in skip or any('*' in p and fnmatch.fnmatch(name, p) for p in skip)
 
 
 def cache_path_for(root: str) -> Path:
@@ -594,6 +599,7 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                 receiver_methods.setdefault(recv_type, []).append(msym)
 
         elif node.type == 'type_declaration':
+            grouped = any(c.type == '(' for c in node.children)
             for c in node.children:
                 if c.type == 'type_spec':
                     name = next((_get_text(sc, source) for sc in c.children
@@ -607,8 +613,9 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                             elif sc.type == 'interface_type':
                                 kind = 'interface'
                         doc = _preceding_doc(siblings, idx, source) if siblings and idx is not None else None
+                        span = c if grouped else node
                         symbols.append(Symbol(name=name, kind=kind, file=relpath,
-                                              line=node.start_point[0]+1, end_line=node.end_point[0]+1,
+                                              line=span.start_point[0]+1, end_line=span.end_point[0]+1,
                                               doc=doc))
 
         elif node.type == 'const_declaration':
@@ -624,7 +631,10 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                         doc = None  # only first const in group gets doc
 
         elif node.type == 'var_declaration':
-            for c in node.children:
+            # a `var ( ... )` block nests its specs in a var_spec_list
+            specs = [s for c in node.children
+                     for s in (c.children if c.type == 'var_spec_list' else [c])]
+            for c in specs:
                 if c.type == 'var_spec':
                     name = next((_get_text(sc, source) for sc in c.children
                                  if sc.type == 'identifier'), '')
@@ -656,16 +666,10 @@ def _extract_rust(tree, source: bytes, relpath: str) -> list[Symbol]:
     impl_methods: dict[str, list[Symbol]] = {}  # type_name -> [method Symbols]
 
     def func_sig(node) -> str | None:
-        params = None
-        ret = None
-        for c in node.children:
-            if c.type == 'parameters':
-                params = _get_text(c, source)
-            elif params is not None and c.type in (
-                'type_identifier', 'generic_type', 'reference_type',
-                'scoped_type_identifier', 'primitive_type', 'tuple_type',
-            ):
-                ret = _get_text(c, source)
+        params = next((_get_text(c, source) for c in node.children
+                       if c.type == 'parameters'), None)
+        ret_node = node.child_by_field_name('return_type')
+        ret = _get_text(ret_node, source) if ret_node else None
         if params:
             return f"{params} -> {ret}" if ret else params
         return None
@@ -1459,7 +1463,7 @@ class CodeCache:
         for dirpath, dirnames, filenames in os.walk(root_path):
             # Prune directories to skip
             dirnames[:] = [d for d in dirnames
-                          if d not in skip_dirs and not d.startswith('.')]
+                          if not _skip_dir(d, skip_dirs) and not d.startswith('.')]
 
             for fn in sorted(filenames):
                 fp = Path(dirpath) / fn
@@ -1525,7 +1529,7 @@ class CodeCache:
         if not loaded_from_cache:
             for dirpath, dirnames, filenames in os.walk(self.root):
                 dirnames[:] = [d for d in dirnames
-                               if d not in skip_dirs and not d.startswith('.')]
+                               if not _skip_dir(d, skip_dirs) and not d.startswith('.')]
                 for fn in sorted(filenames):
                     fp = Path(dirpath) / fn
                     lang = EXT_TO_LANG.get(fp.suffix.lower())

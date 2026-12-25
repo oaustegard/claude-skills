@@ -127,3 +127,61 @@ def test_skip_adds_to_the_default_skip_dirs(tmp_path):
     out = run(root, "handle_error", "--skip", "docs")
     assert "main.py:1" in out
     assert "node_modules" not in out and "docs" not in out
+
+
+def test_small_repo_total_cap_is_reported(tmp_path):
+    (tmp_path / "a.py").write_text("needle = 1\n" * 120)
+    out = run(tmp_path, "needle")
+    assert "100+ matches" in out and "capped at 100" in out
+
+
+def test_exactly_at_the_cap_is_not_reported_as_capped(tmp_path):
+    (tmp_path / "a.py").write_text("needle = 1\n" * 100)
+    out = run(tmp_path, "needle")
+    assert "100 matches" in out and "capped" not in out
+
+
+def test_indexed_total_cap_is_reported(tmp_path):
+    root = make_repo(tmp_path / "r")
+    for i in range(12):
+        (root / f"n{i}.py").write_text("needle = 1\n" * 45)
+    out = run(root, "needle")
+    assert "500+ matches" in out and "capped at 500" in out
+
+
+def test_per_file_cap_is_reported(tmp_path):
+    root = make_repo(tmp_path / "r")
+    (root / "a.py").write_text("needle = 1\n" * 60)
+    out = run(root, "needle")
+    assert "50+ matches" in out and "50 per file" in out
+
+
+def test_exactly_50_in_one_file_is_not_capped(tmp_path):
+    root = make_repo(tmp_path / "r")
+    (root / "a.py").write_text("needle = 1\n" * 50)
+    assert "capped" not in run(root, "needle")
+
+
+def test_oversize_files_are_reported_by_indexed_search(tmp_path):
+    root = make_repo(tmp_path / "r")
+    (root / "big.py").write_text("needle = 1\n" + "#" * 1_000_001)
+    out = run(root, "needle")
+    assert "big.py" in out and "over 1 MB" in out
+
+
+@pytest.mark.parametrize("extra", [[], ["--json"]])
+def test_benchmark_with_a_semantic_query_prints_results(tmp_path, extra):
+    (tmp_path / "a.py").write_text("def only_one():\n    return 1\n")
+    assert "a.py" in run(tmp_path, "only_one", "--semantic", "--benchmark", *extra)
+
+
+@pytest.mark.parametrize("prefix", ['x = "日本語テキスト"; ', 'x = "\U0001F600\U0001F600"; '])
+@pytest.mark.parametrize("use_rg", [True, False])
+def test_occurrence_columns_are_utf16_units(tmp_path, monkeypatch, prefix, use_rg):
+    if not use_rg:
+        monkeypatch.setattr(lsp_refs, "_find_ripgrep", lambda: None)
+    line = prefix + "helper()"
+    (tmp_path / "a.py").write_text(line + "\n", encoding="utf-8")
+    (site,) = lsp_refs.occurrence_sites(str(tmp_path), "helper")
+    assert site.col - 1 == len(prefix.encode("utf-16-le")) // 2
+    assert lsp_refs._col_of(line, "helper") == site.col

@@ -51,6 +51,25 @@ DEFAULT_SKIP_DIRS = {
 MAX_FILE_SIZE = 1_000_000  # 1MB
 
 
+# Max matches taken from one file by the indexed search
+MAX_PER_FILE = 50
+
+
+class Matches(list):
+    """Search matches plus notes on anything that makes the list incomplete."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.capped: list[str] = []  # caps that dropped matches
+        self.notes: list[str] = []
+
+
+def _oversize_note(paths: list[str], root: str) -> str:
+    names = ", ".join(os.path.relpath(p, root) for p in paths[:5])
+    more = f", and {len(paths) - 5} more" if len(paths) > 5 else ""
+    return f"{len(paths)} file(s) over 1 MB not searched: {names}{more}"
+
+
 # @lat: [[code-intelligence#N-gram Indexing]]
 class NgramIndex:
     """
@@ -67,6 +86,8 @@ class NgramIndex:
         self.files: dict[int, str] = {}
         # file path → file ID (reverse lookup)
         self._path_to_id: dict[str, int] = {}
+        # files left out for exceeding MAX_FILE_SIZE
+        self._oversize: list[str] = []
         # next file ID
         self._next_id: int = 0
         # weight function
@@ -151,6 +172,8 @@ class NgramIndex:
                             file_paths.append(fpath)
                         else:
                             self.stats["files_skipped"] += 1
+                            if size > MAX_FILE_SIZE:
+                                self._oversize.append(fpath)
                     except OSError:
                         self.stats["files_skipped"] += 1
 
@@ -329,6 +352,8 @@ class NgramIndex:
 
         # Verify with actual regex matching
         matches = verify_candidates(pattern, candidate_files, root, max_results, verbose)
+        if self._oversize:
+            matches.notes.append(_oversize_note(self._oversize, root))
 
         elapsed_ms = (time.monotonic() - start) * 1000
         if verbose:
@@ -487,7 +512,7 @@ def verify_candidates(
     Uses ripgrep if available, falls back to Python re.
     """
     if not candidate_files:
-        return []
+        return Matches()
 
     # Try ripgrep first
     rg = _find_ripgrep()
@@ -529,7 +554,8 @@ def _verify_ripgrep(
     verbose: bool,
 ) -> list[dict]:
     """Verify candidates using ripgrep for speed."""
-    matches = []
+    matches = Matches()
+    per_file: dict[str, int] = {}
     literal = _literal_flags(rg_path, pattern)
 
     # ripgrep can accept file list via stdin with --files-from
@@ -544,7 +570,7 @@ def _verify_ripgrep(
             "--with-filename",
             "--line-number",
             "--color=never",
-            "--max-count=50",  # limit per file
+            f"--max-count={MAX_PER_FILE + 1}",  # one extra shows the cap bit
             *literal,
             "-e", pattern,
         ] + batch
@@ -558,13 +584,20 @@ def _verify_ripgrep(
                 # Use --line-number to guarantee line field is numeric
                 parts = line.split(":", 2)
                 if len(parts) >= 3 and parts[1].isdigit():
+                    per_file[parts[0]] = per_file.get(parts[0], 0) + 1
+                    if per_file[parts[0]] > MAX_PER_FILE:
+                        note = f"{MAX_PER_FILE} per file"
+                        if note not in matches.capped:
+                            matches.capped.append(note)
+                        continue
+                    if len(matches) >= max_results:
+                        matches.capped.append(f"{max_results} total")
+                        return matches
                     matches.append({
                         "file": parts[0],
                         "line": int(parts[1]),
                         "text": parts[2],
                     })
-                    if len(matches) >= max_results:
-                        return matches
         except (subprocess.TimeoutExpired, subprocess.SubprocessError) as e:
             if verbose:
                 print(f"ripgrep error: {e}")
@@ -579,26 +612,27 @@ def _verify_python(
     verbose: bool,
 ) -> list[dict]:
     """Verify candidates using Python re (fallback)."""
-    matches = []
+    matches = Matches()
     try:
         compiled = re.compile(pattern)
     except re.error as e:
         if verbose:
             print(f"Invalid regex: {e}")
-        return []
+        return matches
 
     for fpath in files:
         try:
             with open(fpath, "r", errors="replace") as f:
                 for line_num, line in enumerate(f, 1):
                     if compiled.search(line):
+                        if len(matches) >= max_results:
+                            matches.capped.append(f"{max_results} total")
+                            return matches
                         matches.append({
                             "file": fpath,
                             "line": line_num,
                             "text": line.rstrip(),
                         })
-                        if len(matches) >= max_results:
-                            return matches
         except OSError:
             pass
 
@@ -630,17 +664,18 @@ def _brute_force_search(
 
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-            matches = []
+            matches = Matches()
             for line in result.stdout.splitlines():
                 parts = line.split(":", 2)
                 if len(parts) >= 3 and parts[1].isdigit():
+                    if len(matches) >= max_results:
+                        matches.capped.append(f"{max_results} total")
+                        break
                     matches.append({
                         "file": parts[0],
                         "line": int(parts[1]),
                         "text": parts[2],
                     })
-                    if len(matches) >= max_results:
-                        break
             return matches
         except (subprocess.TimeoutExpired, subprocess.SubprocessError):
             pass
@@ -649,27 +684,33 @@ def _brute_force_search(
     try:
         compiled = re.compile(pattern)
     except re.error:
-        return []
+        return Matches()
 
-    matches = []
+    matches = Matches()
+    oversize = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip_dirs]
         for fname in filenames:
             fpath = os.path.join(dirpath, fname)
             try:
                 size = os.path.getsize(fpath)
+                if size > MAX_FILE_SIZE:
+                    oversize.append(fpath)
                 if size > MAX_FILE_SIZE or size == 0:
                     continue
                 with open(fpath, "r", errors="replace") as f:
                     for line_num, line in enumerate(f, 1):
                         if compiled.search(line):
+                            if len(matches) >= max_results:
+                                matches.capped.append(f"{max_results} total")
+                                return matches
                             matches.append({
                                 "file": fpath,
                                 "line": line_num,
                                 "text": line.rstrip(),
                             })
-                            if len(matches) >= max_results:
-                                return matches
             except (OSError, UnicodeDecodeError):
                 pass
+    if oversize:
+        matches.notes.append(_oversize_note(oversize, root))
     return matches
