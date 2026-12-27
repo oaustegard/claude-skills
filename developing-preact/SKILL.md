@@ -2,7 +2,7 @@
 name: developing-preact
 description: "Builds standards-based Preact web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports."
 metadata:
-  version: 1.4.4
+  version: 1.5.0
 ---
 
 # Preact Developer
@@ -227,6 +227,29 @@ toolbar, tabs, tree, toast queue, a date picker richer than
 
 Requires Preact 11 (`vendor.sh` pins 11.2.0). To see a component in action
 before using it: https://austegard.com/ai-tools/ui-sdk-preact/#<name>.
+
+### Design Check
+
+Run this on every page a person will see, once it renders and before delivering it:
+
+```bash
+node ${CLAUDE_SKILL_DIR}/scripts/design_check.cjs path/to/page
+```
+
+It opens the page at desktop and phone size, waits for the app to draw, and runs
+the rule engine of [Impeccable](https://impeccable.style) (Apache-2.0) on the result.
+
+- `FIX`: hard to read or use (contrast, tiny text, skipped heading levels, overflow). Fix it and run again.
+- `judge`: a matter of taste (gradient text, eyebrow labels, cream backgrounds, line length). Keep it if the
+  brief or the subject calls for it. The `declauding` skill's `references/design.md` says when each is earned.
+- `NOT CHECKED` (exit 2): not a pass. The page was blank, a module did not load (set `--root` to the site's
+  top folder), or a heavy 3D scene outlasted the engine.
+
+Check menus, dialogs and error states too: `--do "document.querySelector('.menu').click()"`. The page has no
+network during the check, so data from other sites is missing. Needs Linux and Playwright for Node.
+
+Do not use `npx impeccable detect` instead: it cannot see markup in HTM templates and reports a blank page as
+clean. `npx impeccable install` adds hooks and 24 commands to the project.
 
 ## Dependency Evaluation Framework
 
@@ -491,6 +514,7 @@ Before delivering code, verify:
 - [ ] Code is in artifact format for iterative editing
 - [ ] Comments explain non-obvious patterns
 - [ ] No unnecessary dependencies included
+- [ ] `design_check.cjs` ran and has no `FIX` lines
 
 ## Container Testing
 
