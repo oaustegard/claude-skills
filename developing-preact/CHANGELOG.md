@@ -4,6 +4,12 @@ All notable changes to the `developing-preact` skill are documented in this file
 
 ## [1.5.0] - 2026-12-27
 
+### Other
+
+- developing-preact: check rendered pages for design faults
+
+## [1.5.0] - 2026-12-27
+
 ### Added
 
 - `scripts/design_check.cjs`: checks a rendered page for contrast, text size, heading and overflow faults with Impeccable's rule engine
