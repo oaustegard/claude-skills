@@ -3,7 +3,7 @@
   "name": "oaustegard-claude-skills",
   "description": "Community skills for Claude Code and Claude.ai",
   "metadata": {
-    "version": "2026.1225.1110"
+    "version": "2026.1227.0402"
   },
   "owner": {
     "name": "Oskar Austegard"
@@ -90,7 +90,7 @@
       "name": "development-tools",
       "description": "Software development utilities: MCP servers, bookmarklets, frameworks, patching, and environment validation.",
       "source": "./plugins/development-tools",
-      "version": "4.25.28",
+      "version": "4.26.24",
       "repository": "https://github.com/oaustegard/claude-skills",
       "homepage": "https://github.com/oaustegard/claude-skills",
       "license": "MIT",
