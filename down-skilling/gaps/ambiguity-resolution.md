@@ -1,17 +1,22 @@
 # Ambiguity Resolution
 
-**Opus**: Selects the most contextually appropriate interpretation of
-ambiguous input. Weighs multiple factors silently.
+**What Haiku 5.5 does**: It picks one reading and does not say that there was another. Asked which
+product did best in a table of units, revenue and margin, it named the revenue leader in 6 of 8 runs
+and the profit leader in 2. Asked to remove duplicates from a contact list, it kept the first copy of
+each row in 7 of 8 runs and removed nothing in the other. "Next Friday" was read as intended in 8 of 8.
 
-**Haiku**: May pick any valid interpretation, often the most literal one.
-Inconsistent across runs.
-
-**Mitigation**: Provide explicit disambiguation rules.
+**What to write**: The reading you want, as a definition. With one line each, 24 of 24 runs took the
+intended reading.
 
 ```
-If the input could mean X or Y, default to X unless the input
-explicitly contains [specific signal for Y].
+Best means the highest gross profit (revenue times margin).
+Two rows are duplicates when their email addresses match, ignoring case. Keep the last row of each set.
 ```
 
-Always enumerate interpretations and assign a default. Haiku will not
-weigh contextual clues to choose — it needs a decision rule.
+Words that usually need one: best, top, recent, active, duplicate, large, soon, some.
+
+Two related techniques were not measured. When the reading depends on the input, name the signal: "If the message mentions an invoice number,
+'account' means the billing account. Otherwise it means the login."
+
+If a wrong guess is expensive, ask for the reading as an output field (`"best_by": "gross_profit"`),
+so that the calling code can see it.

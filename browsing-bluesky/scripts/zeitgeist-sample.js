@@ -54,7 +54,7 @@ class ZeitgeistSampler {
     return text
       .toLowerCase()
       .replace(/https?:\/\/\S+/g, '')
-      .replace(/[^\w\s'-]/g, ' ')
+      .replace(/[^\p{L}\p{M}\p{N}_\s'-]/gu, ' ')
       .split(/\s+/)
       .filter(w => w.length > 2 && !STOPWORDS.has(w) && !/^\d+$/.test(w));
   }

@@ -14,15 +14,36 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 
 # ── Dependency setup ──────────────────────────────────────────────────────────
 
-sys.path.insert(0, '/mnt/skills/user/orchestrating-chat-agents/scripts')
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+_chat_agents = find_skill("orchestrating-chat-agents")
+if _chat_agents is None:
+    print("ERROR: orchestrating-chat-agents skill (plugin ai-and-reasoning) not found next to this skill, "
+          "in a plugin install or in a side-load mount")
+    sys.exit(1)
+sys.path.insert(0, str(_chat_agents / "scripts"))
 
 try:
     from claude_client import invoke_claude, invoke_parallel, parse_json_response
 except ImportError as e:
-    print(f"ERROR: orchestrating-chat-agents skill not found at /mnt/skills/user/orchestrating-chat-agents/\n{e}")
+    print(f"ERROR: orchestrating-chat-agents skill (plugin ai-and-reasoning) at {_chat_agents} could not be imported\n{e}")
     sys.exit(1)
 
 
@@ -144,7 +165,7 @@ def build_tree(problem: str, max_depth: int = 2) -> Node:
 
         raw_results = invoke_parallel(
             prompts,
-            model="claude-sonnet-5-5",
+            model="claude-sonnet-5-6",
             max_tokens=2048
         )
 
@@ -167,12 +188,15 @@ def build_tree(problem: str, max_depth: int = 2) -> Node:
                     definition=b.get("leaf_idea") or b["definition"],
                     parent_id=node.id,
                     depth=node.depth + 1,
-                    is_leaf=b.get("is_leaf", node.depth + 1 >= max_depth),
+                    is_leaf=b.get("is_leaf", False) or node.depth + 1 >= max_depth,
                     exclusions=b.get("exclusions", ""),
                 )
                 node.children.append(child)
                 if not child.is_leaf:
                     next_frontier.append(child)
+
+            if not node.children:
+                node.is_leaf = True
 
         frontier = next_frontier
 
@@ -191,8 +215,8 @@ def evaluate_leaves(leaves: list, criteria: list[str]) -> None:
         raw = invoke_claude(
             prompt=_evaluator_prompt(leaves, criteria),
             system=EVALUATOR_SYSTEM,
-            model="claude-sonnet-5-5",
-            max_tokens=4096,
+            model="claude-sonnet-5-6",
+            max_tokens=max(4096, 150 * len(leaves)),
             temperature=0.8,
         )
         data = parse_json_response(raw)
@@ -293,7 +317,8 @@ def main():
     print("\n" + render_tree(root))
 
     md = render_markdown(root, args.problem, criteria)
-    with open(args.output, "w") as f:
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
         f.write(md)
     print(f"\n  Saved: {args.output}")
 

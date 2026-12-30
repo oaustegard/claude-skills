@@ -21,14 +21,14 @@ changed text as a newcomer before it can finish.
 ## The register
 
 "Register" means the style a piece of prose is written in.
-[`references/register.md`](references/register.md) catalogues 60 tics that mark
+[`references/register.md`](references/register.md) catalogues 61 tics that mark
 prose as model-written. Each entry gives the tell (the surface pattern to look
 for), why it marks model prose, the fix, and a before-and-after from real text. They fall into five families:
 
 | Entries | Family | Example |
 |---|---|---|
 | 1–23, 37–42 | **Staging:** the sentence is built so the reader feels a finding arrive instead of being told it | *It is not a wrong answer. It is a non-answer.* |
-| 24–36, 59–60 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs, brochure copy, test matrices in a user's README | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
+| 24–36, 59–61 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs, brochure copy, test matrices in a user's README | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
 | 43–47 | **Flat certainty:** an adverb or absolute negative stands in for evidence | *The retry is provably safe.* |
 | 48–52 | **Confiding essayist:** staging aimed at the reader's trust | *Let's be honest: I won't pretend the first run was clean.* |
 | 53–58 | **Compressed syntax:** a claim packed into fewer words than a reader can parse, including an arrow standing in for a verb and a coined term never introduced | *the others check behaviour the old code never reached* (dropped *that*) |
@@ -46,6 +46,17 @@ Some of the staging entries:
 | 12 | Aphoristic closer | *It is the kind of number that looks like evidence and is not.* |
 | 15 | Fragment cadence | *Six legs. One GPU, one server build, one sampler, one question set.* |
 | 37 | Dressed metaphor | *That is information loss wearing the costume of a style fix.* |
+
+## Work-order shape
+
+A report or post written by whoever did the work tends to retell the work in
+order (requests, attempts, bugs, rounds) and reach the result last.
+[`references/work-order.md`](references/work-order.md) lists the tells with
+specimens from real posts. It gives a check, a prompt for a reader who did not do
+the work, and two fixes: cut the draft in place, or rebuild it from a findings
+brief by a writer that never saw the work, then fact-check it against the
+sources. The linter adds one signal for this shape, the share of paragraphs that
+carry four or more numbers.
 
 ## The design register
 
@@ -128,7 +139,7 @@ the sample overrides the rules.
 ## Model profiles
 
 [`references/models/`](references/models/) says what drafts from Opus 4.6 to 5.5,
-Sonnet 4.6 and 5, Haiku 4.5 and Fable 5.1 tend to carry, and how each model goes wrong when it runs
+Sonnet 4.6 and 5, Haiku 5.5 and Fable 5.1 tend to carry, and how each model goes wrong when it runs
 the pass itself.
 
 ## Sources

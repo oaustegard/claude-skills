@@ -169,7 +169,12 @@ DEFAULT_SKIP = {
 }
 
 # Cache format version — bump this to invalidate all existing caches
-CACHE_FORMAT_VERSION = 1
+CACHE_FORMAT_VERSION = 3
+
+
+def _skip_dir(name: str, skip: set[str]) -> bool:
+    """True if a directory name is in `skip`, or matches a `*` pattern in it."""
+    return name in skip or any('*' in p and fnmatch.fnmatch(name, p) for p in skip)
 
 
 def cache_path_for(root: str) -> Path:
@@ -574,6 +579,10 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                         if p.type == 'parameter_declaration':
                             for s in p.children:
                                 if s.type == 'pointer_type':
+                                    s = next((i for i in s.children if i.type == 'generic_type'), s)
+                                if s.type == 'generic_type':
+                                    s = next((i for i in s.children if i.type == 'type_identifier'), s)
+                                if s.type == 'pointer_type':
                                     for inner in s.children:
                                         if inner.type == 'type_identifier':
                                             recv_type = _get_text(inner, source)
@@ -590,6 +599,7 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                 receiver_methods.setdefault(recv_type, []).append(msym)
 
         elif node.type == 'type_declaration':
+            grouped = any(c.type == '(' for c in node.children)
             for c in node.children:
                 if c.type == 'type_spec':
                     name = next((_get_text(sc, source) for sc in c.children
@@ -603,8 +613,9 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                             elif sc.type == 'interface_type':
                                 kind = 'interface'
                         doc = _preceding_doc(siblings, idx, source) if siblings and idx is not None else None
+                        span = c if grouped else node
                         symbols.append(Symbol(name=name, kind=kind, file=relpath,
-                                              line=node.start_point[0]+1, end_line=node.end_point[0]+1,
+                                              line=span.start_point[0]+1, end_line=span.end_point[0]+1,
                                               doc=doc))
 
         elif node.type == 'const_declaration':
@@ -620,7 +631,10 @@ def _extract_go(tree, source: bytes, relpath: str) -> list[Symbol]:
                         doc = None  # only first const in group gets doc
 
         elif node.type == 'var_declaration':
-            for c in node.children:
+            # a `var ( ... )` block nests its specs in a var_spec_list
+            specs = [s for c in node.children
+                     for s in (c.children if c.type == 'var_spec_list' else [c])]
+            for c in specs:
                 if c.type == 'var_spec':
                     name = next((_get_text(sc, source) for sc in c.children
                                  if sc.type == 'identifier'), '')
@@ -652,16 +666,10 @@ def _extract_rust(tree, source: bytes, relpath: str) -> list[Symbol]:
     impl_methods: dict[str, list[Symbol]] = {}  # type_name -> [method Symbols]
 
     def func_sig(node) -> str | None:
-        params = None
-        ret = None
-        for c in node.children:
-            if c.type == 'parameters':
-                params = _get_text(c, source)
-            elif params is not None and c.type in (
-                'type_identifier', 'generic_type', 'reference_type',
-                'scoped_type_identifier', 'primitive_type', 'tuple_type',
-            ):
-                ret = _get_text(c, source)
+        params = next((_get_text(c, source) for c in node.children
+                       if c.type == 'parameters'), None)
+        ret_node = node.child_by_field_name('return_type')
+        ret = _get_text(ret_node, source) if ret_node else None
         if params:
             return f"{params} -> {ret}" if ret else params
         return None
@@ -831,6 +839,16 @@ def _extract_typescript(tree, source: bytes, relpath: str) -> list[Symbol]:
                 symbols.append(Symbol(name=name, kind='interface', file=relpath,
                                       line=node.start_point[0]+1, end_line=node.end_point[0]+1,
                                       doc=doc))
+
+        # Enums and type aliases (TS)
+        elif node.type in ('enum_declaration', 'type_alias_declaration'):
+            name = next((_get_text(c, source) for c in node.children
+                         if c.type in ('identifier', 'type_identifier')), '')
+            if name:
+                doc = _preceding_doc(siblings, idx, source) if siblings and idx is not None else None
+                symbols.append(Symbol(name=name, kind='enum' if node.type == 'enum_declaration' else 'type',
+                                      file=relpath, line=node.start_point[0]+1,
+                                      end_line=node.end_point[0]+1, doc=doc))
 
         # Abstract classes (TS)
         elif node.type == 'abstract_class_declaration':
@@ -1187,6 +1205,8 @@ TAGS_SCM: dict[str, str] = {
 (class_declaration name: (identifier) @name) @definition.class
 (method_declaration name: (identifier) @name) @definition.method
 (interface_declaration name: (identifier) @name) @definition.interface
+(enum_declaration name: (identifier) @name) @definition.enum
+(record_declaration name: (identifier) @name) @definition.class
 ''',
     'cpp': '''
 (struct_specifier name: (type_identifier) @name body:(_)) @definition.class
@@ -1443,7 +1463,7 @@ class CodeCache:
         for dirpath, dirnames, filenames in os.walk(root_path):
             # Prune directories to skip
             dirnames[:] = [d for d in dirnames
-                          if d not in skip_dirs and not d.startswith('.')]
+                          if not _skip_dir(d, skip_dirs) and not d.startswith('.')]
 
             for fn in sorted(filenames):
                 fp = Path(dirpath) / fn
@@ -1509,7 +1529,7 @@ class CodeCache:
         if not loaded_from_cache:
             for dirpath, dirnames, filenames in os.walk(self.root):
                 dirnames[:] = [d for d in dirnames
-                               if d not in skip_dirs and not d.startswith('.')]
+                               if not _skip_dir(d, skip_dirs) and not d.startswith('.')]
                 for fn in sorted(filenames):
                     fp = Path(dirpath) / fn
                     lang = EXT_TO_LANG.get(fp.suffix.lower())
@@ -1706,26 +1726,23 @@ class CodeCache:
             results = [s for s in results if s.kind == kind]
         return results[:limit]
 
+    def match_files(self, path: str) -> list[str]:
+        """Relative paths matching path: exact, else whole trailing segments, else substring."""
+        path = path.removeprefix('./')
+        if path in self.files:
+            return [path]
+        return ([r for r in self.files if r.endswith('/' + path)]
+                or [r for r in self.files if path in r])
+
     def file_symbols(self, path: str) -> list[Symbol]:
         """Get all symbols in a specific file."""
-        entry = self.files.get(path)
-        if entry:
-            return entry.symbols
-        # Try matching by basename or partial path
-        for relpath, entry in self.files.items():
-            if relpath.endswith(path) or path in relpath:
-                return entry.symbols
-        return []
+        matches = self.match_files(path)
+        return self.files[matches[0]].symbols if matches else []
 
     def file_imports(self, path: str) -> list[str]:
         """Get imports for a file."""
-        entry = self.files.get(path)
-        if entry:
-            return entry.imports
-        for relpath, entry in self.files.items():
-            if relpath.endswith(path) or path in relpath:
-                return entry.imports
-        return []
+        matches = self.match_files(path)
+        return self.files[matches[0]].imports if matches else []
 
     def dir_overview(self, dirpath: str = '', depth: int = 1) -> str:
         """Get a directory overview showing files and top-level symbols."""
@@ -1778,10 +1795,8 @@ class CodeCache:
         """
         entry = self.files.get(filepath)
         if not entry:
-            for rp, e in self.files.items():
-                if rp.endswith(filepath) or filepath in rp:
-                    entry = e
-                    break
+            matches = self.match_files(filepath)
+            entry = self.files[matches[0]] if matches else None
         if not entry:
             return f"File not found: {filepath}"
 

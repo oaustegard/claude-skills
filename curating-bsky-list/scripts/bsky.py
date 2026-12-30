@@ -96,13 +96,15 @@ def parse_time(s):
 
 # ── reads ──────────────────────────────────────────────────────────────
 
-def paged(ep, params, key, limit=None, base=PUBLIC, token=None, page=100):
+def paged(ep, params, key, limit=None, base=PUBLIC, token=None, page=100, strict=False):
     out, cur = [], None
     while True:
         p = dict(params, limit=page)
         if cur:
             p["cursor"] = cur
         d = get(ep, p, base, token)
+        if d is None and strict:
+            raise BskyError(f"{ep} was refused")     # an empty answer would read as an empty collection
         if not d:
             break
         out += d.get(key, [])
@@ -156,9 +158,17 @@ def profiles(dids):
         except BskyError:
             out.update(dict.fromkeys(dids[i:i + 25]))     # no data, which is not the same as "gone"
             continue
-        for pr in (d or {}).get("profiles", []):
+        if d is None:                                    # refused (e.g. 403), also no data
+            out.update(dict.fromkeys(dids[i:i + 25]))
+            continue
+        for pr in d.get("profiles", []):
             out[pr["did"]] = pr
     return out
+
+
+class Posts(list):
+    """Own posts from one feed page. `reach` is how far back the page goes: 0.0 when it is the whole feed."""
+    reach = 0.0
 
 
 def author_posts(did, limit=100):
@@ -173,14 +183,18 @@ def author_posts(did, limit=100):
         return None
     if d is None:
         return None
-    out = []
+    out = Posts()
+    seen = []
     for it in d.get("feed", []):
         p = it["post"]
+        seen.append(parse_time((it.get("reason") or {}).get("indexedAt") or p.get("indexedAt")))
         if "reason" in it or p["author"]["did"] != did:
             continue
         rec = p.get("record") or {}
         out.append({"uri": p["uri"], "t": parse_time(rec.get("createdAt") or p.get("indexedAt")),
                     "text": rec.get("text") or "", "reply": bool(rec.get("reply"))})
+    if d.get("cursor"):     # more pages: the whole feed was not seen
+        out.reach = min((t for t in seen if t is not None), default=time.time())
     return out
 
 
@@ -249,7 +263,7 @@ def create_list(auth, name, description):
 def own_items(auth, list_uri):
     """{did: listitem uri} for `list_uri`, read from Muninn's repo (the AppView lags writes)."""
     recs = paged("com.atproto.repo.listRecords", {"repo": auth["did"], "collection": "app.bsky.graph.listitem"},
-                 "records", base=f"{auth['pds']}/xrpc", token=auth["token"])
+                 "records", base=f"{auth['pds']}/xrpc", token=auth["token"], strict=True)
     return {r["value"]["subject"]: r["uri"] for r in recs if r["value"].get("list") == list_uri}
 
 

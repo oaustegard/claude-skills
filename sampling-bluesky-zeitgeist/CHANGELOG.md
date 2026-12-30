@@ -2,6 +2,12 @@
 
 All notable changes to the `sampling-bluesky-zeitgeist` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.1.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.1.1] - 2026-09-09
 
 ### Added

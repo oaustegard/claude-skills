@@ -9,11 +9,22 @@ MODE="${1:-full}"  # Options: tools, system, full
 OUTPUT_FILE="${2:-}"
 VALIDATION_FAILED=0
 
+# Print one version line; not every tool understands --version
+tool_version() {
+    case $1 in
+        go) go version 2>&1 ;;
+        tmux) tmux -V 2>&1 ;;
+        unzip) unzip -v 2>&1 ;;
+        zip) zip -v 2>&1 | grep '^This is' ;;
+        *) "$1" --version 2>&1 ;;
+    esac | grep -v '^Picked up ' | head -1
+}
+
 # Helper function to check required tools (fail validation if missing)
 check_required_tool() {
     local tool=$1
     if command -v "$tool" &> /dev/null; then
-        echo "✅ $tool: $($tool --version 2>&1 | head -1)"
+        echo "✅ $tool: $(tool_version "$tool")"
         return 0
     else
         echo "❌ $tool: not found (REQUIRED)"
@@ -26,7 +37,7 @@ check_required_tool() {
 check_optional_tool() {
     local tool=$1
     if command -v "$tool" &> /dev/null; then
-        echo "✅ $tool: $($tool --version 2>&1 | head -1)"
+        echo "✅ $tool: $(tool_version "$tool")"
         return 0
     else
         echo "⚠️  $tool: not found (optional)"
@@ -34,21 +45,22 @@ check_optional_tool() {
     fi
 }
 
-# Output function (supports both stdout and file)
-output() {
-    echo "$@"
-    if [[ -n "$OUTPUT_FILE" ]]; then
-        echo "$@" >> "$OUTPUT_FILE"
-    fi
-}
+case $MODE in
+    tools|system|full) ;;
+    *) echo "Unknown mode: $MODE (use tools, system or full)" >&2; exit 2 ;;
+esac
 
-# Initialize output file
+# With an output file, run once more and copy everything printed into it
 if [[ -n "$OUTPUT_FILE" ]]; then
-    cat > "$OUTPUT_FILE" << 'HEADER'
-=== ENVIRONMENT DIAGNOSTIC REPORT ===
-HEADER
-    echo "Generated: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> "$OUTPUT_FILE"
-    echo "" >> "$OUTPUT_FILE"
+    {
+        echo "=== ENVIRONMENT DIAGNOSTIC REPORT ==="
+        echo "Generated: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+    } > "$OUTPUT_FILE" || exit 1
+    bash "$0" "$MODE" | tee -a "$OUTPUT_FILE"
+    status=("${PIPESTATUS[@]}")
+    [[ ${status[1]} -eq 0 ]] || exit 1
+    [[ ${status[0]} -eq 0 ]] && printf '\nFull diagnostic report saved to: %s\n' "$OUTPUT_FILE"
+    exit "${status[0]}"
 fi
 
 # ASCII Banner
@@ -267,14 +279,10 @@ if [[ $VALIDATION_FAILED -eq 1 ]]; then
     exit 1
 fi
 
+if [[ "$MODE" == "system" ]]; then
+    exit 0
+fi
+
 echo "✅ All required tools present"
-if [[ "$MODE" == "tools" || "$MODE" == "full" ]]; then
-    echo "   (Optional tools marked with ⚠️ can be installed as needed)"
-fi
-
-if [[ -n "$OUTPUT_FILE" ]]; then
-    echo ""
-    echo "Full diagnostic report saved to: $OUTPUT_FILE"
-fi
-
+echo "   (Optional tools marked with ⚠️ can be installed as needed)"
 exit 0

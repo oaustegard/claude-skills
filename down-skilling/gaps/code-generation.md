@@ -1,41 +1,28 @@
 # Code Generation
 
-**Opus**: Generates well-structured code with appropriate error handling,
-edge cases, naming conventions, and documentation. Infers architectural
-patterns from context.
+**What Haiku 5.5 does**: The main path works. In 24 of 24 runs on three small Python functions, the
+code gave the right result on ordinary input. The behaviour that you did not specify is where it
+differs from what you want: missing values, empty input, invalid input, ranges that touch. Runs also
+differed from each other, for example on whether an average with no valid price
+is `None` or `0.0`.
 
-**Haiku**: Generates functional code for straightforward tasks. Common
-issues:
-- Omits error handling unless explicitly requested
-- May use inconsistent naming conventions
-- Documentation/comments sparse unless requested
-- Edge cases rarely handled proactively
-- May not match the existing codebase style
-
-**Mitigation**: Specify every non-obvious quality requirement.
+**What to write**: One line per case you care about. That took the checks passed from 52 of 96 to 93
+of 96.
 
 ```
-Write a Python function that [task].
+Write a Python function avg_price(rows) that returns the average of the "price" values in a list of dicts.
 
-Requirements:
-- Function signature: def process_data(input: list[dict]) -> dict
-- Handle these edge cases: empty list, missing keys, non-string values
-- Include type hints on all parameters and return value
-- Add a docstring with Args, Returns, and Raises sections
-- Use snake_case for variables
-- Raise ValueError (not return None) for invalid input
-- Include inline comments for non-obvious logic only
+Prices may be numbers or numeric strings. Skip a row whose price is missing, None or not numeric.
+Return None when no price is left.
 ```
 
-For code that must match existing style:
-```
-Match the coding style of this example:
-[paste 10-20 lines of existing code]
+- Name the cases: empty input, missing keys, wrong types, values on the boundary, bad arguments.
+- Say what each one does: skip, default, or which exception.
+- For code that has to match a codebase, paste 10-20 lines of it and name what to copy (naming,
+  error handling, import style). This was not measured.
 
-Specifically match: indentation, naming convention, comment style,
-error handling pattern, import style.
-```
+**Effort**: use `medium` or higher. All three remaining misses came at `low`, in a function that merges
+overlapping ranges: the code ignored a rule that ranges which only touch, such as (1, 3) and (4, 6), merge
+too.
 
-For complex code, decompose into functions:
-"Write function A first. Then write function B that calls A.
-Do not write a single monolithic function."
+Run the code against tests, and send a failure back with its message.

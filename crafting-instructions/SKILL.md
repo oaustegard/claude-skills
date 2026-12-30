@@ -1,8 +1,8 @@
 ---
 name: crafting-instructions
-description: Chooses the right FORMAT for instructions on Claude.ai — project instructions, a skill, or a standalone prompt — and gives the format-specific structure once chosen. Use when the question is which container an instruction belongs in ("should this be a skill or project instructions", "where do I put this", "how do I set up this project", "is this worth a skill"), or when someone has instructions and does not know how to package them. For the writing principles that apply inside any of the three formats, use writing-instructions. For building, testing and packaging a complete skill directory, use creating-skill.
+description: "Chooses the right format for instructions on Claude.ai (project instructions, a skill, or a standalone prompt) and gives that format's structure. Use for 'should this be a skill or project instructions', 'where do I put this', 'how do I set up this project', 'is this worth a skill'. For writing quality inside any format use writing-instructions; for building a skill use creating-skill."
 metadata:
-  version: 0.5.0
+  version: 0.5.1
 ---
 
 # Crafting Instructions for Claude

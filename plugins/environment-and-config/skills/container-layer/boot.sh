@@ -16,7 +16,14 @@ set -e
 # ── Step 1: Bootstrap the container-layer skill ──────────
 # We need the skill itself before we can use it. This is the one
 # unavoidable fetch — everything else can be cached.
-LAYER_SKILL="/mnt/skills/user/container-layer"
+# Use the folder this script sits in when it is the skill; otherwise install into the side-load directory.
+SKILLS_ROOT=/mnt/skills/user
+HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)"
+if [ -f "$HERE/scripts/containerfile.py" ]; then
+    LAYER_SKILL="$HERE"
+else
+    LAYER_SKILL="$SKILLS_ROOT/container-layer"
+fi
 if [ ! -f "$LAYER_SKILL/scripts/containerfile.py" ]; then
     echo "Bootstrapping container-layer skill..."
     mkdir -p "$LAYER_SKILL"

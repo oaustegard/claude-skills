@@ -6,6 +6,7 @@ Primary: discovers pages from codebase structure (tree-sitting scan, HTML files,
 Secondary: supplements with browser crawling via webctl when available.
 """
 
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -261,7 +262,8 @@ def _discover_from_code(codebase: Path, base_url: str) -> list[PageInfo]:
     seen = set()
 
     for ref in discover_html_files(codebase):
-        if ref in SKIP_PATTERNS:
+        parts = Path(ref).parts
+        if Path(ref).name in SKIP_PATTERNS or any(p in SKIP_DIRS for p in parts):
             continue
         path = "/" + ref
         norm = path.rstrip("/") or "/"
@@ -291,7 +293,9 @@ def run_webctl(*args: str, quiet: bool = True) -> str:
     if quiet:
         cmd.append("--quiet")
     cmd.extend(args)
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    # A wide COLUMNS stops webctl from wrapping long URLs when piped.
+    env = {**os.environ, "COLUMNS": "10000"}
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=env)
     result.check_returncode()
     return result.stdout.strip()
 

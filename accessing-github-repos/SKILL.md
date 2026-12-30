@@ -2,7 +2,7 @@
 name: accessing-github-repos
 description: GitHub repository access in containerized environments using REST API and credential detection. Use when git clone fails, or when accessing private repos/writing files via API.
 metadata:
-  version: 2.0.0
+  version: 2.0.2
 ---
 
 # Accessing GitHub Repositories
@@ -106,21 +106,23 @@ def get_github_auth():
 
 ```python
 import base64
+import urllib.parse
 import urllib.request
 import json
 
 def fetch_file(owner: str, repo: str, path: str, ref: str = 'main', token: str = None) -> str:
     """Fetch single file. Uses API if token provided, raw URL otherwise."""
+    path = urllib.parse.quote(path)
     if token:
         # Use API (works for private repos)
         url = f'https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={ref}'
         req = urllib.request.Request(url, headers={
             'Authorization': f'Bearer {token}',
-            'Accept': 'application/vnd.github+json'
+            # ask for the raw file: the default JSON reply is empty for files over 1 MB
+            'Accept': 'application/vnd.github.raw+json'
         })
         with urllib.request.urlopen(req) as resp:
-            data = json.load(resp)
-            return base64.b64decode(data['content']).decode()
+            return resp.read().decode()
     else:
         # Use raw URL (public repos only)
         url = f'https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}'
@@ -153,12 +155,16 @@ with open('/tmp/repo.tar.gz', 'wb') as f:
 
 ```python
 def push_file(owner: str, repo: str, path: str, content: str,
-              message: str, token: str, sha: str = None) -> dict:
+              message: str, token: str, sha: str = None,
+              branch: str = None) -> dict:
     """Create/update file via API. Returns commit info.
 
     Args:
-        sha: Required when updating existing file (get via contents API)
+        sha: Required when updating existing file (from get_file_sha below)
+        branch: Target branch (default branch if omitted). Pass the same
+            branch as get_file_sha's ref.
     """
+    path = urllib.parse.quote(path)
     url = f'https://api.github.com/repos/{owner}/{repo}/contents/{path}'
 
     payload = {
@@ -167,6 +173,8 @@ def push_file(owner: str, repo: str, path: str, content: str,
     }
     if sha:  # Update existing file
         payload['sha'] = sha
+    if branch:
+        payload['branch'] = branch
 
     req = urllib.request.Request(url,
         data=json.dumps(payload).encode(),
@@ -186,6 +194,7 @@ def push_file(owner: str, repo: str, path: str, content: str,
 ```python
 def get_file_sha(owner: str, repo: str, path: str, token: str, ref: str = 'main') -> str:
     """Get file SHA needed for updates."""
+    path = urllib.parse.quote(path)
     url = f'https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={ref}'
     req = urllib.request.Request(url, headers={
         'Authorization': f'Bearer {token}',

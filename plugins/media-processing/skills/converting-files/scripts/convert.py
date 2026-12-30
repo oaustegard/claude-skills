@@ -17,12 +17,13 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 
 # Format families. Membership decides which engine owns a target extension.
 DOC_TEXT = {  # pandoc's wheelhouse: markup <-> markup
     "md", "markdown", "rst", "html", "htm", "tex", "latex", "org",
     "rtf", "epub", "textile", "asciidoc", "adoc", "docbook", "man",
-    "ipynb", "json", "opml", "mediawiki", "typ", "typst", "csv", "tsv",
+    "ipynb", "json", "opml", "mediawiki", "typ", "typst", "csv", "tsv", "jira",
 }
 DOC_OFFICE = {"docx", "pptx", "xlsx", "odt", "ods", "odp", "doc", "ppt", "xls"}
 IMAGE = {"png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff", "tif", "ico",
@@ -49,6 +50,14 @@ def family(e):
     return None
 
 
+# Text formats LibreOffice can write from the Office files pandoc cannot read.
+LO_TEXT_EXPORTS = {
+    "xlsx": ("csv", "html", "htm"), "xls": ("csv", "html", "htm"),
+    "ods": ("csv", "html", "htm"), "doc": ("html", "htm", "rtf"),
+    "ppt": ("html", "htm"), "odp": ("html", "htm"),
+}
+
+
 def choose(src_ext, dst_ext):
     """Return (engine, reason) or (None, reason)."""
     sf, df = family(src_ext), family(dst_ext)
@@ -71,12 +80,23 @@ def choose(src_ext, dst_ext):
         # and cannot read xls/ppt/doc legacy at all. LibreOffice owns Office.
         # Exception: text-markup -> docx/odt/pptx is pandoc's job and is better.
         if sf == "text" and df == "office":
+            # pandoc writes only these Office formats; for any other extension
+            # it either errors or silently writes HTML.
+            if dst_ext not in ("docx", "pptx", "odt"):
+                if src_ext in ("csv", "tsv", "html", "htm", "rtf"):
+                    return "libreoffice", f".{src_ext} to .{dst_ext}: LibreOffice"
+                return None, (f"no direct route .{src_ext} -> .{dst_ext}; "
+                              "convert to .docx first")
             return "pandoc", f"markup .{src_ext} to Office .{dst_ext}: pandoc"
         if sf == "office" and df == "text":
             # docx -> md etc: pandoc reads docx/odt well.
             if src_ext in ("docx", "odt", "pptx"):
                 return "pandoc", f"Office .{src_ext} to markup: pandoc"
-            return "libreoffice", f"legacy Office .{src_ext}: LibreOffice (pandoc can't read it)"
+            if dst_ext not in LO_TEXT_EXPORTS.get(src_ext, ()):
+                first = {"doc": "docx", "ppt": "pptx", "odp": "pptx"}.get(src_ext, "csv")
+                return None, (f"no direct route .{src_ext} -> .{dst_ext}; "
+                              f"convert to .{first} first")
+            return "libreoffice", f".{src_ext} to .{dst_ext}: LibreOffice (pandoc can't read it)"
         return "libreoffice", f"Office conversion .{src_ext}->.{dst_ext}: LibreOffice"
 
     if sf == "text" and df == "text":
@@ -113,26 +133,57 @@ def build_cmd(engine, inp, out, extra):
     raise ValueError(engine)
 
 
-def run(cmd, engine, out):
+def run(cmd, engine, inp, out):
     # LibreOffice ignores the exact output filename (uses input stem). Handle rename.
     if engine == "libreoffice":
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
-        if r.returncode != 0:
-            sys.stderr.write(r.stderr)
-            return 3
-        produced = os.path.join(
-            os.path.dirname(os.path.abspath(out)) or ".",
-            os.path.splitext(os.path.basename(cmd[-1]))[0] + "." + ext(out),
-        )
-        if produced != os.path.abspath(out) and os.path.exists(produced):
-            os.replace(produced, out)
-        return 0 if os.path.exists(out) else 3
+        target = os.path.abspath(out)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        # Convert into a private directory so a sibling named <input-stem>.<ext>
+        # is never overwritten and a stale OUTPUT never counts as success.
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(target)) as tmp:
+            cmd = list(cmd)
+            cmd[cmd.index("--outdir") + 1] = tmp
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            stem = os.path.splitext(os.path.basename(inp))[0]
+            produced = os.path.join(tmp, stem + "." + ext(out))
+            if r.returncode != 0 or not os.path.exists(produced):
+                report_failure(r, engine, out)
+                return 3
+            os.replace(produced, target)
+        return 0
+    if engine == "imagemagick":
+        return run_imagemagick(cmd, out)
     r = subprocess.run(cmd, capture_output=True, text=True,
                        timeout=300 if engine == "ffmpeg" else 120)
-    if r.returncode != 0:
-        sys.stderr.write(r.stderr[-2000:])
+    if r.returncode != 0 or not os.path.exists(out):
+        report_failure(r, engine, out)
         return 3
-    return 0 if os.path.exists(out) else 3
+    return 0
+
+
+def report_failure(r, engine, out):
+    detail = (r.stderr or r.stdout)[-2000:]
+    sys.stderr.write(detail or f"{engine} exited {r.returncode} without writing {out}\n")
+
+
+def run_imagemagick(cmd, out):
+    """One image lands at OUTPUT; several frames land beside it as name-N.ext."""
+    target = os.path.abspath(out)
+    folder = os.path.dirname(target)
+    os.makedirs(folder, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        cmd = cmd[:-1] + [os.path.join(tmp, os.path.basename(target))]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        made = sorted(os.listdir(tmp), key=lambda n: (len(n), n))
+        if r.returncode != 0 or not made:
+            report_failure(r, "imagemagick", out)
+            return 3
+        for name in made:
+            os.replace(os.path.join(tmp, name), os.path.join(folder, name))
+    if made != [os.path.basename(target)]:
+        names = [os.path.join(os.path.dirname(out), n) for n in made]
+        print(f"ok: {len(names)} files via imagemagick: {', '.join(names)}")
+    return 0
 
 
 def main(argv):
@@ -146,6 +197,11 @@ def main(argv):
             plan_only = True
         elif a == "--engine":
             i += 1
+            if i >= len(argv) or argv[i] not in (
+                    "pandoc", "libreoffice", "imagemagick", "ffmpeg"):
+                sys.stderr.write("--engine needs pandoc, libreoffice, "
+                                 "imagemagick or ffmpeg\n")
+                return 4
             forced = argv[i]
         else:
             args.append(a)
@@ -175,8 +231,8 @@ def main(argv):
         print(f"cmd:    {' '.join(shlex.quote(c) for c in cmd)}")
         return 0
 
-    rc = run(cmd, engine, out)
-    if rc == 0:
+    rc = run(cmd, engine, inp, out)
+    if rc == 0 and os.path.exists(out):
         sz = os.path.getsize(out)
         print(f"ok: {out} ({sz} bytes) via {engine}")
     return rc

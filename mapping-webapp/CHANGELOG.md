@@ -2,6 +2,36 @@
 
 All notable changes to the `mapping-webapp` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.5.5] - 2026-12-25
+
+### Fixed
+
+- remaining reproduced bugs in the G-O skills, and composing-html --out
+
+## [0.5.4] - 2026-12-25
+
+### Fixed
+
+- muninn-boot, mapping-documents, mapping-webapp script bugs
+
+## [0.5.3] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
+## [0.5.2] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
+## [0.5.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.5.0] - 2026-10-07
 
 ### Other

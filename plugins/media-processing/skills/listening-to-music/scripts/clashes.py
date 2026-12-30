@@ -43,7 +43,7 @@ a = ap.parse_args()
 with open(a.events) as fh:
     D = json.load(fh)
 ev = D["events"]
-cycles = D.get("cycles") or max(e["t1"] for e in ev)
+cycles = D.get("cycles") or max((e["t1"] for e in ev), default=0) or 1
 harsh = collections.Counter()
 worst = []
 ev = sorted(ev, key=lambda e: e["t0"])

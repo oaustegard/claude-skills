@@ -358,3 +358,62 @@ def test_themes_need_three_members_and_drop_chatter():
     bg = ["cat photo cute", "good morning everyone", "weekend plans coffee"] * 10
     found = " ".join(curate.themes(member, bg))
     assert "salmon" in found and "yeah" not in found and "really" not in found and "quilting" not in found
+
+
+# ── refused reads are not empty answers ────────────────────────────────
+
+def _refuse(monkeypatch, code):
+    import io
+    import urllib.error
+
+    def boom(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, code, "refused", {}, io.BytesIO(b"{}"))
+
+    monkeypatch.setattr(bsky.urllib.request, "urlopen", boom)
+
+
+def test_refused_profile_batch_is_no_data_not_gone(monkeypatch):
+    _refuse(monkeypatch, 403)
+    assert bsky.profiles(["did:plc:a"]) == {"did:plc:a": None}
+
+
+def test_refused_own_items_read_raises(monkeypatch):
+    _refuse(monkeypatch, 400)
+    with pytest.raises(bsky.BskyError):
+        bsky.own_items({"did": "did:plc:me", "pds": "https://pds.test", "token": "t"}, "at://x")
+
+
+def test_non_latin_topic_names_get_distinct_slugs():
+    assert topics.slug("экология") != topics.slug("природа")
+    assert topics.slug("River ecology!") == "river-ecology"
+
+
+# ── members with no posts of their own ─────────────────────────────────
+
+def _feed_quiet_days(monkeypatch, item_ages, cursor):
+    """score_accounts on a feed holding only reposts of the given ages in days."""
+    iso = lambda days: (curate.dt.datetime.now(curate.dt.timezone.utc)
+                        - curate.dt.timedelta(days=days)).isoformat()
+    feed = {"feed": [{"post": {"uri": "at://x/p/1", "author": {"did": "did:other"}, "indexedAt": iso(400)},
+                      "reason": {"indexedAt": iso(a)}} for a in item_ages]}
+    if cursor:
+        feed["cursor"] = "c"
+    monkeypatch.setattr(bsky, "get", lambda *a, **k: feed)
+    monkeypatch.setattr(bsky, "profiles", lambda dids: {d: {"handle": "h.test"} for d in dids})
+    rows = curate.score_accounts(["did:a"], {}, None, prune=False)
+
+    class NoInsights:
+        def insights(self, since):
+            return []
+
+    members = {"did:a": _member("explore", curate.today())}
+    return curate.evaluate_members(members, rows, NoInsights(), curate.DEFAULTS)
+
+
+@pytest.mark.parametrize("ages,cursor", [([], False), ([90, 100], True), ([1, 5], False)])
+def test_member_with_no_own_posts_is_dropped_as_silent(monkeypatch, ages, cursor):
+    assert _feed_quiet_days(monkeypatch, ages, cursor)[0]["reason"] == "no own posts in 60 days"
+
+
+def test_heavy_reposter_is_not_dropped_as_silent(monkeypatch):
+    assert _feed_quiet_days(monkeypatch, [0.1, 2], True) == []

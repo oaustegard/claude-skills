@@ -129,7 +129,7 @@ def _docstring_claim(fn: ast.FunctionDef) -> tuple[str, str | None] | None:
 def inventory(root: pathlib.Path) -> tuple[list[Claim], list[tl.Registry], dict]:
     src_files, test_files = [], []
     for p in sorted(root.rglob("*.py")):
-        if any(part in tl.SKIP_DIRS for part in p.parts):
+        if any(part in tl.SKIP_DIRS for part in p.relative_to(root).parts):
             continue
         rel = str(p.relative_to(root))
         (test_files if tl._is_test_path(rel) else src_files).append((p, rel))

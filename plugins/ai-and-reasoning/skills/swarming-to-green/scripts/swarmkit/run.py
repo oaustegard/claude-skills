@@ -87,8 +87,8 @@ def premerge_rebase(wt: Path, patch: str, code_dirs: list[str]) -> list[str] | N
     it applied cleanly), or None when it could not be applied at all (the worker re-applies by hand)."""
     p = subprocess.run(["git", "-C", str(wt), "apply", "--3way", "--whitespace=nowarn", patch],
                        capture_output=True, text=True, check=False)
-    unmerged = subprocess.run(["git", "-C", str(wt), "diff", "--name-only", "--diff-filter=U"],
-                              capture_output=True, text=True, check=False).stdout.split()
+    unmerged = subprocess.run(["git", "-C", str(wt), "-c", "core.quotepath=false", "diff", "--name-only",
+                               "--diff-filter=U"], capture_output=True, text=True, check=False).stdout.splitlines()
     if p.returncode != 0 and not unmerged:
         subprocess.run(["git", "-C", str(wt), "checkout", "--", "."], capture_output=True, check=False)
         for d in code_dirs:
@@ -379,8 +379,14 @@ def preflight(ctx: Ctx, a: argparse.Namespace) -> list[str]:
     errs = []
     if not a.fake and not shutil.which("claude"):
         errs.append("`claude` not on PATH")
-    if not a.fake and not find_fanout().exists():
-        errs.append(f"runner missing: {find_fanout()} (set $SWARM_FANOUT or install dispatching-subagents)")
+    if not a.fake:
+        try:
+            runner = find_fanout()
+        except FileNotFoundError as e:
+            errs.append(str(e))
+        else:
+            if not runner.exists():
+                errs.append(f"runner missing: {runner} (set $SWARM_FANOUT or install dispatching-subagents)")
     if not a.fake and not ctx.worker["system_prompt"]:
         errs.append("worker.system_prompt is not set")
     elif ctx.worker["system_prompt"] and not resolve(ctx.root, ctx.worker["system_prompt"]).exists():
@@ -397,7 +403,7 @@ def preflight(ctx: Ctx, a: argparse.Namespace) -> list[str]:
         errs.append(f"no branch/commit in {ctx.root}: {e}")
     watched = tuple(ctx.paths["code"]) + (ctx.tests["tests_tree"],)
     dirty = [x for x in git(ctx.root, "status", "--porcelain", check=False).splitlines()
-             if x and x[3:].startswith(watched)]
+             if x and x[3:].lstrip('"').startswith(watched)]
     if dirty:
         errs.append(f"main checkout has uncommitted changes under code/tests (fast-forward merges may fail): "
                     f"{', '.join(x[3:] for x in dirty[:5])}")

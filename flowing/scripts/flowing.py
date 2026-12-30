@@ -193,6 +193,22 @@ def _log(msg: str, **kw):
     print(" ".join(parts), file=sys.stderr, flush=True)
 
 
+def _code_repr(obj: Any) -> str:
+    """Process-independent repr of a code object or one of its constants.
+
+    A nested code object's repr holds its address, and a frozenset's order
+    follows the per-process hash seed, so neither can be hashed as is.
+    co_names is included: min(x) and max(x) compile to identical co_code.
+    """
+    if inspect.iscode(obj):
+        return repr((obj.co_code, obj.co_names, _code_repr(obj.co_consts)))
+    if isinstance(obj, tuple):
+        return "(" + ",".join(_code_repr(o) for o in obj) + ")"
+    if isinstance(obj, frozenset):
+        return "{" + ",".join(sorted(_code_repr(o) for o in obj)) + "}"
+    return repr(obj)
+
+
 def _fn_fingerprint(fn: Callable | None) -> str:
     """Stable-ish fingerprint of a callable's behaviour.
 
@@ -203,9 +219,8 @@ def _fn_fingerprint(fn: Callable | None) -> str:
     if fn is None:
         return ""
     try:
-        code = fn.__code__
         return "bc:" + hashlib.sha256(
-            code.co_code + repr(code.co_consts).encode("utf-8", "replace")
+            _code_repr(fn.__code__).encode("utf-8", "replace")
         ).hexdigest()
     except Exception:
         pass

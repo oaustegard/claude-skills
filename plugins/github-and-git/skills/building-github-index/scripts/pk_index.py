@@ -54,6 +54,8 @@ def extract_py_symbols(content: bytes, parser) -> list[str]:
         return content[node.start_byte:node.end_byte].decode('utf-8', errors='replace')
     
     for node in tree.root_node.children:
+        if node.type == 'decorated_definition':
+            node = node.child_by_field_name('definition')
         if node.type in ('function_definition', 'class_definition'):
             name_node = node.child_by_field_name('name')
             if name_node:
@@ -134,7 +136,7 @@ def process_repo(owner: str, repo: str, ref: str = 'main', output: str = None):
                 topics = extract_md_topics(content.decode('utf-8', errors='replace'))
                 if topics:
                     desc = ', '.join(topics[:4])
-                    entries.append((str(rel_path.parent or 'root'), str(rel_path), desc))
+                    entries.append((rel_path.parent.as_posix() if rel_path.parent.parts else 'root', str(rel_path), desc))
                 continue
             
             # Code files
@@ -153,7 +155,7 @@ def process_repo(owner: str, repo: str, ref: str = 'main', output: str = None):
                         desc = ', '.join(symbols[:5])
                         if len(symbols) > 5:
                             desc += f' +{len(symbols)-5}'
-                        entries.append((str(rel_path.parent or 'root'), str(rel_path), desc))
+                        entries.append((rel_path.parent.as_posix() if rel_path.parent.parts else 'root', str(rel_path), desc))
                 except:
                     pass
         

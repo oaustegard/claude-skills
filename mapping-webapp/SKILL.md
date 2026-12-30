@@ -1,11 +1,13 @@
 ---
 name: mapping-webapp
-description: Generate behavioral/feature documentation for web apps using code-first analysis. Reads source code via tree-sitting to produce _FEATURES.md, with optional visual verification via browser automation. Companion to tree-sitting. Use when documenting app behavior, creating feature inventories, generating behavioral ground truth for agents, or before modifying UI code. Triggers on "map features", "document app behavior", "feature inventory", "what does this app do".
+description: Generate behavioral/feature documentation for web apps using code-first analysis. Reads source code via the `tree-sitting` skill to produce _FEATURES.md, with optional visual verification via browser automation. Use when documenting app behavior, creating feature inventories, generating behavioral ground truth for agents, or before modifying UI code. Triggers on "map features", "document app behavior", "feature inventory", "what does this app do".
 metadata:
-  version: 0.5.0
+  version: 0.5.5
 ---
 
 # Mapping Webapp
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Generate `_FEATURES.md` files documenting what a web app *does* — screens, flows, states, behavioral invariants. Companion to `tree-sitting`, which surfaces code *structure*.
 
@@ -21,15 +23,15 @@ Generate `_FEATURES.md` files documenting what a web app *does* — screens, flo
 
 ```bash
 # Code-only analysis (no browser needed):
-python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
+python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
   --app-url https://example.com --codebase /path/to/repo --code-only
 
 # Full pipeline (code analysis + selective visual verification):
-python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
+python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
   --app-url https://example.com --codebase /path/to/repo
 
 # Incremental update:
-python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
+python ${CLAUDE_SKILL_DIR}/scripts/featuremap.py \
   --app-url https://example.com --codebase . --incremental
 ```
 
@@ -45,10 +47,10 @@ python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \
 | `--verify-only` | `false` | Only run vision on already-analyzed pages |
 | `--batch-size` | auto | Pages per batch (auto-detected from environment) |
 | `--incremental` | `false` | Only re-process changed pages |
-| `--viewport` | `1280x720` | Screenshot viewport (WxH) |
+| `--viewport` | none | Ignored with a warning: webctl cannot set a viewport |
 | `--routes` | none | Comma-separated routes or path to routes file |
 | `--screenshots-dir` | `<codebase>/screenshots` | Where to store PNGs |
-| `--model` | `claude-sonnet-5-5` (set in `scripts/featuremap.py`; that file is the source of truth) | Claude model for analysis/vision |
+| `--model` | `claude-sonnet-5-6` (set in `scripts/featuremap.py`; that file is the source of truth) | Claude model for analysis/vision |
 | `--dry-run` / `-n` | `false` | Discover only, print sitemap |
 
 ## Architecture: Code-First Pipeline

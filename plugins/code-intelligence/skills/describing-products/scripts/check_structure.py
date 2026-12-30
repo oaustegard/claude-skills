@@ -34,6 +34,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_links import cell_path  # noqa: E402
+
 NON_FEATURE = {"README.md", "goal.md", "glossary.md", "AGENTS.md", "CLAUDE.md", "bug-triage.md"}
 SECTIONS = [
     "summary",
@@ -49,7 +52,6 @@ STATUSES = {"not started", "drafted", "verified"}
 FOOTER = re.compile(r"Verified against .+? commit `([0-9a-f]{7,40})`")
 FENCE = re.compile(r"^\s*(```|~~~)")
 BOLD_LEAD = re.compile(r"^\*\*(.+?)\*\*")
-MD_PATH = re.compile(r"([\w./-]+\.md)")
 
 
 def feature_docs(root: Path, exclude: frozenset[str] = frozenset()) -> list[Path]:
@@ -118,9 +120,9 @@ def coverage_rows(readme: Path) -> list[tuple[str, str]] | None:
     for cells in table_rows(sec):
         if len(cells) < 2:
             continue
-        m = MD_PATH.search(cells[0].replace("`", ""))
-        if m:
-            rows.append((m.group(1), cells[1].strip("` ").lower()))
+        path = cell_path(cells[0].replace("`", ""))
+        if path:
+            rows.append((path, cells[1].strip("` ").lower()))
     return rows
 
 

@@ -24,7 +24,7 @@ Common issues and solutions when using the invoking-github skill.
 
 **Check api-credentials**:
 ```bash
-cat /home/user/claude-skills/api-credentials/config.json
+cat ${CLAUDE_SKILL_DIR}/../api-credentials/config.json
 ```
 
 Should contain:
@@ -37,7 +37,7 @@ Should contain:
 **Test credential detection**:
 ```python
 import sys
-sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from github_client import get_github_token
 
 try:
@@ -98,7 +98,7 @@ except ValueError as e:
 **Check rate limits**:
 ```python
 import sys
-sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from github_client import _make_api_request
 
 response = _make_api_request("/rate_limit")
@@ -136,7 +136,7 @@ If rate limited:
 **Check branch exists**:
 ```python
 import sys
-sys.path.append('/home/user/claude-skills/invoking-github/scripts')
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from github_client import _make_api_request
 
 # List all branches
@@ -328,13 +328,13 @@ print(f"repo: {config.get('repo')}")
 **Add to path explicitly**:
 ```python
 import sys
-sys.path.insert(0, '/home/user/claude-skills/invoking-github/scripts')
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from github_client import commit_file
 ```
 
 **Verify skill exists**:
 ```bash
-ls -la /home/user/claude-skills/invoking-github/scripts/
+ls -la ${CLAUDE_SKILL_DIR}/scripts/
 ```
 
 Should show:

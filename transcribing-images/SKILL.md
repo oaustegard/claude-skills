@@ -1,8 +1,8 @@
 ---
 name: transcribing-images
-description: "Reads the visual content of slides, pages, and images the way a human would, not just their embedded text. Use when a PPTX or PDF has image slides, screenshots, charts, scanned figures, or flattened-to-image layouts that the built-in pptx/pdf skills read as empty; when asked to transcribe, describe, OCR, or extract what is shown in an image, slide deck, or document page; or when embedded-text extraction returned little or nothing from a visually rich file. Triggers on 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart/diagram', .pptx/.pdf/.png/.jpg with visual content."
+description: "Reads what slides, pages and images show, not just their embedded text: image slides, screenshots, charts, scanned figures and flattened layouts that the pptx and pdf skills read as empty. Use for 'read this deck', 'what's on these slides', 'transcribe', 'OCR', 'extract text from image', 'describe this chart', or when text extraction returned little from a visual file."
 metadata:
-  version: 0.3.1
+  version: 0.4.2
 ---
 
 # Transcribing Images
@@ -62,9 +62,10 @@ Pick with `--model`:
   Flash model is retired, and the name is kept so existing commands work.)
 - `opus` — for interactive sessions where you want the reading in your own
   context anyway.
-- `haiku` — only if constrained to single-vendor Anthropic; weak at dense
-  transcription (tends to summarize instead of transcribe). That finding is from
-  Haiku 4.5; the alias calls `claude-haiku-5-5`, which has not been measured.
+- `haiku` — claude-haiku-5-5, for a single-vendor Anthropic setup. It read 97–100% of
+  the tokens on 3 dense synthetic screenshots with this skill's prompt (2026-12-22,
+  2 runs each, `oaustegard/experiments` → `haiku55-skill-checks`), at ~$0.0008–0.0025
+  and 7–17s per image. Photos and real slides have not been measured.
 
 Default to `gemini-lite`. Move to `gemini-flash` when a page needs interpreting, and to `opus` when the reading belongs in an interactive conversation.
 
@@ -87,8 +88,9 @@ loose text with no page anchoring.
 ## Interactive shortcut
 
 In an interactive session you can often skip the model call entirely:
-rasterize with `scripts/transcribe_pages.py … --json` to get the page PNGs, or
-just convert and `view` each page image yourself — Claude reads images natively.
+rasterize with `pdftoppm -png -r 150 file.pdf page` (for a deck, first
+`libreoffice --headless --convert-to pdf deck.pptx`) and `view` each page image
+yourself — Claude reads images natively. The script deletes its own page PNGs.
 The script's vision-model path exists for batch and autonomous runs where no
 human-in-loop reader is available, or when a deck has more pages than is
 practical to view one by one.

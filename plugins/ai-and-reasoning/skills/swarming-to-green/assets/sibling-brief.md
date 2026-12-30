@@ -9,7 +9,7 @@ Your partition: {ONLY_DESC}. Work only this partition: never pass a wider --only
 1. Bootstrap. It is idempotent, so rerun it after any container restart:
    ```
    cd "$(git rev-parse --show-toplevel)"
-   SK=/mnt/skills/user/swarming-to-green/scripts
+   SK=$(for d in ~/.claude/plugins/*/*/*/skills/swarming-to-green ~/.claude/plugins/*/*/*/*/skills/swarming-to-green /mnt/skills/*/swarming-to-green; do [ -f "$d/SKILL.md" ] && { echo "$d"; break; }; done)/scripts
    [ -f $SK/swarm.py ] || { git clone -q --depth 1 https://github.com/oaustegard/claude-skills ~/claude-skills; SK=~/claude-skills/swarming-to-green/scripts; }
    bash $SK/sibling_setup.sh {NAME}
    ```

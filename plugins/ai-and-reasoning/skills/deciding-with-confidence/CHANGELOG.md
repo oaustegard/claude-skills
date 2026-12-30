@@ -84,6 +84,36 @@
 - Ported from `oaustegard/claude-workspace` `scripts/decide.py`, without its
   Jev comparison backend.
 
+## [0.4.4] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
+## [0.4.3] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
+## [0.4.2] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.4.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (779 to 381 characters).
+
+## [0.4.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.4.0] - 2026-11-11
 
 ### Other

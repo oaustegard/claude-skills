@@ -1,8 +1,8 @@
 ---
 name: curating-bsky-list
-description: Builds and maintains Muninn's own Bluesky curate list ("Muninn reads", on the muninn.austegard.com account). Accounts are chosen by per-topic classifiers on Ettin-17m post embeddings (topics are Muninn's interests and the clusters of Oskar's experiments atlas), plus about a third picked for exploration, outside every topic, and judged only on whether they write thoughtfully. Also turns the list's past week of posts into a digest so Muninn can save dated insights. Use for "build Muninn's list", "refresh Muninn's Bluesky list", "the weekly list refresh", "read Muninn's list", "what did the list post this week", "promote a theme to a topic", or a routine that runs the weekly refresh. Writes only list items on Muninn's own list. Not for Oskar's lists or one-off list building from a source (muninn_utils.bsky_list), and not for general Bluesky search or browsing (browsing-bluesky).
+description: "Builds and refreshes the AI agent Muninn's own Bluesky curate list ('Muninn reads'), choosing accounts by per-topic classifiers on Ettin-17m (a small embedding model) embeddings, with a third of members picked for exploration, and digests the list's week of posts. Use for 'refresh Muninn's Bluesky list', 'the weekly list refresh', 'what did the list post this week', 'promote a theme to a topic' (give a recurring subject its own classifier). Not for the lists of Oskar (Muninn's owner) or general Bluesky search (browsing-bluesky)."
 metadata:
-  version: 0.1.2
+  version: 0.1.6
 ---
 
 # Curating Muninn's Bluesky list
@@ -121,7 +121,7 @@ must be individuals writing thoughtfully in their own voice. Organisations, feed
 rejected either way. A batch whose reply cannot be parsed twice is left unjudged, and those accounts come up
 again next run. Rejected accounts are skipped for 90 days, removed members for 120.
 
-**Weekly rules.** A refresh drops a member with no post in 60 days, a topic member whose norm is below 0.30 two
+**Weekly rules.** A refresh drops a member with no post of their own in 60 days (one whose latest 100 feed items are all reposts from within those 60 days is kept), a topic member whose norm is below 0.30 two
 weeks running, and an exploration member at least 28 days on the list with no insight saved in the last 28
 days, at most 15 removals a week. It then adds up to 10, about a third exploration, never above 150 members.
 

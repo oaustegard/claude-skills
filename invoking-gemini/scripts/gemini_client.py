@@ -296,9 +296,6 @@ def _cf_request(
 
     # Include Google API key as query param for non-BYOK setups
     google_key = cf_creds.get("GOOGLE_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
-    if google_key:
-        url += f"?key={google_key}"
-
     payload: dict = {"contents": contents}
     if generation_config:
         payload["generationConfig"] = generation_config
@@ -307,6 +304,9 @@ def _cf_request(
         "Content-Type": "application/json",
         "cf-aig-authorization": f"Bearer {api_token}",
     }
+    if google_key:
+        # A header, not ?key=: request errors print the URL.
+        headers["x-goog-api-key"] = google_key
 
     # Retry on 5xx / 429 / SSL / non-JSON proxy errors. The Claude.ai egress
     # proxy can return HTTP 503 with body 'DNS cache overflow' (text/plain),
@@ -323,6 +323,10 @@ def _cf_request(
                 raise RuntimeError(
                     f"HTTP {response.status_code} from CF AI Gateway "
                     f"(likely egress proxy, not Gemini): {preview!r}"
+                )
+            if response.status_code == 429:
+                raise RuntimeError(
+                    f"HTTP 429 from Gemini: {(response.text or '')[:600]}"
                 )
             if 400 <= response.status_code < 500:
                 # raise_for_status() discards the body, and Gemini puts the ONLY
@@ -471,6 +475,10 @@ def _inline_refs(node, defs: dict):
             return _inline_refs(target, defs)
         out = {}
         for k, v in node.items():
+            if k == "properties" and isinstance(v, dict):
+                # These keys are field names, not schema keywords.
+                out[k] = {name: _inline_refs(sub, defs) for name, sub in v.items()}
+                continue
             if k in _SCHEMA_STRIP_KEYS:
                 continue
             if k == "anyOf":
@@ -1060,6 +1068,7 @@ def generate_speech(
     if output_path is None:
         out_dir = Path("/mnt/user-data/outputs") if Path("/mnt/user-data/outputs").exists() else Path("/tmp")
         output_path = str(out_dir / f"gemini_speech_{int(time.time())}.wav")
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     Path(output_path).write_bytes(data)
     # WAV body is 16-bit mono PCM after a 44-byte RIFF header
     return {"path": output_path, "seconds": max(0, len(data) - 44) / (2 * sample_rate),

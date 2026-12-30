@@ -35,6 +35,36 @@ string against extension sets (`df in AUDIO` where `df=="audio"`), so wav→mp3
 returned NO ROUTE. Corrected to compare families to families and extensions to
 extensions.
 
+## [0.1.5] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
+## [0.1.4] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
+## [0.1.3] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.1.3] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (536 to 450 characters).
+
+## [0.1.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.1.1] - 2026-06-20
 
 ### Other

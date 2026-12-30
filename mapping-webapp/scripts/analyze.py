@@ -109,8 +109,12 @@ def _find_source_files(codebase: Path, page_path: str) -> list[Path]:
         for ref in script_refs + style_refs:
             if ref.startswith(("http://", "https://", "//")):
                 continue  # Skip external resources
-            ref_path = (sources[0].parent / ref).resolve()
-            if ref_path.exists() and ref_path not in sources:
+            ref = ref.split("?", 1)[0].split("#", 1)[0]
+            # A leading "/" means the site root, not the filesystem root.
+            base = codebase if ref.startswith("/") else sources[0].parent
+            ref_path = (base / ref.lstrip("/")).resolve()
+            if (ref_path.is_relative_to(codebase) and ref_path.is_file()
+                    and ref_path not in sources):
                 sources.append(ref_path)
 
     return sources[:8]  # Cap total files
@@ -156,12 +160,30 @@ def _read_source_context(codebase: Path, page_path: str, max_chars: int = 15000)
     return "\n\n".join(parts) if parts else "(no readable source files)"
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+class MissingAPIKeyError(ValueError):
+    """No Anthropic API key is configured."""
+
+
 def _get_api_key() -> str:
     """Retrieve the Anthropic API key."""
     try:
-        cred_path = Path("/mnt/skills/user/api-credentials/scripts")
-        if cred_path.exists():
-            sys.path.insert(0, str(cred_path))
+        cred_skill = find_skill("api-credentials")
+        if cred_skill is not None:
+            sys.path.insert(0, str(cred_skill / "scripts"))
             from credentials import get_anthropic_api_key
             return get_anthropic_api_key()
     except (ImportError, ValueError):
@@ -171,9 +193,9 @@ def _get_api_key() -> str:
     if key:
         return key
 
-    raise ValueError(
-        "No Anthropic API key found. Set ANTHROPIC_API_KEY or configure "
-        "the api-credentials skill."
+    raise MissingAPIKeyError(
+        "No Anthropic API key found. Set ANTHROPIC_API_KEY or install and "
+        "configure the api-credentials skill (plugin: environment-and-config)."
     )
 
 
@@ -192,7 +214,7 @@ def _get_api_url() -> str:
 def analyze_page(
     page: PageInfo,
     codebase: Path,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> dict:
     """Generate a behavioral description of a page by analyzing its source code.
 
@@ -277,7 +299,7 @@ def analyze_page(
 def analyze_pages(
     pages: list[PageInfo],
     codebase: Path,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> list[dict]:
     """Analyze all pages via code reading.
 

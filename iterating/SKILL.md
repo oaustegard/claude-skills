@@ -2,7 +2,7 @@
 name: iterating
 description: Multi-conversation methodology for iterative stateful work with context accumulation. Use when users request work that spans multiple sessions (research, debugging, refactoring, feature development), need to build on past progress, explicitly mention iterative work, work logs, project knowledge, or cross-conversation learning.
 metadata:
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Iterating
@@ -17,15 +17,19 @@ Detect environment and load appropriate reference:
 if [ "$CLAUDE_CODE_REMOTE" = "true" ]; then
   # Claude Code on the Web (CCotw) - writes to GitHub
   # Read: references/ccotw-environment.md
-elif [ -n "$CLAUDE_CODE_REMOTE" ]; then
+  echo "references/ccotw-environment.md"
+elif [ -n "$CLAUDE_CODE_REMOTE" ] || [ "$CLAUDECODE" = "1" ]; then
   # Claude Code CLI - writes to local filesystem
   # Read: references/codecli-environment.md
+  echo "references/codecli-environment.md"
 elif [ -x "$(command -v osascript)" ] && [ -d "/Applications/Claude.app" ]; then
   # Claude Desktop - may write to disk OR output for download
   # Read: references/desktop-environment.md
+  echo "references/desktop-environment.md"
 else
   # Claude.ai (web/chat/native app) - outputs for download
   # Read: references/chat-environment.md
+  echo "references/chat-environment.md"
 fi
 ```
 

@@ -56,7 +56,15 @@ curl -o .github/workflows/install-skills.yml \
 
 For complete documentation, see [templates/installation/README.md](templates/installation/README.md)
 
+## Contributing
+
+Fixes to the skills already in this repository are welcome, as an issue or a pull request.
+
+I'm not accepting new skills, or integrations with external products that I don't use.
+
 ## Adding Skills
+
+These are the steps I follow to add a skill of my own.
 
 ### Via ZIP Upload (Easiest)
 
@@ -75,7 +83,7 @@ For complete documentation, see [templates/installation/README.md](templates/ins
 
 1. Create a new branch
 2. Add your skill folder at the repository root (SKILL.md and resources)
-3. Submit a PR with your skill content
+3. Open a PR with the skill
 
 ## Releasing Skills
 

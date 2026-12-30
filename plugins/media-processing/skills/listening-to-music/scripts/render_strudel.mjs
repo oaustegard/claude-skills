@@ -77,6 +77,9 @@ try {
       await new Promise(r => setTimeout(r, secs * 1000));
       const out = window.__listen.stop(); strudel.hush(); return out;
     }, [code, Number(a.seconds), Number(a.warmup)]);
+    if (new Float32Array(Buffer.from(res.b64, 'base64').buffer.slice(0)).every((x) => x === 0)) {
+      throw new Error(`nothing played: the capture is empty or all silence, ${a.out} not written`);
+    }
     const info = writeWav(a.out, res);
     console.log(`wrote ${a.out}: ${info.seconds.toFixed(1)} s, peak ${info.peak.toFixed(2)}${info.clipped > 0 ? `, CLIPPED ${(100 * info.clipped).toFixed(2)}% of samples` : ''}`);
   }

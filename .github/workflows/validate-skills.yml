@@ -1,17 +1,15 @@
 name: Validate Skills
 
-# Gate: a PR may not ADD a frontmatter violation. Pre-existing ones are
-# baseline — see scripts/validate_skills.py for why the gate is diff-scoped
-# rather than whole-tree. The full-catalogue audit runs alongside as a
-# non-blocking report, and on demand via workflow_dispatch.
+# Gate: a PR may not ADD a frontmatter violation (diff-scoped, see
+# scripts/validate_skills.py). Since 2026-12-15 the catalogue is clean, so the
+# whole-catalogue audit and the hardcoded-path check block too, on PRs and on
+# pushes to main (most changes land on main directly, where a PR-only gate
+# never ran).
 
 on:
   pull_request:
-    paths:
-      - '*/SKILL.md'
-      - 'scripts/validate_skills.py'
-      - 'scripts/vendor/**'
-      - '.github/workflows/validate-skills.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -43,5 +41,13 @@ jobs:
           git fetch --no-tags origin "${{ github.base_ref }}"
           python3 scripts/validate_skills.py --changed-vs "origin/${{ github.base_ref }}"
 
-      - name: Audit the whole catalogue (informational)
-        run: python3 scripts/validate_skills.py --all --warn-only
+      - name: Validate the whole catalogue
+        run: python3 scripts/validate_skills.py --all
+
+      - name: No hardcoded side-load paths in skills
+        run: python3 scripts/check_skill_paths.py
+
+      - name: Tests for the checkers and the plugin generator
+        run: |
+          pip install pytest
+          python3 -m pytest -q scripts/tests registry/tests

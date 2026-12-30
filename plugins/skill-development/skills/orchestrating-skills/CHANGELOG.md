@@ -57,6 +57,36 @@
 - Section header context pointers
 - Parallel execution via orchestrating-agents
 
+## [0.4.6] - 2026-12-25
+
+### Fixed
+
+- orchestrating-chat-agents, orchestrating-skills, marking-up-pages script bugs
+
+## [0.4.5] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
+## [0.4.4] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
+## [0.4.3] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
+## [0.4.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.4.1] - 2026-10-11
 
 ### Other

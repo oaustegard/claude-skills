@@ -1,11 +1,13 @@
 ---
 name: mapping-documents
-description: Generate navigable semantic maps from PDF documents. Extracts section structure via font analysis, then runs LLM extraction per section for claims, symbols, and dependencies — all page-anchored. Produces _MAP.md (progressive disclosure), .symbols.json (definition index), .anchors.json (claim references), and a _USAGE.md snippet for CLAUDE.md. Use when analyzing papers, specs, or legal docs; when asked to "map this document", "index this PDF", "what does this paper say"; or when a coding agent needs grounded reference material from a PDF source. Analogous to tree-sitting but for prose documents.
+description: "Generates navigable semantic maps of PDF documents: sections from font analysis, then per-section LLM extraction of claims, symbols and dependencies, all page-anchored, written as _MAP.md plus a definition index (.symbols.json) and claim anchors. Use for papers, specs or legal docs, 'map this document', 'index this PDF', 'what does this paper say', or when a coding agent needs grounded reference material from a PDF."
 metadata:
-  version: 0.2.0
+  version: 0.2.6
 ---
 
 # Mapping Documents
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Generate `_MAP.md` files providing hierarchical document structure with semantic annotations. Maps show section summaries, typed claims (result/definition/method/caveat/open-question), symbol definitions, and cross-section dependencies — all anchored to page numbers.
 
@@ -21,11 +23,11 @@ pip install pdfplumber anthropic --break-system-packages -q
 
 ```bash
 # Full run (structure + semantic extraction via Claude API)
-python /mnt/skills/user/mapping-documents/scripts/docmap.py paper.pdf \
+python ${CLAUDE_SKILL_DIR}/scripts/docmap.py paper.pdf \
   --out docs/ --genre paper --workers 4
 
 # Structure only (no API calls, no cost)
-python /mnt/skills/user/mapping-documents/scripts/docmap.py paper.pdf \
+python ${CLAUDE_SKILL_DIR}/scripts/docmap.py paper.pdf \
   --out docs/ --structure-only
 ```
 
@@ -121,9 +123,9 @@ Options:
   --genre {paper,spec,legal}   Claim taxonomy (default: paper)
   --structure-only             Skip LLM pass (free, fast)
   --out DIR                    Output directory (default: .)
-  --api-key KEY                Anthropic API key
-  --model MODEL                Model (default: claude-sonnet-5-5)
+  --api-key KEY                Anthropic API key (default: ANTHROPIC_API_KEY, then API_KEY)
+  --model MODEL                Model (default: claude-sonnet-5-6)
   --workers N                  Parallel workers (default: 4)
-  --no-usage-snippet           Skip _USAGE.md generation
+  --no-usage-snippet           Skip {stem}_USAGE.md, the snippet for CLAUDE.md
   -v                           Verbose structural parsing
 ```

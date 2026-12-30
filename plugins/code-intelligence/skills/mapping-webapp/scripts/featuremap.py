@@ -21,7 +21,7 @@ from urllib.parse import urljoin
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from scripts.analyze import analyze_pages
+from scripts.analyze import MissingAPIKeyError, analyze_pages
 from scripts.assemble import write_features_md
 from scripts.auth_instructions import generate_auth_instructions
 from scripts.capture import PageCapture
@@ -82,8 +82,8 @@ Examples:
         help="Maximum number of pages to discover (default: 100)",
     )
     parser.add_argument(
-        "--viewport", default="1280x720",
-        help="Screenshot viewport as WxH (default: 1280x720)",
+        "--viewport", default=None,
+        help="Ignored: webctl has no option to set the viewport",
     )
     parser.add_argument(
         "--code-only", action="store_true",
@@ -110,8 +110,8 @@ Examples:
         help="Directory for screenshot PNGs (default: <codebase>/screenshots)",
     )
     parser.add_argument(
-        "--model", default="claude-sonnet-5-5",
-        help="Claude model for analysis/vision (default: claude-sonnet-5-5)",
+        "--model", default="claude-sonnet-5-6",
+        help="Claude model for analysis/vision (default: claude-sonnet-5-6)",
     )
     parser.add_argument(
         "--routes",
@@ -151,7 +151,7 @@ def _parse_routes(routes_arg: str | None, app_url: str) -> list[PageInfo]:
 
     pages = []
     for route in route_strings:
-        url = urljoin(app_url.rstrip("/") + "/", route.lstrip("/") or "/")
+        url = urljoin(app_url.rstrip("/") + "/", route.lstrip("/"))
         path = route if route.startswith("/") else "/" + route
         pages.append(PageInfo(url=url, path=path))
 
@@ -160,7 +160,19 @@ def _parse_routes(routes_arg: str | None, app_url: str) -> list[PageInfo]:
 
 def main() -> int:
     """Run the feature mapping pipeline."""
+    try:
+        return _run()
+    except MissingAPIKeyError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
+
+def _run() -> int:
     args = parse_args()
+
+    if args.viewport and not args.code_only:
+        print("WARNING: --viewport is ignored; webctl cannot set a viewport.",
+              file=sys.stderr)
 
     codebase = args.codebase.resolve()
     output_path = args.output or (codebase / "_FEATURES.md")
@@ -169,8 +181,9 @@ def main() -> int:
     # Validate tree-sitting can scan the codebase
     if load_cache(codebase) is None:
         print(
-            "ERROR: tree-sitting skill not found. Install it alongside "
-            "mapping-webapp; it supplies the code structure this tool reads.",
+            "ERROR: tree-sitting skill not found (it ships in the code-intelligence "
+            "plugin). Install it alongside mapping-webapp; it supplies the code "
+            "structure this tool reads.",
             file=sys.stderr,
         )
         return 1
@@ -220,7 +233,7 @@ def main() -> int:
     # ================================================================
     # Phase 2: ANALYZE (code-first)
     # ================================================================
-    old_manifest = load_manifest(codebase) if args.incremental else {}
+    old_manifest = load_manifest(codebase) if args.incremental or args.verify_only else {}
     all_descriptions: list[dict] = []
 
     if args.verify_only:
@@ -308,7 +321,7 @@ def main() -> int:
                 # First capture all candidates to check hashes
                 from scripts.capture import capture_all_pages
                 temp_captures = capture_all_pages(
-                    verify_candidates, screenshots_dir, args.viewport
+                    verify_candidates, screenshots_dir
                 )
                 changed, unchanged = filter_changed_pages(temp_captures, old_manifest)
                 verify_candidates_filtered = [c.page for c in changed]
@@ -348,7 +361,7 @@ def main() -> int:
 
                     batch_captures, batch_verified = verify_pages(
                         batch, all_descriptions, screenshots_dir,
-                        codebase, args.viewport, args.model
+                        codebase, model=args.model
                     )
                     all_captures.extend(batch_captures)
 
@@ -384,6 +397,9 @@ def main() -> int:
 
     # Sort descriptions: documented first, then errors
     all_descriptions.sort(key=lambda d: (bool(d.get("error")), d.get("path", "")))
+    labels = {p.path: p.label for p in pages}
+    for d in all_descriptions:
+        d["label"] = labels.get(d["path"], "")
 
     write_features_md(
         all_descriptions,

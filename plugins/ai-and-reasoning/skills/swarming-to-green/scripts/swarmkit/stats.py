@@ -1,6 +1,6 @@
 """Run statistics: metrics.json, report.md and (with matplotlib) four charts.
 
-    swarm.py stats [--out DIR] [--ledger EXTRA.jsonl ...] [--event "HH:MM text" ...]
+    swarm.py stats [--out DIR] [--ledger EXTRA.jsonl ...]
 
 Charts: (1) cumulative merges on main over time with harness events drawn as
 vertical lines, (2) outcomes by worker kind (normal / high effort / feature /
@@ -62,11 +62,11 @@ def report(m: dict, events: list[dict]) -> str:
     lines = [f"# Swarm run statistics (as of {m['as_of']})", "",
              (f"workers {m['workers']}, spend ${m['spend_usd']:.2f}, merges on main {m['merges_on_main']}, "
               f"${m['usd_per_merge']} per merge, reverts {m['reverts']}"), "",
-             "| worker kind | merged | rejected | failed | reverted | launched | finished |",
-             "|---|" + "---|" * 6]
+             "| worker kind | merged | rejected | failed | reverted | launched | finished | stale |",
+             "|---|" + "---|" * 7]
     for k, c in sorted(m["by_kind"].items()):
         lines.append(f"| {k} | " + " | ".join(str(c.get(s, 0)) for s in
-                                              ("merged", "rejected", "failed", "reverted", "launched", "finished")) + " |")
+                                              ("merged", "rejected", "failed", "reverted", "launched", "finished", "stale")) + " |")
     lines += ["", "## Harness events", ""]
     lines += [f"- {time.strftime('%H:%M', time.localtime(e['time']))} [{e['kind']}] {e['text']}" for e in events]
     return "\n".join(lines) + "\n"

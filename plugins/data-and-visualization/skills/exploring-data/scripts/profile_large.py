@@ -100,7 +100,7 @@ def main():
             flags.append(f"{c['name']}: {c['null_frac']*100:.0f}% null")
         if c["approx_distinct"] <= 1 and n_rows > 1:
             flags.append(f"{c['name']}: constant")
-        if c["approx_distinct"] >= 0.95 * n_rows and "top_values" in c:
+        if n_rows > 1 and c["approx_distinct"] >= 0.95 * n_rows and "top_values" in c:
             flags.append(f"{c['name']}: near-unique string (id-like)")
     if flags:
         print("\n**Flags:** " + "; ".join(flags))

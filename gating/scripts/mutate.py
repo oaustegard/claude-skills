@@ -88,7 +88,7 @@ def find_mutations(src: str) -> list[Mutation]:
 
 
 def apply_mutation(src: str, m: Mutation) -> str:
-    lines = src.splitlines(keepends=True)
+    lines = io.StringIO(src).readlines()  # the line breaks tokenize counts
     ln = lines[m.line - 1]
     lines[m.line - 1] = ln[: m.col] + m.after + ln[m.end_col :]
     return "".join(lines)
@@ -120,7 +120,7 @@ def main() -> int:
     ap.add_argument("cmd", nargs=argparse.REMAINDER,
                     help="-- followed by the gate command")
     a = ap.parse_args()
-    cmd = [c for c in a.cmd if c != "--"]
+    cmd = a.cmd[1:] if a.cmd[:1] == ["--"] else a.cmd
     if not cmd:
         ap.error("provide the gate command after --")
 
@@ -135,6 +135,7 @@ def main() -> int:
     killed = 0
     for target in a.target:
         path = Path(target)
+        raw = path.read_bytes()
         original = path.read_text()
         sites = find_mutations(original)[:: a.stride][: a.max]
         print(f"{target}: {len(sites)} mutation sites")
@@ -150,7 +151,7 @@ def main() -> int:
                     mark = f"killed ({why})"
                 print(f"  [{i}/{len(sites)}] {m.label():<34} {mark}", flush=True)
         finally:
-            path.write_text(original)  # always restore, even on Ctrl-C
+            path.write_bytes(raw)  # always restore, even on Ctrl-C
 
     total = killed + len(survivors)
     print(f"\n{'=' * 70}")

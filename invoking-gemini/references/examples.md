@@ -538,7 +538,7 @@ Generate a styled blog header image with a single call.
 
 ```python
 import sys
-sys.path.append('/mnt/skills/user/invoking-gemini/scripts')
+sys.path.append('${CLAUDE_SKILL_DIR}/scripts')
 from gemini_client import generate_image
 
 # Style prefix — prepend to any subject for consistent visual identity

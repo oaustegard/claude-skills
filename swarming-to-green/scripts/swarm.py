@@ -145,6 +145,11 @@ def main(argv: list[str] | None = None) -> int:
         for w in items:
             print(f"{w.priority:7.2f} n={w.size:<4} {w.key}\n         e.g. {', '.join(w.tests)}")
         return 0
+    if a.cmd in ("cluster", "doctor"):
+        missing = [p for p in a.rest if not Path(p).is_file()]
+        if missing:
+            print(f"results file not found: {', '.join(missing)}", file=sys.stderr)
+            return 1
     if a.cmd == "doctor":
         from swarmkit import doctor
         return doctor.main(ctx, a.rest, a.run_suite)

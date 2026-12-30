@@ -1,7 +1,7 @@
 """Compatibility shim: orchestrating-agents was renamed to orchestrating-chat-agents (2026-10-11).
 
 Loads the real module from the sibling skill and re-exports it, so code that put
-/mnt/skills/user/orchestrating-agents/scripts on sys.path keeps working.
+this skill's scripts/ folder on sys.path keeps working.
 """
 
 import importlib.util as _u

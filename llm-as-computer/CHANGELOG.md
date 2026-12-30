@@ -2,6 +2,29 @@
 
 All notable changes to the `llm-as-computer` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.4] - 2026-12-25
+
+### Fixed
+
+- remaining reproduced bugs in the G-O skills, and composing-html --out
+
+## [1.0.3] - 2026-12-25
+
+### Fixed
+
+- listening-to-music and llm-as-computer script bugs
+
+## [1.0.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
+### Other
+
+- Deprecate mapping-codebases; adopt ruff 0.16.0 baseline (#747)
+- Remove _MAP.md files, direct agents to tree-sitting for code navigation (#545)
+
 ## [1.0.1] - 2026-03-25
 
 ### Other

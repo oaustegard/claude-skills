@@ -7,11 +7,22 @@
 # Track validation failures
 VALIDATION_FAILED=0
 
+# Print one version line; not every tool understands --version
+tool_version() {
+    case $1 in
+        go) go version 2>&1 ;;
+        tmux) tmux -V 2>&1 ;;
+        unzip) unzip -v 2>&1 ;;
+        zip) zip -v 2>&1 | grep '^This is' ;;
+        *) "$1" --version 2>&1 ;;
+    esac | grep -v '^Picked up ' | head -1
+}
+
 # Helper function to check required tools (fail validation if missing)
 check_required_tool() {
     local tool=$1
     if command -v "$tool" &> /dev/null; then
-        echo "✅ $tool: $($tool --version 2>&1 | head -1)"
+        echo "✅ $tool: $(tool_version "$tool")"
         return 0
     else
         echo "❌ $tool: not found (REQUIRED)"
@@ -24,7 +35,7 @@ check_required_tool() {
 check_optional_tool() {
     local tool=$1
     if command -v "$tool" &> /dev/null; then
-        echo "✅ $tool: $($tool --version 2>&1 | head -1)"
+        echo "✅ $tool: $(tool_version "$tool")"
         return 0
     else
         echo "⚠️  $tool: not found (optional)"

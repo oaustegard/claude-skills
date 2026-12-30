@@ -14,10 +14,19 @@ callers should render the placeholder rather than fail the run.
 import sys
 from pathlib import Path
 
-_TREESIT_CANDIDATES = [
-    Path("/mnt/skills/user/tree-sitting/scripts"),
-    Path(__file__).resolve().parent.parent.parent / "tree-sitting" / "scripts",
-]
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
 
 _cache = None
 _scanned_root = None
@@ -25,7 +34,11 @@ _scanned_root = None
 
 def _load_engine():
     """Import tree-sitting's engine module, or None if not installed."""
-    for cand in _TREESIT_CANDIDATES:
+    candidates = [Path(__file__).resolve().parent.parent.parent / "tree-sitting" / "scripts"]
+    installed = find_skill("tree-sitting")
+    if installed is not None:
+        candidates.append(installed / "scripts")
+    for cand in candidates:
         if (cand / "engine.py").exists():
             sys.path.insert(0, str(cand))
             import engine

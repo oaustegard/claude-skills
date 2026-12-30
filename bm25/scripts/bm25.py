@@ -98,10 +98,7 @@ GH_URL_RE = re.compile(r'^(?:https?://)?github\.com/([^/]+)/([^/@]+?)(?:@(\S+))?
 
 def resolve_corpus(spec: str) -> Path:
     """Resolve a CORPUS spec to a local directory. Downloads tarballs for github.com/... specs."""
-    if spec == 'uploads':
-        return Path('/mnt/user-data/uploads')
-    if spec == 'project':
-        return Path('/mnt/project')
+    spec = {'uploads': '/mnt/user-data/uploads', 'project': '/mnt/project'}.get(spec, spec)
     m = GH_URL_RE.match(spec)
     if m:
         owner, repo, ref = m.group(1), m.group(2), m.group(3) or 'main'
@@ -270,7 +267,7 @@ def best_snippet(doc: str, q: str, lines: int = 3) -> str:
             best_i = i
     half = max(0, lines // 2)
     lo = max(0, best_i - half)
-    hi = min(len(doc_lines), best_i + half + 1)
+    hi = min(len(doc_lines), best_i + (lines - 1 - half) + 1)
     return '\n'.join(doc_lines[lo:hi])
 
 

@@ -1,24 +1,13 @@
 ---
 name: exploring-codebases
-description: >-
-  First-encounter orientation on a repository nobody here has worked in yet.
-  Runs a fixed five-step workflow — venv setup, tarball fetch, tree-sitting
-  structural scan, featuring synthesis, then reasoning over the two — and
-  yields an account of what the repo contains and how it is arranged,
-  optionally written out as _FEATURES.md. Use for "I just cloned this",
-  "what is this repo", "what does this do", "explore this repo", "give me an
-  orientation", "what are the main features", "review what's new in this repo",
-  or before starting work in a codebase you have not seen. This is the
-  divergent what's-here skill. Route elsewhere for: a named symbol, a file's
-  structure or a line range (tree-sitting); all callers of a Python symbol
-  (searching-codebases); teaching a human the codebase through exercises
-  (orienting-codebases); fetching or cloning a repo without analysing it
-  (accessing-github-repos, cloning-project).
+description: "First-encounter orientation on a repository nobody here has worked in yet: what it contains, how it is arranged, optionally written to _FEATURES.md. Use for 'I just cloned this', 'what is this repo', 'give me an orientation', 'what are the main features', 'review what is new in this repo'. A named symbol or one file's structure goes to tree-sitting; teaching the codebase goes to orienting-codebases."
 metadata:
-  version: 2.6.0
+  version: 2.6.2
 ---
 
 # Exploring Codebases
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Exploratory code analysis for unfamiliar repositories. Orchestrates
 tree-sitting (structural) and featuring (semantic) over a local copy.
@@ -33,8 +22,8 @@ Five numbered steps, in order. Do not skip step 0.
 uv venv /home/claude/.venv 2>/dev/null
 uv pip install tree-sitter --python /home/claude/.venv/bin/python
 export PYTHON=/home/claude/.venv/bin/python
-export TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
-export GATHER=/mnt/skills/user/featuring/scripts/gather.py
+export TREESIT=${CLAUDE_SKILL_DIR}/../tree-sitting/scripts/treesit.py
+export GATHER=${CLAUDE_SKILL_DIR}/../featuring/scripts/gather.py
 ```
 
 If step 2's `--stats` reports `Symbols: 0` on a repo you know contains code,
@@ -163,7 +152,8 @@ multi-word query, which is useful for "what's this codebase actually
 symbol name to feed to `tree-sitting`.
 
 ```bash
-BM25=/mnt/skills/user/bm25/scripts/bm25.py
+D=$(for d in "${CLAUDE_SKILL_DIR}/../bm25" ~/.claude/plugins/*/*/*/skills/bm25 ~/.claude/plugins/*/*/*/*/skills/bm25 /mnt/skills/*/bm25; do [ -f "$d/SKILL.md" ] && { echo "$d"; break; }; done)
+BM25=$D/scripts/bm25.py
 
 # Pass multiple queries — index builds once, all queries reuse it
 python3 $BM25 /tmp/$REPO 'auth flow' 'session backend' 'middleware pipeline' \

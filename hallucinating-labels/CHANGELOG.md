@@ -30,6 +30,36 @@ acc@1 against MiniLM-L6's 0.417, and neither Pleias `Monad` (57M) nor `Baguettot
 (321M) earns a place in the pipeline — 0.425/0.400 as writers and 0.325/0.350 as
 rerankers, against a 0.500 no-model control. In a browser, ship the encoder alone.
 
+## [0.2.2] - 2026-12-25
+
+### Fixed
+
+- gating, hallucinating-labels, ocring-pdfs, generating-patches script bugs
+
+## [0.2.1] - 2026-12-22
+
+### Other
+
+- Fix contradictions and unclear references in six skills after a newcomer read
+
+## [0.2.0] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
+## [0.1.1] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.1.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (813 to 429 characters).
+
 ## [0.1.0] - 2026-09-01
 
 ### Other

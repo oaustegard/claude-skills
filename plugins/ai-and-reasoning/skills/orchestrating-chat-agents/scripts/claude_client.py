@@ -61,17 +61,17 @@ except ImportError:
 _BLOCKED_KWARGS = {
     "stream": "use invoke_claude_streaming() or the streaming=True kwarg instead",
     "tools": "not supported — the wrapper reads text blocks only and assumes a text reply",
-    "tool_choice": "requires tools; not supported by the text-only response reader (forced tool_choice also 400s on Sonnet 5.5 / Opus 5.5)",
+    "tool_choice": "requires tools; not supported by the text-only response reader (forced tool_choice also 400s on the 5.5 and 5.6 Sonnet and Opus models)",
     "thinking": "thinking config is not wrapped; budget_tokens / type=enabled return 400 on 5.x models, which think adaptively by default",
 }
 
 
-# Sampling parameters. Current models (Sonnet 5.5, Haiku 5.5, Opus 5.x, Sonnet 5,
+# Sampling parameters. Current models (Sonnet 5.x, Haiku 5.5, Opus 5.x,
 # Opus 4.7/4.8, Fable) return HTTP 400 for any non-default value, or reject the
 # parameters entirely. Only the legacy families below still accept them.
 _SAMPLING_PARAMS = ("temperature", "top_p", "top_k")
 _LEGACY_SAMPLING_MARKERS = (
-    "-4-6", "-4-5", "-4-1", "-4-2025", "claude-3", "haiku-4-5",
+    "-4-6", "-4-5", "-4-1", "-4-2025", "claude-3",
 )
 
 
@@ -88,7 +88,7 @@ def _accepts_sampling(model: str) -> bool:
 def _extract_text(message) -> str:
     """Join the text blocks of a Messages API response.
 
-    Adaptive-thinking models (Sonnet 5.5, Haiku 5.5, Opus 5.5) may put a
+    Adaptive-thinking models (Sonnet 5.x, Haiku 5.5, Opus 5.x) may put a
     ``thinking`` block (empty text) at content[0], so never index content[0].
     Accepts an SDK Message object or its dict form.
     """
@@ -375,7 +375,7 @@ def _format_message_with_cache(
 # @lat: [[orchestration#Claude API Client]]
 def invoke_claude(
     prompt: str | list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     system: str | list[dict] | None = None,
     max_tokens: int = 4096,
     temperature: float = 1.0,
@@ -392,11 +392,11 @@ def invoke_claude(
 
     Args:
         prompt: The user message to send to Claude (string or list of content blocks)
-        model: Claude model to use (default: claude-sonnet-5-5)
+        model: Claude model to use (default: claude-sonnet-5-6)
         system: Optional system prompt to set context/role (string or list of content blocks)
         max_tokens: Maximum tokens in response (default: 4096)
         temperature: Randomness 0-1 (default: 1.0). Ignored (not sent) on current
-            models such as Sonnet 5.5, Haiku 5.5 and Opus 5.x, which reject
+            models such as Sonnet 5.x, Haiku 5.5 and Opus 5.x, which reject
             non-default sampling parameters; only legacy 4.x/3.x ids receive it.
         streaming: Enable streaming response (default: False)
         cache_system: Add cache_control to system prompt (requires 1024+ tokens, default: False)
@@ -567,7 +567,7 @@ def _build_messages(
 def invoke_claude_streaming(
     prompt: str | list[dict],
     callback: callable = None,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     system: str | list[dict] | None = None,
     max_tokens: int = 4096,
     temperature: float = 1.0,
@@ -642,10 +642,20 @@ def invoke_claude_streaming(
         raise ClaudeInvocationError(f"Unexpected error: {e!s}")
 
 
+def _merge_system(shared: str | list[dict] | None, individual):
+    """Shared system blocks first, then the prompt's own system prompt."""
+    if not shared:
+        return individual
+    if not individual:
+        return shared
+    as_blocks = lambda s: [{"type": "text", "text": s}] if isinstance(s, str) else s
+    return as_blocks(shared) + as_blocks(individual)
+
+
 # @lat: [[orchestration#Parallel Execution]]
 def invoke_parallel(
     prompts: list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
     shared_system: str | list[dict] | None = None,
@@ -775,7 +785,7 @@ def invoke_parallel(
 def invoke_parallel_streaming(
     prompts: list[dict],
     callbacks: list[callable] = None,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
     shared_system: str | list[dict] | None = None,
@@ -813,15 +823,15 @@ def invoke_parallel_streaming(
     formatted_shared = _format_system_with_cache(shared_system, cache_shared_system)
 
     def process_single(idx: int, prompt_config: dict) -> tuple[int, str]:
-        system = prompt_config.get('system', formatted_shared)
+        system = _merge_system(formatted_shared, prompt_config.get('system'))
         callback = callbacks[idx] if callbacks else None
 
         result = invoke_claude_streaming(
             prompt=prompt_config['prompt'],
             callback=callback,
-            model=model,
+            model=prompt_config.get('model', model),
             system=system,
-            max_tokens=max_tokens,
+            max_tokens=prompt_config.get('max_tokens', max_tokens),
             temperature=prompt_config.get('temperature', 1.0),
             cache_system=prompt_config.get('cache_system', False),
             cache_prompt=prompt_config.get('cache_prompt', False)
@@ -950,7 +960,7 @@ class InterruptToken:
 def invoke_parallel_interruptible(
     prompts: list[dict],
     interrupt_token: InterruptToken = None,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     max_tokens: int = 4096,
     max_workers: int = 5,
     shared_system: str | list[dict] | None = None,
@@ -987,15 +997,15 @@ def invoke_parallel_interruptible(
         if interrupt_token.is_interrupted():
             return (idx, None)
 
-        system = config.get('system', formatted_shared)
+        system = _merge_system(formatted_shared, config.get('system'))
 
         # Note: Anthropic API doesn't support mid-request cancellation
         # This checks before starting each request
         result = invoke_claude(
             prompt=config['prompt'],
-            model=model,
+            model=config.get('model', model),
             system=system,
-            max_tokens=max_tokens,
+            max_tokens=config.get('max_tokens', max_tokens),
             temperature=config.get('temperature', 1.0),
             cache_system=config.get('cache_system', False),
             cache_prompt=config.get('cache_prompt', False)
@@ -1011,13 +1021,14 @@ def invoke_parallel_interruptible(
         }
 
         for future in as_completed(futures):
-            if interrupt_token.is_interrupted():
-                # Cancel remaining futures
-                for f in futures:
-                    f.cancel()
-                break
-
-            idx, result = future.result()
+            # Keep draining after an interrupt: calls already in flight finish
+            # (and are billed), and tasks not yet started return None themselves.
+            try:
+                idx, result = future.result()
+            except Exception:
+                if interrupt_token.is_interrupted():
+                    continue
+                raise
             results[idx] = result
 
     return results
@@ -1039,7 +1050,7 @@ class ConversationThread:
     def __init__(
         self,
         system: str | list[dict] | None = None,
-        model: str = "claude-sonnet-5-5",
+        model: str = "claude-sonnet-5-6",
         max_tokens: int = 4096,
         temperature: float = 1.0,
         cache_system: bool = True,
@@ -1096,15 +1107,19 @@ class ConversationThread:
         self.messages.append({"role": "user", "content": content})
 
         # Make API call with full conversation history
-        response = invoke_claude(
-            prompt="",  # Not used when messages provided
-            model=self.model,
-            system=self.system,
-            max_tokens=self.max_tokens,
-            temperature=self.temperature,
-            cache_system=self.cache_system,
-            messages=self.messages
-        )
+        try:
+            response = invoke_claude(
+                prompt="",  # Not used when messages provided
+                model=self.model,
+                system=self.system,
+                max_tokens=self.max_tokens,
+                temperature=self.temperature,
+                cache_system=self.cache_system,
+                messages=self.messages
+            )
+        except BaseException:
+            self.messages.pop()  # a failed turn must not stay in the history
+            raise
 
         # Add assistant response to history (no caching on assistant messages)
         self.messages.append({"role": "assistant", "content": response})
@@ -1180,11 +1195,12 @@ def get_available_models() -> list[str]:
         list[str]: List of model identifiers
     """
     return [
-        "claude-sonnet-5-5",                # Sonnet 5.5 (default), $2/$10 per MTok
-        "claude-opus-5-5",                  # Opus 5.5 (highest capability), $4/$20 per MTok
+        "claude-sonnet-5-6",                # Sonnet 5.6 (default), $2/$10 per MTok
+        "claude-sonnet-5-5",                # Sonnet 5.5, $2/$10 per MTok
+        "claude-opus-5-6",                  # Opus 5.6 (newest Opus), $4/$20 per MTok
+        "claude-opus-5-5",                  # Opus 5.5, $4/$20 per MTok
         "claude-haiku-5-5",                 # Haiku 5.5 (fast, cheapest), $0.10/$0.50 per MTok, up to 100K-token prompts
         "claude-opus-4-6",                  # Legacy Opus 4.6
-        "claude-haiku-4-5-20251001",        # Legacy Haiku 4.5
         "claude-sonnet-4-5-20250929",       # Legacy Sonnet 4.5
         "claude-sonnet-4-20250514",         # Legacy Sonnet 4
         "claude-opus-4-20250514",           # Legacy Opus 4
@@ -1219,7 +1235,7 @@ def parse_json_response(raw: str) -> dict:
 
 def invoke_claude_json(
     prompt: str | list[dict],
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
     system: str | list[dict] | None = None,
     max_tokens: int = 4096,
     temperature: float = 1.0,

@@ -30,9 +30,16 @@ def extract_sections(context: str, headers: list[str]) -> str:
     current: list[str] = []
     capturing = False
     level = 0
+    fence = ""  # marker of the open code block; "#" lines inside are not headings
 
     for line in lines:
-        m = re.match(r"^(#{1,6})\s+(.+)$", line)
+        f = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if f:
+            if not fence:
+                fence = f.group(1)
+            elif f.group(1).startswith(fence) and not f.group(2).strip():
+                fence = ""
+        m = None if fence else re.match(r"^(#{1,6})\s+(.+)$", line)
         if m:
             hlevel = len(m.group(1))
             title = m.group(2).strip().lower()

@@ -228,7 +228,7 @@ class TaskTracker:
                 raise InvalidTransitionError(
                     task_id, record.state, TaskState.RETRY_QUEUED
                 )
-            if record.attempt >= self.max_retries:
+            if record.attempt > self.max_retries:
                 raise RuntimeError(
                     f"Task '{task_id}' exceeded max retries ({self.max_retries})"
                 )

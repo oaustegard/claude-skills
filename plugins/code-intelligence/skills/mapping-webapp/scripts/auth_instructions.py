@@ -24,7 +24,8 @@ def generate_auth_instructions(
     Returns:
         Formatted instruction text, or empty string if no gated pages.
     """
-    gated = [c for c in captures if c.page.gated]
+    # Incremental runs capture a page twice; list it once.
+    gated = list({c.page.path: c for c in captures if c.page.gated}.values())
     if not gated:
         return ""
 
@@ -65,12 +66,13 @@ def generate_auth_instructions(
         lines.append("   ```")
         lines.append("")
 
+    featuremap = Path(__file__).resolve().with_name("featuremap.py")
     lines.extend([
         "### After Manual Capture",
         "",
         "Re-run mapping-webapp with `--incremental` to describe the newly captured pages:",
         "```bash",
-        "python /mnt/skills/user/mapping-webapp/scripts/featuremap.py \\",
+        f"python {featuremap} \\",
         "  --app-url <APP_URL> --codebase <CODEBASE> --incremental",
         "```",
     ])

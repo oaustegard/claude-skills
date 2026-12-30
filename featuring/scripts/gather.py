@@ -21,17 +21,41 @@ Output: structured markdown to stdout, suitable as LLM prompt input.
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
 
+# Whole words only: "latest", "contest" and "inspect" are not tests or specs.
+_TEST_PATH = re.compile(r'(?i:(^|[/_.-])(tests?|specs?|__tests__|testing)([/_.-]|$))|(Tests?|Spec)\.\w+$')
+
+
+def is_test_path(relpath: str) -> bool:
+    return bool(_TEST_PATH.search(relpath))
+
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def _find_treesit_engine():
-    """Locate tree-sitting engine across known skill directories."""
+    """Locate tree-sitting engine: a sibling checkout first, then wherever the skill is installed."""
     candidates = [
         Path(__file__).resolve().parent.parent.parent / 'tree-sitting' / 'scripts',
-        Path('/mnt/skills/user/tree-sitting/scripts'),
-        Path('/mnt/skills/public/tree-sitting/scripts'),
     ]
+    installed = find_skill('tree-sitting')
+    if installed is not None:
+        candidates.append(installed / 'scripts')
     for p in candidates:
         if (p / 'engine.py').exists():
             return p
@@ -42,7 +66,8 @@ def setup_engine():
     """Import tree-sitting engine."""
     engine_path = _find_treesit_engine()
     if engine_path is None:
-        print("ERROR: tree-sitting skill not found. Install it first.", file=sys.stderr)
+        print("ERROR: tree-sitting skill not found (it ships in the code-intelligence plugin). "
+              "Install it first.", file=sys.stderr)
         sys.exit(1)
     sys.path.insert(0, str(engine_path))
     try:
@@ -77,7 +102,7 @@ def classify_symbols(cache, area_prefix=None) -> dict:
             continue
         if entry.lang == 'markdown':
             continue
-        is_test_file = any(p in relpath.lower() for p in ('test', 'spec', '__tests__'))
+        is_test_file = is_test_path(relpath)
         for sym in entry.symbols:
             name_lower = sym.name.lower()
 
@@ -122,7 +147,7 @@ def identify_key_files(cache, source_budget: int, area_prefix=None, repo_path=No
     for relpath, entry in cache.files.items():
         if area_prefix and not relpath.startswith(area_prefix):
             continue
-        if any(p in relpath.lower() for p in ('test', 'spec', '__tests__', 'vendor', 'node_modules')):
+        if is_test_path(relpath) or any(p in relpath.lower() for p in ('vendor', 'node_modules')):
             continue
         if entry.lang in ('json', 'yaml', 'toml', 'css', 'html', 'markdown'):
             continue
@@ -170,7 +195,7 @@ def compute_complexity(cache, area_prefix=None) -> dict:
             continue
         if entry.lang in ('json', 'yaml', 'toml', 'css', 'html', 'markdown'):
             continue
-        if any(p in relpath.lower() for p in ('test', 'spec', '__tests__', 'vendor')):
+        if is_test_path(relpath) or 'vendor' in relpath.lower():
             continue
 
         file_count += 1
@@ -220,7 +245,7 @@ def gather(repo_path: str, skip: set = None, source_budget: int = 8000,
 
     Args:
         repo_path: Root of the codebase to scan
-        skip: Directory names to skip
+        skip: Directory names to skip, added to tree-sitting's defaults
         source_budget: Approximate char budget for source excerpts
         area: Optional subdirectory to focus on (for sub-feature generation)
         orient: Stop after the orientation header (complexity assessment,
@@ -231,7 +256,8 @@ def gather(repo_path: str, skip: set = None, source_budget: int = 8000,
     """
     cache = setup_engine()
 
-    stats = cache.scan(repo_path, skip=skip)
+    from engine import DEFAULT_SKIP
+    stats = cache.scan(repo_path, skip=DEFAULT_SKIP | (skip or set()))
     if stats['files'] == 0:
         return f"No parseable files found in {repo_path}"
 
@@ -368,7 +394,7 @@ def gather(repo_path: str, skip: set = None, source_budget: int = 8000,
 def main():
     parser = argparse.ArgumentParser(description='Gather codebase structure for feature synthesis')
     parser.add_argument('repo', help='Path to codebase root')
-    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip')
+    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip, added to the default list')
     parser.add_argument('--area', default=None,
                         help='Focus on a specific subdirectory (for sub-feature generation)')
     parser.add_argument('--source-budget', type=int, default=8000,

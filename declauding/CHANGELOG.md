@@ -2,6 +2,76 @@
 
 All notable changes to the `declauding` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.22.5] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
+## [0.22.4] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
+## [0.22.3] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
+## [0.22.2] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
+## [0.22.1] - 2026-12-22
+
+### Other
+
+- Fix contradictions and unclear references in six skills after a newcomer read
+
+## [0.22.0] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
+## [0.21.2] - 2026-12-20
+
+### Other
+
+- Trim the eight longest skill descriptions to their trigger phrases (#808)
+
+## [0.21.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).
+
+## [0.21.1] - 2026-12-17
+
+### Other
+
+- declauding 0.21.1: give a rebuilding writer the author's voice
+
+## [0.21.0] - 2026-12-17
+
+### Other
+
+- declauding 0.21.0: check reports for work-order shape
+
+## [0.20.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
+### Other
+
+- declauding: fresh-eyes fixes to entry 61
+
 ## [0.20.0] - 2026-12-12
 
 ### Other

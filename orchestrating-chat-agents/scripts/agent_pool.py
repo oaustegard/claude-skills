@@ -96,7 +96,7 @@ class SpawnReservation:
 
     Usage:
         with pool.reserve("analyst") as res:
-            res.configure(system="You analyze data.", model="claude-sonnet-5-5")
+            res.configure(system="You analyze data.", model="claude-sonnet-5-6")
             # If this raises, the name is released
         # Agent "analyst" is now live in the pool
     """
@@ -106,7 +106,7 @@ class SpawnReservation:
         self.name = name
         self.parent = parent
         self.system: str | None = None
-        self.model: str = "claude-sonnet-5-5"
+        self.model: str = "claude-sonnet-5-6"
         self.max_tokens: int = 4096
         self.temperature: float = 1.0
         self._committed = False
@@ -115,7 +115,7 @@ class SpawnReservation:
                   max_tokens: int = None, temperature: float = None):
         """Set agent configuration before commit.
 
-        ``temperature`` is ignored on current models (Sonnet 5.5, Haiku 5.5,
+        ``temperature`` is ignored on current models (Sonnet 5.x, Haiku 5.5,
         Opus 5.x), which reject non-default sampling parameters.
         """
         if system is not None:
@@ -190,7 +190,7 @@ class AgentPool:
     EXECUTE_MODE = EXECUTE_MODE
 
     def __init__(self, shared_system: str = None, max_agents: int = 10,
-                 max_depth: int = 3, model: str = "claude-sonnet-5-5"):
+                 max_depth: int = 3, model: str = "claude-sonnet-5-6"):
         self.shared_system = shared_system
         self.max_agents = max_agents
         self.max_depth = max_depth
@@ -223,30 +223,13 @@ class AgentPool:
         Raises:
             ValueError: If name exists, pool is full, or depth exceeded.
         """
-        with self._lock:
-            if name in self._agents or name in self._reserved:
-                raise ValueError(f"Agent '{name}' already exists or is being spawned")
-            if len(self._agents) >= self.max_agents:
-                raise ValueError(f"Pool full ({self.max_agents} agents)")
-            if parent and parent in self._depths:
-                if self._depths[parent] + 1 >= self.max_depth:
-                    raise ValueError(
-                        f"Spawn depth limit ({self.max_depth}) exceeded: "
-                        f"parent '{parent}' at depth {self._depths[parent]}"
-                    )
-            self._reserved.add(name)
-
-        try:
-            with self.reserve(name, parent=parent) as res:
-                res.configure(
-                    system=system,
-                    model=model or self.default_model,
-                    **{k: v for k, v in kwargs.items()
-                       if k in ('max_tokens', 'temperature')}
-                )
-        finally:
-            with self._lock:
-                self._reserved.discard(name)
+        with self.reserve(name, parent=parent) as res:
+            res.configure(
+                system=system,
+                model=model or self.default_model,
+                **{k: v for k, v in kwargs.items()
+                   if k in ('max_tokens', 'temperature')}
+            )
 
         return name
 
@@ -259,8 +242,26 @@ class AgentPool:
             with pool.reserve("analyst", parent="lead") as res:
                 res.configure(system="...", model="claude-opus-5-5")
         """
-        reservation = SpawnReservation(self, name, parent)
-        yield reservation
+        with self._lock:
+            if name in self._agents or name in self._reserved:
+                raise ValueError(f"Agent '{name}' already exists or is being spawned")
+            if len(self._agents) + len(self._reserved) >= self.max_agents:
+                raise ValueError(f"Pool full ({self.max_agents} agents)")
+            if parent and parent in self._depths:
+                if self._depths[parent] + 1 >= self.max_depth:
+                    raise ValueError(
+                        f"Spawn depth limit ({self.max_depth}) exceeded: "
+                        f"parent '{parent}' at depth {self._depths[parent]}"
+                    )
+            self._reserved.add(name)
+
+        try:
+            # SpawnReservation.__exit__ commits, or skips the commit on error
+            with SpawnReservation(self, name, parent) as reservation:
+                yield reservation
+        finally:
+            with self._lock:
+                self._reserved.discard(name)
 
     # -- Messaging --
 
@@ -346,7 +347,12 @@ class AgentPool:
             msg_block = "\n".join(m.format_for_injection() for m in pending)
             prompt = f"{msg_block}\n\n{prompt}"
 
-        return thread.send(prompt, **kwargs)
+        try:
+            return thread.send(prompt, **kwargs)
+        except BaseException:
+            with self._lock:
+                self._mailbox[:0] = pending  # undelivered: keep for the next turn
+            raise
 
     # -- Lifecycle --
 

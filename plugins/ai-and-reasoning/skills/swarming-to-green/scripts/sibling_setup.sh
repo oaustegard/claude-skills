@@ -5,8 +5,9 @@
 #
 # Run from the sibling's checkout of the transport repo (create_session source_url) at the hub's
 # main branch (<prefix>main). It
-#   - finds this skill's scripts (the mount, else a clone of oaustegard/claude-skills in ~/claude-skills),
-#     and dispatching-subagents' headless_fanout.py next to them,
+#   - finds this skill's scripts (next to this script, else a plugin install or side-load mount, else a
+#     clone of oaustegard/claude-skills in ~/claude-skills), and dispatching-subagents' headless_fanout.py
+#     next to them or in a plugin install or side-load mount,
 #   - runs the project's own setup (config federation.setup_command: toolchains, corpora),
 #   - sets the commit identity from the config's [git] section,
 #   - adds the transport remote `fed` and fetches <prefix>main + <prefix>state,
@@ -21,17 +22,30 @@ cd "$ROOT"
 warn() { echo "setup: WARN: $*" >&2; }
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+SIB=$HERE/../..   # the folder holding this skill: its siblings are next to it
+find_skill() {  # next to this skill, then plugin installs, then side-load mounts; prints the folder
+  local d
+  for d in "$SIB/$1" ~/.claude/plugins/*/*/*/skills/"$1" ~/.claude/plugins/*/*/*/*/skills/"$1" /mnt/skills/*/"$1"; do
+    [ -f "$d/SKILL.md" ] && { (cd "$d" && pwd); return 0; }
+  done
+  return 1
+}
 if [ -f "$HERE/swarm.py" ]; then
   SKILL_SCRIPTS=$HERE
-elif [ -f /mnt/skills/user/swarming-to-green/scripts/swarm.py ]; then
-  SKILL_SCRIPTS=/mnt/skills/user/swarming-to-green/scripts
+elif SK=$(find_skill swarming-to-green) && [ -f "$SK/scripts/swarm.py" ]; then
+  SKILL_SCRIPTS=$SK/scripts
 else
   [ -d "$HOME/claude-skills/.git" ] || git clone -q --depth 1 https://github.com/oaustegard/claude-skills "$HOME/claude-skills" \
     || { echo "setup: cannot fetch the skill scripts" >&2; exit 2; }
   SKILL_SCRIPTS=$HOME/claude-skills/swarming-to-green/scripts
 fi
-FANOUT=$(cd "$SKILL_SCRIPTS/../.." && pwd)/dispatching-subagents/scripts/headless_fanout.py
-[ -f "$FANOUT" ] || warn "headless_fanout.py not found at $FANOUT; set SWARM_FANOUT"
+SIB=$(cd "$SKILL_SCRIPTS/../.." && pwd)
+if DS=$(find_skill dispatching-subagents); then
+  FANOUT=$DS/scripts/headless_fanout.py
+else
+  FANOUT=$SIB/dispatching-subagents/scripts/headless_fanout.py
+fi
+[ -f "$FANOUT" ] || warn "headless_fanout.py not found at $FANOUT (the dispatching-subagents skill, plugin ai-and-reasoning, is not installed); set SWARM_FANOUT"
 
 [ -f "$CONFIG" ] || { echo "setup: config $CONFIG not in this checkout" >&2; exit 2; }
 read_cfg() {  # read_cfg 'python expression over c' -> prints the value

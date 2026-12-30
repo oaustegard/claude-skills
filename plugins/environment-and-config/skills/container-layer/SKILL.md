@@ -1,15 +1,15 @@
 ---
 name: container-layer
 description: >-
-  Authors and caches a personalized container environment from a Dockerfile-
-  like spec, as a single layer or as a composition of independently cached
+  Authors and caches a personalized container environment from a
+  Dockerfile-like spec, as a single layer or as a composition of independently cached
   layers. Use when the user mentions "container layer", "Containerfile",
-  "custom container", "cache my installs", "composable layers", "uv shim",
+  "custom container", "cache my installs", "composable layers", "uv shim" (records `uv pip install`s in the spec),
   or wants package installations, skills and environment config to survive
   an ephemeral session. Also for snapshotting, restoring or rebuilding that
   environment, and for capturing ad-hoc installs into a reproducible spec.
 metadata:
-  version: 0.4.0
+  version: 0.4.3
 ---
 
 # Container Layer
@@ -180,7 +180,7 @@ FETCH github:oaustegard/claude-skills /mnt/skills/user
 RUN uv pip install --system pandas numpy requests
 
 # Path config
-RUN echo '/mnt/skills/user/remembering' > /usr/local/lib/python3.12/dist-packages/muninn-remembering.pth
+RUN S=/mnt/skills/user; D=$(ls -d /mnt/skills/*/remembering 2>/dev/null | head -n 1); echo "${D:-$S/remembering}" > /usr/local/lib/python3.12/dist-packages/muninn-remembering.pth
 
 # Custom setup
 ENV MY_VAR=hello

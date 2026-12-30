@@ -117,6 +117,30 @@ Measured at release: on `remex` at main, exactly the four rotation tests that
 parametrize `["haar", "rht"]` against a three-member `ROTATION_CODES`, each
 naming `'none'`. 45 tests, plus a `--selftest` in each script.
 
+## [0.2.7] - 2026-12-25
+
+### Fixed
+
+- leftover script bugs and newcomer-unclear doc wording
+
+## [0.2.6] - 2026-12-25
+
+### Fixed
+
+- script bugs
+
+## [0.2.5] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.5] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (773 to 577 characters).
+
 ## [0.2.4] - 2026-11-16
 
 ### Changed

@@ -50,9 +50,9 @@ def pending_rebase(ctx: Ctx, led: dict, signature: str) -> dict | None:
 
 
 def _worktree_files(wt: Path, base: str) -> set[str] | None:
-    p = subprocess.run(["git", "-C", str(wt), "diff", "--name-only", "--diff-filter=MDR", base],
+    p = subprocess.run(["git", "-C", str(wt), "-c", "core.quotepath=false", "diff", "--name-only", "--diff-filter=MDR", base],
                        capture_output=True, text=True, check=False)
-    return set(p.stdout.split()) if p.returncode == 0 else None
+    return set(p.stdout.splitlines()) if p.returncode == 0 else None
 
 
 def live_files(ctx: Ctx, led: dict) -> dict[str, set[str]]:

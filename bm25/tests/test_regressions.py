@@ -47,3 +47,16 @@ def test_cli_no_indexable_terms_exits_cleanly(tmp_path, files):
     hits = [l for l in r.stdout.splitlines() if l.strip()[:2].rstrip(".").isdigit()]
     assert len(hits) == len(files), r.stdout          # one zero-score hit per file
     assert all(" 0.00 " in l for l in hits), r.stdout
+
+@pytest.mark.parametrize("spec", ["uploads", "project"])
+def test_missing_named_corpus_is_an_error(spec, monkeypatch):
+    monkeypatch.setattr(m.Path, "is_dir", lambda self: False)
+    with pytest.raises(SystemExit) as e:
+        m.resolve_corpus(spec)
+    assert e.value.code == 2
+
+@pytest.mark.parametrize("n", [1, 2, 3, 4])
+def test_snippet_has_requested_line_count(n):
+    doc = "a\nb\nc\nneedle\ne\nf\ng"
+    out = m.best_snippet(doc, "needle", n).splitlines()
+    assert len(out) == n and "needle" in out

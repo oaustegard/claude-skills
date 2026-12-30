@@ -14,6 +14,7 @@ from pathlib import Path
 
 from codecontext import find_relevant_code_context
 
+from .analyze import MissingAPIKeyError
 from .capture import PageCapture
 
 # Description prompt template sent to Claude vision
@@ -67,6 +68,20 @@ def _load_screenshot_base64(screenshot_path: str) -> str:
         return base64.standard_b64encode(f.read()).decode("ascii")
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def _get_api_key() -> str:
     """Retrieve the Anthropic API key.
 
@@ -78,9 +93,9 @@ def _get_api_key() -> str:
     """
     # Try api-credentials skill first
     try:
-        cred_path = Path("/mnt/skills/user/api-credentials/scripts")
-        if cred_path.exists():
-            sys.path.insert(0, str(cred_path))
+        cred_skill = find_skill("api-credentials")
+        if cred_skill is not None:
+            sys.path.insert(0, str(cred_skill / "scripts"))
             from credentials import get_anthropic_api_key
             return get_anthropic_api_key()
     except (ImportError, ValueError):
@@ -91,9 +106,9 @@ def _get_api_key() -> str:
     if key:
         return key
 
-    raise ValueError(
-        "No Anthropic API key found. Set ANTHROPIC_API_KEY or configure "
-        "the api-credentials skill."
+    raise MissingAPIKeyError(
+        "No Anthropic API key found. Set ANTHROPIC_API_KEY or install and "
+        "configure the api-credentials skill (plugin: environment-and-config)."
     )
 
 
@@ -116,7 +131,7 @@ def _get_api_url() -> str:
 def describe_page(
     capture: PageCapture,
     codebase: Path,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> dict:
     """Generate a behavioral description of a captured page using Claude vision.
 
@@ -222,7 +237,7 @@ def describe_page(
 def describe_all_pages(
     captures: list[PageCapture],
     codebase: Path,
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> list[dict]:
     """Describe all captured pages using Claude vision.
 

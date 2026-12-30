@@ -6,6 +6,7 @@ Combines all page descriptions (code-derived and/or vision-verified),
 screenshots, and metadata into a single _FEATURES.md document.
 """
 
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,12 +23,8 @@ def _relative_screenshot_path(screenshot_path: str, output_path: Path) -> str:
     Returns:
         Relative path string suitable for markdown image references.
     """
-    try:
-        screenshot = Path(screenshot_path)
-        output_dir = output_path.parent
-        return str(screenshot.relative_to(output_dir))
-    except ValueError:
-        return screenshot_path
+    # Either path may be relative to the working directory.
+    return os.path.relpath(Path(screenshot_path).resolve(), output_path.resolve().parent)
 
 
 def _page_title(desc: dict, capture: PageCapture | None) -> str:

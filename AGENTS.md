@@ -199,7 +199,91 @@ Scripts should have explicit error handling and no "magic numbers".
 - Brief docstrings on public functions (parameters + return value)
 - Use `uv` for dependency management when scripts require packages
 
-### 4. Token Efficiency
+### 4. Paths
+
+A skill runs from wherever it was installed. Installed as a plugin from this
+repository's marketplace, it lives under `~/.claude/plugins/.../skills/<name>/`.
+Side-loaded (copied straight from this repository by `boot.sh`,
+`installing-skills` or a session's boot script), it lives under
+`/mnt/skills/user/<name>/`. Never write `/mnt/skills/user/<name>` into a skill.
+Such a path breaks the plugin install, and where both copies exist it silently
+runs the side-loaded one, which may come from a different commit. `scripts/check_skill_paths.py` fails CI
+on it.
+
+**The skill's own files, from markdown.** Write `${CLAUDE_SKILL_DIR}`, which
+Claude Code replaces with the skill's folder when it loads SKILL.md (code
+fences included). Only that exact braced spelling is replaced. Put this line
+under the SKILL.md title of any skill that uses it:
+
+```markdown
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
+```
+
+Claude Code substitutes only SKILL.md. Use `${CLAUDE_SKILL_DIR}` in reference
+files too; the convention line tells the reader what it stands for.
+
+**The skill's own files, from code.** Resolve from `__file__`:
+`Path(__file__).resolve().parent`, or `$(cd "$(dirname "$0")" && pwd)` in shell.
+
+**Another skill.** Look next to this skill first, since a sibling in the same
+plugin or side-load folder comes from the same release; then in plugin
+installs; then in side-load mounts. Each category in
+`registry/categories.json` is one plugin, so two skills in the same category
+are always installed side by side, and from markdown
+`${CLAUDE_SKILL_DIR}/../<other>/` is enough. Otherwise:
+
+```bash
+D=$(for d in "${CLAUDE_SKILL_DIR}/../bm25" ~/.claude/plugins/*/*/*/skills/bm25 ~/.claude/plugins/*/*/*/*/skills/bm25 /mnt/skills/*/bm25; do [ -f "$d/SKILL.md" ] && { echo "$d"; break; }; done)
+[ -n "$D" ] || { echo "bm25 skill not installed (knowledge-and-memory plugin)"; exit 1; }
+python3 "$D/scripts/bm25.py" ...
+```
+
+```python
+import glob, os, sys
+def find_skill(name):  # next to this skill, then plugin installs, then side-load mounts
+    for pat in ("${CLAUDE_SKILL_DIR}/../" + name, "~/.claude/plugins/*/*/*/skills/" + name,
+                "~/.claude/plugins/*/*/*/*/skills/" + name, "/mnt/skills/*/" + name):
+        for d in sorted(glob.glob(os.path.expanduser(pat))):
+            if os.path.isfile(os.path.join(d, "SKILL.md")):
+                return d
+d = find_skill("invoking-gemini")
+if d is None:
+    sys.exit("invoking-gemini skill not installed (ai-and-reasoning plugin)")
+sys.path.insert(0, d + "/scripts")
+```
+
+From a script, start at the script's own skill folder instead:
+
+```python
+from pathlib import Path
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+```
+
+`None` means the other skill is not installed: say which skill is missing and
+which plugin carries it, and do not guess a path. Layouts covered:
+`~/.claude/plugins/synced/<id>/<plugin>/skills/` (claude.ai and Claude Code on
+the web), `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/skills/`
+(`claude plugin install`, one folder per installed version, hence the newest-first
+sort), and `/mnt/skills/<user|organization|plugins|public>/` (side-load; on
+claude.ai these also expose skills uploaded one by one, which can be older than
+the marketplace copy, so they come last).
+
+A line about the side-load layout itself, not a path anything depends on, may
+carry `skill-paths: allow` on it or on the line above.
+
+### 5. Token Efficiency
 
 Challenge each line:
 - Does Claude really need this explanation?

@@ -8,7 +8,7 @@ description: >-
   perspectives, when context is large and subtasks only need portions, or when
   orchestrating-chat-agents spawns too many redundant subagents.
 metadata:
-  version: 0.4.1
+  version: 0.4.6
   depends_on: []
 ---
 
@@ -31,6 +31,8 @@ Discriminator: do you have a native subagent/Task tool or a workflow command? Ye
 
 # Skill-Aware Orchestration
 
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
+
 Orchestrate complex multi-step tasks through a four-phase pipeline that eliminates
 redundant context processing and reflexive subagent spawning.
 
@@ -50,7 +52,7 @@ redundant context processing and reflexive subagent spawning.
 
 ```python
 import sys
-sys.path.insert(0, "/mnt/skills/user/orchestrating-skills/scripts")
+sys.path.insert(0, "${CLAUDE_SKILL_DIR}/scripts")
 from orchestrate import orchestrate
 
 result = orchestrate(
@@ -147,7 +149,7 @@ Returns:
 Parameters:
 - `context` (str): Full context to process
 - `task` (str): What to accomplish
-- `model` (str): Claude model, default `claude-sonnet-5-5` ($2/$10 per MTok). Sampling parameters (temperature) are only sent to legacy 4.x/3.x ids; Sonnet 5.5, Haiku 5.5 and Opus 5.5 reject them, so on those models the internal temperatures (0.2-0.3) are ignored
+- `model` (str): Claude model, default `claude-sonnet-5-6` ($2/$10 per MTok)
 - `max_tokens` (int): Per-subagent token limit, default 2048
 - `synthesis_max_tokens` (int): Synthesis token limit, default 4096
 - `max_workers` (int): Parallel subagent limit, default 5
@@ -216,8 +218,8 @@ implies storage:
 
 ### Requirements
 
-- `remembering` skill must be installed (`/mnt/skills/user/remembering` or
-  `/home/user/claude-skills/remembering`)
+- `remembering` skill must be installed (side-loaded from muninn-utilities under
+  `/mnt/skills/*/remembering`, or a checkout at `/home/user/claude-skills/remembering`)
 - Turso credentials must be available (auto-detected by the remembering skill)
 - If unavailable, persistence is skipped silently and `memory_ids` returns `[]`
 

@@ -83,3 +83,11 @@ def test_no_statistics_is_exit_2(tmp_path):
                         "-q", "-p", "no:cacheprovider", str(tmp_path / "test_plain.py")],
                        capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode == 2
+
+
+@pytest.mark.parametrize("stats,test_filter", [
+    ({"t.py::test_x": {}}, None),          # no test reported any event
+    ({"t.py::test_x": {"a": 50.0}}, "typo"),  # --test matches nothing
+])
+def test_threshold_is_missed_when_no_test_is_checked(stats, test_filter):
+    assert hs.check(stats, [("a", 5.0)], test_filter)

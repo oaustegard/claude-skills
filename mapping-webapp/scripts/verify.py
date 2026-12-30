@@ -60,7 +60,7 @@ def verify_page(
     screenshots_dir: Path,
     codebase: Path,
     viewport: str = "1280x720",
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> tuple[PageCapture, dict]:
     """Capture and verify a single page via vision.
 
@@ -77,6 +77,13 @@ def verify_page(
     """
     # Capture screenshot + a11y tree
     capture = capture_page(page, screenshots_dir, viewport)
+
+    if capture.page.gated:
+        return capture, {
+            **(code_description or {"path": page.path, "url": page.url, "description": ""}),
+            "error": capture.capture_error,
+            "source": "code",
+        }
 
     if capture.capture_error:
         # Vision capture failed — fall back to code description
@@ -134,7 +141,7 @@ def verify_pages(
     screenshots_dir: Path,
     codebase: Path,
     viewport: str = "1280x720",
-    model: str = "claude-sonnet-5-5",
+    model: str = "claude-sonnet-5-6",
 ) -> tuple[list[PageCapture], list[dict]]:
     """Verify multiple pages via vision, merging with code descriptions.
 

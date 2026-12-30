@@ -2,6 +2,67 @@
 
 All notable changes to the `agent-routing` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2.13.3] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
+## [2.13.2] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
+## [2.13.1] - 2026-12-22
+
+### Other
+
+- Fix contradictions and unclear references in six skills after a newcomer read
+
+## [2.13.0] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
+## [2.12.1] - 2026-12-21
+
+### Other
+
+- agent-routing 2.12.1: list 5.6 prices, fix the coordinator comparison
+
+## [2.12.1] - 2026-12-21
+
+### Changed
+
+- Price table lists the 5.6 models. The coordinator advice compares Opus 5.6 with Sonnet 5.6 and says it is unmeasured.
+
+## [2.12.0] - 2026-12-21
+
+### Other
+
+- agent-routing 2.12.0: stop routing to Fable
+
+## [2.12.0] - 2026-12-21
+
+### Changed
+
+- Fable is no longer a routing option. The step up for a coordinator is Opus 5.6.
+- Prices note that Sonnet 5.6 and Opus 5.6 cost the same per token as 5.5.
+
+## [2.11.1] - 2026-12-20
+
+### Other
+
+- Trim the eight longest skill descriptions to their trigger phrases (#808)
+
+## [2.11.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).
+
 ## [2.11.0] - 2026-12-10
 
 ### Other

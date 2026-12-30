@@ -23,7 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # Reuse gather's engine discovery
-from gather import _find_treesit_engine
+from gather import _find_treesit_engine, is_test_path
 
 
 def discover_features_files(root_path: Path, repo: Path) -> list:
@@ -195,7 +195,7 @@ def find_uncovered(cache, all_refs: list, skip_patterns: set = None) -> list:
     for relpath, entry in cache.files.items():
         if entry.lang == 'markdown':
             continue
-        if any(p in relpath.lower() for p in ('test', 'spec', '__tests__', 'vendor')):
+        if is_test_path(relpath) or 'vendor' in relpath.lower():
             continue
         if any(p in relpath for p in skip_patterns):
             continue
@@ -229,10 +229,10 @@ def check(repo_path: str, features_path: str = None,
     repo = Path(repo_path).resolve()
 
     # Find root _FEATURES.md
-    if features_path:
-        root_fpath = Path(features_path)
-    else:
-        root_fpath = repo / '_FEATURES.md'
+    # A relative --features means relative to the repo, else to the cwd
+    root_fpath = repo / (features_path or '_FEATURES.md')
+    if features_path and not root_fpath.exists():
+        root_fpath = Path(features_path).resolve()
     if not root_fpath.exists():
         return {'error': f'_FEATURES.md not found at {root_fpath}'}
 
@@ -281,7 +281,8 @@ def check(repo_path: str, features_path: str = None,
 
     # Scan codebase
     cache = CodeCache()
-    cache.scan(str(repo), skip=skip)
+    from engine import DEFAULT_SKIP
+    cache.scan(str(repo), skip=DEFAULT_SKIP | (skip or set()))
 
     # Resolve refs
     resolved, broken = resolve_refs(cache, all_refs)
@@ -389,7 +390,7 @@ def main():
     parser = argparse.ArgumentParser(description='Check _FEATURES.md hierarchy against codebase')
     parser.add_argument('repo', help='Path to codebase root')
     parser.add_argument('--features', default=None, help='Path to root _FEATURES.md')
-    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip')
+    parser.add_argument('--skip', default='', help='Comma-separated dirs to skip, added to the default list')
     parser.add_argument('-v', '--verbose', action='store_true')
     args = parser.parse_args()
 

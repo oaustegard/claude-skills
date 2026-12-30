@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -21,7 +22,7 @@ PDS_BASE = "https://bsky.social/xrpc"  # PDS for authenticated requests
 #   'gemini-lite'      — gemini-3.5-flash-lite: cheapest, fastest. Default choice.
 #   'gemini-flash'     — gemini-4-hydrogen: for images that need interpreting, ~8x lite.
 #   'gemini-3.5-flash' — old name for 'gemini-flash'.
-#   'haiku'            — Anthropic single-vendor option, weak prompt-following.
+#   'haiku'            — Anthropic single-vendor option, slower than lite, ~2x cost.
 #   'opus'             — Anthropic, for interactive use where conversation context matters.
 _TRANSCRIBE_ALIASES = {
     "haiku", "opus",
@@ -655,6 +656,8 @@ def search_users(query: str, limit: int = 25) -> list[dict[str, Any]]:
 # Account Analysis Functions (consolidated from categorizing-bsky-accounts)
 # ============================================================================
 
+VENV_PYTHON = "/home/claude/yake-venv/bin/python"
+
 def _paginated_graph_fetch(
     handle: str,
     endpoint: str,
@@ -754,6 +757,20 @@ def extract_post_text(posts: list[dict[str, Any]]) -> str:
     return " ".join(p.get("text", "") for p in posts if p.get("text"))
 
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def extract_keywords(
     text: str,
     top_n: int = 10,
@@ -761,7 +778,8 @@ def extract_keywords(
 ) -> list[str]:
     """Extract keywords from text using YAKE via extracting-keywords skill.
 
-    Requires the extracting-keywords skill to be available with its YAKE venv.
+    Runs YAKE from the extracting-keywords venv, or this interpreter if there
+    is no venv. Prints why to stderr when extraction fails.
 
     Args:
         text: Text to extract keywords from
@@ -776,15 +794,16 @@ def extract_keywords(
         return []
 
     try:
-        # Path to extracting-keywords venv
-        venv_python = "/home/claude/yake-venv/bin/python"
+        python = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
 
         # Try multiple possible paths for extracting-keywords assets
         possible_paths = [
-            "/mnt/skills/user/extracting-keywords/assets",
             "/home/user/claude-skills/extracting-keywords/assets",
             str(Path(__file__).parent.parent.parent / "extracting-keywords" / "assets")
         ]
+        located = find_skill("extracting-keywords")
+        if located:
+            possible_paths.append(str(located / "assets"))
 
         assets_path = None
         for path in possible_paths:
@@ -829,7 +848,7 @@ for kw, score in keywords:
 """
 
         result = subprocess.run(
-            [venv_python, "-c", extraction_script],
+            [python, "-c", extraction_script],
             capture_output=True,
             text=True,
             timeout=30
@@ -839,10 +858,15 @@ for kw, score in keywords:
 
         if result.returncode == 0:
             return [line.strip() for line in result.stdout.strip().split('\n') if line.strip()]
+        if "No module named 'yake'" in result.stderr:
+            print(f"Keywords skipped: yake is not installed for {python} (pip install yake, "
+                  "or set up the extracting-keywords venv)", file=sys.stderr)
+        else:
+            print(f"Keyword extraction error: {result.stderr}", file=sys.stderr)
         return []
 
-    except (subprocess.SubprocessError, FileNotFoundError, OSError):
-        # YAKE venv not available or subprocess failed - return empty gracefully
+    except (subprocess.SubprocessError, OSError) as e:
+        print(f"Keyword extraction error: {e}", file=sys.stderr)
         return []
 
 
@@ -869,6 +893,8 @@ def analyze_account(
 
     # Get posts and extract text
     posts = get_user_posts(handle, limit=posts_limit)
+    own = (profile.get("handle") or handle).lower()
+    posts = [p for p in posts if p.get("author_handle", "").lower() == own]  # reposts are others' words
     text = extract_post_text(posts)
 
     # Extract keywords
@@ -971,8 +997,11 @@ def _parse_post(post: dict) -> dict[str, Any]:
     #                              fullsize). Same ordering as the record.
     # We zip the two to produce a richer `images` list while preserving the
     # legacy `image_alts` field unchanged for back compat.
-    record_images = record.get("embed", {}).get("images", []) or []
-    view_images = post.get("embed", {}).get("images", []) or []
+    # A quote post with pictures (recordWithMedia) nests them under `media`.
+    record_embed = record.get("embed") or {}
+    view_embed = post.get("embed") or {}
+    record_images = (record_embed.get("media") or record_embed).get("images", []) or []
+    view_images = (view_embed.get("media") or view_embed).get("images", []) or []
 
     image_alts = [img.get("alt", "") for img in record_images if img.get("alt")]
 

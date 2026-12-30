@@ -9,15 +9,21 @@ import math
 import os
 from collections import Counter
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 OUT_DIR = "/home/claude"
 
 def _out(name):
+    os.makedirs(OUT_DIR, exist_ok=True)
     return os.path.join(OUT_DIR, f"see_{name}.png")
 
 def _load(path):
-    return Image.open(path).convert('RGB')
+    """Open as RGB, upright per EXIF, with transparency shown on mid-gray."""
+    img = ImageOps.exif_transpose(Image.open(path))
+    if 'A' in img.getbands() or 'transparency' in img.info:
+        backdrop = Image.new('RGBA', img.size, (128, 128, 128, 255))
+        img = Image.alpha_composite(backdrop, img.convert('RGBA'))
+    return img.convert('RGB')
 
 def _font(size=11):
     try:
@@ -39,7 +45,8 @@ def grid(path, rows=3, cols=3, labels=True):
     """Split image into labeled grid cells. Returns path to composite."""
     img = _load(path)
     W, H = img.size
-    cell_w, cell_h = W // cols, H // rows
+    # Ceiling division: the last row/column is short rather than pixels dropped
+    cell_w, cell_h = -(-W // cols), -(-H // rows)
     
     # Create composite with borders and labels
     pad = 4
@@ -81,6 +88,8 @@ def sample(path, points, radius=3):
     results = []
     
     for px, py in points:
+        if not (0 <= px < W and 0 <= py < H):
+            raise ValueError(f"point ({px},{py}) is outside the {W}x{H} image")
         if radius == 0:
             r, g, b = img.getpixel((px, py))
         else:
@@ -90,12 +99,9 @@ def sample(path, points, radius=3):
                     nx, ny = px + dx, py + dy
                     if 0 <= nx < W and 0 <= ny < H:
                         pixels.append(img.getpixel((nx, ny)))
-            if pixels:
-                r = sum(p[0] for p in pixels) // len(pixels)
-                g = sum(p[1] for p in pixels) // len(pixels)
-                b = sum(p[2] for p in pixels) // len(pixels)
-            else:
-                r, g, b = 0, 0, 0
+            r = sum(p[0] for p in pixels) // len(pixels)
+            g = sum(p[1] for p in pixels) // len(pixels)
+            b = sum(p[2] for p in pixels) // len(pixels)
         
         results.append({
             'x': px, 'y': py,
@@ -157,7 +163,7 @@ def histogram(path, region=None, channel='all'):
             l_hist[lum] += 1
     
     # Draw histogram
-    hist_w, hist_h = 520, 200
+    hist_w, hist_h = 540, 200
     vis = Image.new('RGB', (hist_w, hist_h + 30), (30, 30, 30))
     vd = ImageDraw.Draw(vis)
     font = _font(9)
@@ -447,10 +453,13 @@ def count_elements(path, region=None, color_range=None, min_size=3):
                 if len(pixels) >= min_size:
                     cx_avg = sum(p[0] for p in pixels) / len(pixels)
                     cy_avg = sum(p[1] for p in pixels) / len(pixels)
+                    center = (int(cx_avg), int(cy_avg))
+                    # A ring or L shape has its centroid outside itself
+                    probe = center if center in set(pixels) else pixels[0]
                     components.append({
                         'centroid': (int(cx_avg), int(cy_avg)),
                         'size': len(pixels),
-                        'color': img.getpixel((int(cx_avg), int(cy_avg)))
+                        'color': img.getpixel(probe)
                     })
     
     # Visualize
@@ -507,7 +516,7 @@ def palette(path, n=8, region=None):
     
     # Quantize to n colors
     quantized = img.quantize(colors=n, method=Image.Quantize.MEDIANCUT)
-    palette_data = quantized.getpalette()[:n*3]
+    palette_data = quantized.getpalette()[:n*3]  # shorter if < n colors
     
     # Count pixels per color
     pixels = list(quantized.getdata())
@@ -516,7 +525,7 @@ def palette(path, n=8, region=None):
     
     # Build results
     colors = []
-    for i in range(n):
+    for i in range(len(palette_data) // 3):
         r, g, b = palette_data[i*3], palette_data[i*3+1], palette_data[i*3+2]
         count = counts.get(i, 0)
         pct = (count / total) * 100 if total > 0 else 0

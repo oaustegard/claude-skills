@@ -1,17 +1,19 @@
 ---
 name: compiling-wgsl
-description: "Produces and shrinks WGSL shaders. Converts GLSL (WebGL 1 and 2, Shadertoy mainImage code, Vulkan GLSL 450, compute shaders) to WGSL and checks the port pixel by pixel against WebGL; minifies a WebGPU shader (renaming, dead code, literal and type shortening) and proves the result unchanged with naga, Chrome's Tint and bit-identical compute runs; compiles an SVG file or a Python-built scene of circles, rects, paths, gradients and animated transforms into one resolution-independent WGSL fragment shader. Use for convert GLSL to WGSL, port this Shadertoy to WebGPU, WebGL shader to WebGPU, minify this WGSL, shrink my shader, make the shader smaller, WGSL optimizer, turn this SVG into a shader, draw this icon in WebGPU, SDF shapes in WGSL, smooth union shapes, animated vector graphics on the GPU, pretty-print WGSL."
+description: "Produces and shrinks WGSL shaders: ports GLSL (WebGL, Shadertoy, Vulkan 450, compute) to WGSL checked pixel by pixel, minifies WGSL and checks the result (naga validation, Tint compile, bit-identical compute runs), and compiles SVG or vector scenes into one WGSL fragment shader. Use for 'GLSL to WGSL', 'port this Shadertoy to WebGPU', 'minify this WGSL', 'turn this SVG into a shader', 'SDF shapes in WGSL'."
 metadata:
-  version: 0.5.0
+  version: 0.5.4
 ---
 
 # Compiling WGSL
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 `scripts/forge` is a pure-Python WGSL toolchain (numpy is the only dependency): a parser
 that follows the spec's template-list rules, a minifier, a shape compiler, and a GLSL
 front end that rewrites WebGL and Shadertoy GLSL for naga (and glslang) to translate. It came
 from `oaustegard/experiments/wgsl-forge`, whose RESULTS.md holds the measurements quoted
-here. Set `SKILL=/mnt/skills/user/compiling-wgsl` (or this directory) and run every
+here. Set `SKILL=${CLAUDE_SKILL_DIR}` (this directory) and run every
 command with `PYTHONPATH=$SKILL/scripts`.
 
 ## When NOT to use this skill
@@ -28,7 +30,7 @@ command with `PYTHONPATH=$SKILL/scripts`.
 ## Setup
 
 ```bash
-export SKILL=/mnt/skills/user/compiling-wgsl
+export SKILL=${CLAUDE_SKILL_DIR}
 pip install --break-system-packages numpy pillow          # pillow only for --png
 command -v naga || cargo install naga-cli                  # validator; required for GLSL, ~3 min
 command -v glslangValidator || apt-get install -y glslang-tools   # GLSL fallback route
@@ -188,7 +190,7 @@ open("frame.svg", "w").write(s.to_svg(t=1.3))     # reference frame for checking
 Any number can be an expression in `T`. Check an animated scene at a time where its
 animated terms are large, not just at t=0: render the shader with `time` set and compare it
 with Chromium rendering `to_svg(t)`. `scripts/forge/gpu.py`'s `run_jobs` takes `render`
-and `svg` jobs with a `time` field. SDF-only features (`smooth_union`, `subtract`,
+and `svg` jobs with a `time` field. SDF-only features (`union`, `smooth_union`, `subtract`,
 `intersect`, `rounded`, `onion`, `soft`) make `to_svg` raise, because SVG cannot express
 them. Check those by rendering and reading the image.
 

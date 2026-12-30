@@ -23,15 +23,17 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# USD per million tokens at list price (claude-api skill model table, cached 2026-10-06).
+# USD per million tokens at list price (platform.claude.com pricing page, 2026-12-22).
 PRICES = {
-    "claude-haiku-5-5": {"inp": 0.10, "out": 0.50},
-    "claude-sonnet-5-5": {"inp": 2.00, "out": 10.00},
-    "claude-opus-5-5": {"inp": 4.00, "out": 20.00},
+    "claude-haiku-5-5": {"inp": 0.10, "out": 0.50, "read": 0.01},
+    "claude-sonnet-5-6": {"inp": 2.00, "out": 10.00, "read": 0.10},
+    "claude-sonnet-5-5": {"inp": 2.00, "out": 10.00, "read": 0.10},
+    "claude-opus-5-6": {"inp": 4.00, "out": 20.00, "read": 0.20},
+    "claude-opus-5-5": {"inp": 4.00, "out": 20.00, "read": 0.20},
 }
-READ_MULT, W5M_MULT, W1H_MULT = 0.10, 1.25, 2.00
+W5M_MULT, W1H_MULT = 1.25, 2.00
 HAIKU_LONG = 100_000          # Haiku 5.5 bills 5x on prompts above this many tokens
-ALIASES = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+ALIASES = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-6", "opus": "claude-opus-5-6"}
 
 
 class BudgetExceeded(RuntimeError):
@@ -43,7 +45,12 @@ class QuotaGuard(RuntimeError):
 
 
 def price(model: str, u: dict) -> float:
-    """List-price dollars for one model's usage block from `modelUsage`."""
+    """List-price dollars for one model's usage block from `modelUsage`.
+
+    A model missing from PRICES is charged at the CLI's own figure, so it still counts toward the cap.
+    """
+    if model not in PRICES:
+        return float(u["costUSD"])
     p = PRICES[model]
     inp, out = u.get("inputTokens", 0), u.get("outputTokens", 0)
     read = u.get("cacheReadInputTokens", 0)
@@ -53,8 +60,8 @@ def price(model: str, u: dict) -> float:
     if rest > 0:                      # older CLIs report only the combined count
         w1 += rest
     mult = 5.0 if model == "claude-haiku-5-5" and inp + read + w5 + w1 > HAIKU_LONG else 1.0
-    ip, op = p["inp"] * mult / 1e6, p["out"] * mult / 1e6
-    return inp * ip + out * op + read * ip * READ_MULT + w5 * ip * W5M_MULT + w1 * ip * W1H_MULT
+    ip, op, rp = (p[k] * mult / 1e6 for k in ("inp", "out", "read"))
+    return inp * ip + out * op + read * rp + w5 * ip * W5M_MULT + w1 * ip * W1H_MULT
 
 
 @dataclass
@@ -157,7 +164,7 @@ class Gateway:
         rec["usage"] = {k: u.get(k, 0) for k in (
             "inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens",
             "cacheCreationEphemeral5mInputTokens", "cacheCreationEphemeral1hInputTokens", "thinkingTokens")}
-        rec["cost"] = sum(price(m, v) for m, v in mu.items() if m in PRICES)
+        rec["cost"] = sum(price(m, v) for m, v in mu.items())
         rec["cost_cli"] = result.get("total_cost_usd")
         if result.get("is_error") or result.get("subtype") != "success":
             rec["error"] = str(result.get("result") or result.get("subtype"))[:400]

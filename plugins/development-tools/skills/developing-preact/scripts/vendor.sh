@@ -78,6 +78,8 @@ echo ""
 echo "HTM ${HTM_VER}:"
 fetch_npm_file "htm" "$HTM_VER" \
   "dist/htm.module.js" "htm.module.js"
+fetch_npm_file "htm" "$HTM_VER" \
+  "preact/index.module.js" "htm-preact.module.js"
 
 if [ "$UI_SDK" -eq 1 ]; then
   echo ""
@@ -107,6 +109,7 @@ cat << 'IMPORTMAP'
       "@preact/signals-core": "./vendor/signals-core.mjs",
       "@preact/signals": "./vendor/signals.mjs",
       "htm": "./vendor/htm.module.js",
+      "htm/preact": "./vendor/htm-preact.module.js",
       "ui-sdk/": "./vendor/ui-sdk/"
     }
   }
@@ -122,7 +125,7 @@ cat << 'IMPORTMAP'
       "@preact/signals-core": "./vendor/signals-core.mjs",
       "@preact/signals": "./vendor/signals.mjs",
       "htm": "./vendor/htm.module.js",
-      "htm/preact": "./vendor/htm.module.js"
+      "htm/preact": "./vendor/htm-preact.module.js"
     }
   }
 </script>

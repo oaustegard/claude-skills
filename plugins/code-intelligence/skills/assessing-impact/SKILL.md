@@ -1,20 +1,22 @@
 ---
 name: assessing-impact
 description: >-
-  Pre-change blast-radius report for a symbol or file. Walks tree-sitting
-  references, augments with a plain-text scan over non-parsed files
+  Pre-change blast-radius report for a symbol or file. Walks references found
+  by tree-sitting (the parser skill it depends on), augments with a plain-text scan over non-parsed files
   (configs, plain docs), and clusters affected sites by feature
-  (`_FEATURES.md`) or top-level package. Use when about to refactor,
-  rename, or delete something in a repo you don't own — "what breaks if
+  (`_FEATURES.md`, the feature index the featuring skill writes) or top-level package. Use when about to refactor,
+  rename, or delete something, especially in a repo you don't know well — "what breaks if
   I change `validateUser`", "who calls this", "is this safe to remove",
   "where is this used", "blast radius", "impact analysis". This is the
-  CONVERGENT pre-change risk skill — for "what is this repo?" use
+  pre-change risk skill — for "what is this repo?" use
   exploring-codebases; for "where is X?" use searching-codebases.
 metadata:
-  version: 0.1.1
+  version: 0.1.4
 ---
 
 # Assessing Impact
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Cheap, ad-hoc impact analysis for a single target. Not a graph database —
 a focused walk over an AST cache plus a complementary text scan, clustered
@@ -35,7 +37,7 @@ the one-shot case.
 uv venv /home/claude/.venv 2>/dev/null
 uv pip install --python /home/claude/.venv/bin/python tree-sitter
 export PYTHON=/home/claude/.venv/bin/python
-export IMPACT=/mnt/skills/user/assessing-impact/scripts/impact.py
+export IMPACT=${CLAUDE_SKILL_DIR}/scripts/impact.py
 ```
 
 The script depends on the `tree-sitting` skill — it imports `engine.py`
@@ -73,7 +75,7 @@ If a particular package looks suspicious, follow up with `tree-sitting`
 to read the actual call sites:
 
 ```bash
-TREESIT=/mnt/skills/user/tree-sitting/scripts/treesit.py
+TREESIT=${CLAUDE_SKILL_DIR}/../tree-sitting/scripts/treesit.py
 $PYTHON $TREESIT /path/to/repo --no-tree 'source:caller_function'
 ```
 

@@ -249,6 +249,10 @@ class LSPError(RuntimeError):
     """A JSON-RPC error response from the server."""
 
 
+# Seconds without a publishDiagnostics before a file's list is taken as final
+DIAGNOSTICS_SETTLE = 0.5
+
+
 class LSPClient:
     """Owns the LSP lifecycle against ``pyright-langserver --stdio``.
 
@@ -292,6 +296,7 @@ class LSPClient:
         self._pending_lock = threading.Lock()
         # uri -> list of diagnostics (latest publishDiagnostics)
         self._diagnostics: dict[str, list] = {}
+        self._last_publish = 0.0
         self._open_uris: set[str] = set()
         self._doc_versions: dict[str, int] = {}
         # Progress / readiness tracking.
@@ -413,6 +418,7 @@ class LSPClient:
             if uri is not None:
                 with self._cv:
                     self._diagnostics[uri] = params.get("diagnostics", [])
+                    self._last_publish = time.time()
                     self._cv.notify_all()
         elif method == "$/progress":
             self._handle_progress(params)
@@ -645,8 +651,13 @@ class LSPClient:
         if wait:
             deadline = time.time() + timeout
             with self._cv:
-                while uri not in self._diagnostics and time.time() < deadline:
-                    self._cv.wait(timeout=0.25)
+                # pyright publishes an empty list before it has type-checked, so
+                # wait until publishing has been quiet for a moment.
+                while time.time() < deadline and (
+                    uri not in self._diagnostics
+                    or time.time() - self._last_publish < DIAGNOSTICS_SETTLE
+                ):
+                    self._cv.wait(timeout=0.05)
         return self._diagnostics.get(uri, [])
 
     def document_symbols(self, file: str) -> list[SymbolInfo]:
@@ -767,6 +778,23 @@ def main(argv: list[str]) -> int:
     root, command = argv[0], argv[1]
     rest = argv[2:]
 
+    # Check the arguments before paying for a server start
+    needed = {"diagnostics": 1, "symbols": 1, "wsymbols": 0,
+              "definition": 3, "references": 3, "hover": 3}
+    error = None
+    if command not in needed:
+        error = f"unknown command: {command}"
+    elif len(rest) < needed[command]:
+        usage = "<file> <line> <col>" if needed[command] == 3 else "<file>"
+        error = f"usage: lsp_client.py <root> {command} {usage}"
+    elif needed[command] == 3 and not (rest[1].isdecimal() and rest[2].isdecimal()):
+        error = f"<line> and <col> must be non-negative integers, got {rest[1]!r} {rest[2]!r}"
+    elif needed[command] and not (Path(root) / rest[0]).is_file():
+        error = f"no such file: {Path(root) / rest[0]}"
+    if error:
+        print(error, file=sys.stderr)
+        return 2
+
     def pos_args() -> tuple[str, int, int]:
         file, line, col = rest[0], int(rest[1]), int(rest[2])
         return file, line, col
@@ -799,9 +827,6 @@ def main(argv: list[str]) -> int:
             _print_json([loc.as_dict() for loc in client.references(file, line, col)])
         elif command == "hover":
             _print_json({"hover": client.hover(file, line, col)})
-        else:
-            print(f"unknown command: {command}", file=sys.stderr)
-            return 2
     return 0
 
 

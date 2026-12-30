@@ -92,7 +92,7 @@ def extract_html(text: str) -> list[tuple[str, str]]:
     for m in re.finditer(r"<h([1-6])[^>]*>(.*?)</h\1>", text, re.S | re.I):
         slots.append((f"h{m.group(1)}", strip_tags(m.group(2))))
     paras = [strip_tags(m.group(1)) for m in
-             re.finditer(r"<p[^>]*>(.*?)</p>", text, re.S | re.I)]
+             re.finditer(r"<p\b[^>]*>(.*?)</p>", text, re.S | re.I)]
     slots += _prose_slots([p for p in paras if p])
     return slots
 
@@ -109,7 +109,7 @@ def extract_markdown(text: str) -> list[tuple[str, str]]:
         text = text[fm.end():]
     fenced = False
     for line in text.splitlines():
-        if line.startswith("```"):
+        if line.startswith(("```", "~~~")):
             fenced = not fenced
             continue
         if fenced:
@@ -213,9 +213,9 @@ def call_gemini(prompt: str, key: str) -> str:
 def call_anthropic(prompt: str, key: str) -> str:
     req = urllib.request.Request(
         "https://api.anthropic.com/v1/messages",
-        # Sonnet 5.5 rejects a non-default temperature, and thinks adaptively, so
+        # Sonnet 5.6 rejects a non-default temperature, and thinks adaptively, so
         # max_tokens leaves room for thinking and the text blocks are joined below.
-        data=json.dumps({"model": "claude-sonnet-5-5", "max_tokens": 8000,
+        data=json.dumps({"model": "claude-sonnet-5-6", "max_tokens": 8000,
                          "messages": [{"role": "user", "content": prompt}]}).encode(),
         headers={"content-type": "application/json", "x-api-key": key,
                  "anthropic-version": "2023-06-01"})

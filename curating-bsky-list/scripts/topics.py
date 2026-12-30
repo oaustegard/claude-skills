@@ -106,7 +106,7 @@ def cluster_terms(atlas, k=8):
 
 
 def slug(s):
-    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    return re.sub(r"[\W_]+", "-", s.lower()).strip("-")
 
 
 def topic_specs(atlas, extra=()):

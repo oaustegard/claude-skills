@@ -2,7 +2,7 @@
 name: generating-patches
 description: Generates git patch files from codebase modifications for local application. Use when user mentions patch, diff, export changes, bring changes back, apply locally, or after editing uploaded codebases.
 metadata:
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Generating Patches
@@ -27,6 +27,7 @@ If working with an uploaded codebase that lacks git history, initialize and crea
 git init
 git add -A
 git commit -m "Baseline: original uploaded state"
+git tag baseline
 ```
 
 ## Generating the Patch
@@ -59,7 +60,7 @@ git format-patch --stdout -n 3 > /mnt/user-data/outputs/changes.patch
 **Binary files**: Git diff excludes binaries by default. Warn the user if binary files were modified:
 
 ```bash
-git diff --name-only --diff-filter=M | xargs file | grep -v "ASCII\|UTF-8\|empty"
+git diff -z --name-only --diff-filter=M | xargs -0 -r file --mime-encoding | grep "binary$"
 ```
 
 **Large patches**: For extensive changes, consider splitting by directory or file type:
@@ -123,7 +124,7 @@ echo "## Summary"
 git diff --stat
 echo ""
 echo "## Changes"
-git diff --name-only | while read f; do echo "- \`$f\`"; done
+git -c core.quotePath=false diff --name-only | while read -r f; do echo "- \`$f\`"; done
 ```
 
 Combine with a brief description of what was changed and why, suitable for GitHub PR body.

@@ -408,7 +408,7 @@ assets/
 ```markdown
 ## Creating Presentation
 
-1. Copy template: `cp /mnt/skills/user/my-skill/assets/template.pptx working.pptx`
+1. Copy template: `cp ${CLAUDE_SKILL_DIR}/assets/template.pptx working.pptx`
 2. Modify slides using python-pptx
 3. Save to outputs: `cp working.pptx /mnt/user-data/outputs/presentation.pptx`
 ```
@@ -420,7 +420,7 @@ assets/
 Add company logo from assets:
 ```python
 from PIL import Image
-logo = Image.open('/mnt/skills/user/my-skill/assets/company-logo.png')
+logo = Image.open('${CLAUDE_SKILL_DIR}/assets/company-logo.png')
 # ... use in output ...
 ```
 ```
@@ -431,7 +431,7 @@ logo = Image.open('/mnt/skills/user/my-skill/assets/company-logo.png')
 
 Test with sample data:
 ```bash
-python scripts/process.py /mnt/skills/user/my-skill/assets/sample-data.csv
+python scripts/process.py ${CLAUDE_SKILL_DIR}/assets/sample-data.csv
 ```
 
 Verify output before processing user data.
@@ -446,8 +446,9 @@ Verify output before processing user data.
 
 **Use portable paths:**
 ```python
-# Good: Relative to skill location
-skill_dir = '/mnt/skills/user/my-skill'
+# Good: relative to the script's own location (in SKILL.md, write ${CLAUDE_SKILL_DIR}/assets/logo.png)
+from pathlib import Path
+skill_dir = Path(__file__).resolve().parent.parent   # scripts/ -> skill folder
 logo_path = f'{skill_dir}/assets/logo.png'
 
 # Bad: Hardcoded absolute paths

@@ -11,10 +11,12 @@ description: >-
   4-60x less wall-clock, so those tiers survive below without being a
   default.
 metadata:
-  version: 2.5.0
+  version: 2.5.3
 ---
 
 # Searching Codebases
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Find code in any codebase by pattern or concept. One entry point, two
 search strategies, automatic routing.
@@ -50,7 +52,7 @@ fetched; the language grammars ship bundled.
 ## Primary Command
 
 ```bash
-SKILL_DIR=/mnt/skills/user/searching-codebases
+SKILL_DIR=${CLAUDE_SKILL_DIR}
 
 python3 $SKILL_DIR/scripts/search.py SOURCE "query1" ["query2" ...] [OPTIONS]
 ```
@@ -106,7 +108,7 @@ symbol name and is mutually exclusive with the other two and with text queries.
   queries via pyright (see Binding-resolved mode above)
 - `--expand`: Return full function bodies via tree-sitting AST context
 - `--benchmark`: Compare indexed regex vs brute-force ripgrep
-- `--branch NAME`: Git branch for GitHub URLs (default: main)
+- `--branch NAME`: Git branch for GitHub URLs (default: the URL's `/tree/` ref, else main)
 - `--skip DIRS`: Comma-separated directories to skip
 - `--json`: Machine-readable output
 - `-v`: Show index stats and query routing decisions

@@ -2,7 +2,7 @@
 name: invoking-antigravity
 description: Install and drive Google's Antigravity CLI (`agy`) as a non-interactive sub-agent. Use when orchestrating agy, running Antigravity agents from a script or sandbox, delegating a task to Google's agent harness, or wanting a Gemini-backed peer agent alongside Claude.
 metadata:
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Invoking Antigravity

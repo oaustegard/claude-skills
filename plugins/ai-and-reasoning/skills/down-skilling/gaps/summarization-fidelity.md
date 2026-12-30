@@ -1,34 +1,18 @@
-# Summarization Fidelity
+# Limits Dropped From Summaries
 
-**Opus**: Produces summaries that accurately reflect source material.
-Naturally distinguishes between main claims and supporting detail.
-Maintains appropriate level of abstraction.
+**What Haiku 5.5 does**: It keeps the main result and the main caveat, and drops the second one. It
+summarised a workplace study and a churn report, each with two limits on its claim. In 16 of 16 runs it
+invented no number and kept the first limit (new equipment at the same sites, an unchecked software bug).
+The second one (the sites chose for themselves, the people who answered may differ) survived in 9 of 16.
 
-**Haiku**: Summaries may:
-- Overweight content from the beginning/end of the source (position bias)
-- Lose nuance (turn hedged claims into definitive statements)
-- Miss the central thesis while including peripheral details
-- Add interpretive framing not present in the source
-
-**Mitigation**: Constrain the summarization process.
+**What to write**: That limits stay. With this line, the second limit survived in 16 of 16.
 
 ```
-Step 1: Identify the single main claim or thesis of the text.
-        Write it in one sentence.
-Step 2: Identify 3 supporting points. Write each in one sentence.
-Step 3: Combine into a coherent paragraph of 60-80 words.
-
-Rules:
-- The main claim MUST appear in the first sentence of your summary.
-- Do not add interpretation or analysis.
-- Do not introduce information not in the source.
-- If the source hedges a claim ("may", "suggests", "could"),
-  preserve the hedging in your summary.
+Keep every hedge and limitation the source states about its main claim, including any other cause it could not rule out.
 ```
 
-For longer documents, fight position bias:
-```
-Divide the text into thirds (beginning, middle, end).
-Extract one key point from each third.
-Your summary must include content from all three sections.
-```
+- The room comes from somewhere: with the line, summaries of the study more often left out the survey
+  figures. If certain numbers matter, name them too.
+- When the source has one caveat per item, no rule is needed. In a report of twelve short sections, six of
+  them uncertain, every line kept its caveat with and without a rule (16 of 16 runs).
+- Use `medium` effort for a length limit: see [output-calibration](output-calibration.md).

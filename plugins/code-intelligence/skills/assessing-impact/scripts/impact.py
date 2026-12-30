@@ -41,16 +41,31 @@ DOC_EXTS = {'.md', '.rst', '.txt', '.adoc'}
 
 # Test path heuristics — these refs matter for "what tests exercise this?"
 TEST_PATH_PATTERNS = re.compile(r'(^|/)(tests?|__tests__|spec|specs)(/|$)', re.IGNORECASE)
-TEST_FILE_PATTERN = re.compile(r'(^|/)(test_|_test\.|\.test\.|\.spec\.)', re.IGNORECASE)
+TEST_FILE_PATTERN = re.compile(r'(^|/)test_|(_test|\.test|\.spec)\.[^/]*$', re.IGNORECASE)
+
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
 
 
 def _find_treesit_engine() -> Path | None:
-    """Locate tree-sitting engine across known skill directories."""
+    """Locate tree-sitting engine: a sibling checkout first, then wherever the skill is installed."""
     candidates = [
         Path(__file__).resolve().parent.parent.parent / 'tree-sitting' / 'scripts',
-        Path('/mnt/skills/user/tree-sitting/scripts'),
-        Path('/mnt/skills/public/tree-sitting/scripts'),
     ]
+    installed = find_skill('tree-sitting')
+    if installed is not None:
+        candidates.append(installed / 'scripts')
     for p in candidates:
         if (p / 'engine.py').exists():
             return p
@@ -61,7 +76,8 @@ def setup_engine():
     """Import tree-sitting engine. Exits on failure."""
     engine_path = _find_treesit_engine()
     if engine_path is None:
-        print("ERROR: tree-sitting skill not found. Install it first.", file=sys.stderr)
+        print("ERROR: tree-sitting skill not found (it ships in the code-intelligence plugin). "
+              "Install it first.", file=sys.stderr)
         sys.exit(2)
     sys.path.insert(0, str(engine_path))
     try:
@@ -447,4 +463,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader (e.g. `head`) closed the pipe; keep the exit flush quiet too.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())

@@ -65,6 +65,8 @@ def chunk_transcript(path):
             r = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if not isinstance(r, dict):
+            continue
         t, c = r.get("type"), (r.get("message") or {}).get("content")
         if t == "user":
             blocks = [{"type": "text", "text": c}] if isinstance(c, str) else (c or [])

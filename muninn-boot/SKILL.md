@@ -1,7 +1,7 @@
 ---
 name: muninn-boot
 metadata:
-  version: 2.0.1
+  version: 2.0.2
   source: https://github.com/oaustegard/muninn-utilities/tree/main/muninn-boot
 description: 'Puts oaustegard/muninn-utilities on the container Python path — runs scripts/boot.sh, which shallow-clones the repo (codeload tarball as fallback) and writes the .pth. The boot payload itself comes from the Muninn MCP connector: call its `boot` tool after this script. Trigger on the first message of any new Muninn conversation, or when the user says "boot up" / "boot" — unless the message contains "skip boot". Idempotent: a warm container exits in ~0s via a sentinel.'
 ---

@@ -1,5 +1,47 @@
 # mapping-documents - Changelog
 
+## [0.2.6] - 2026-12-25
+
+### Fixed
+
+- remaining reproduced bugs in the G-O skills, and composing-html --out
+
+## [0.2.5] - 2026-12-25
+
+### Fixed
+
+- muninn-boot, mapping-documents, mapping-webapp script bugs
+
+## [0.2.4] - 2026-12-22
+
+### Other
+
+- Six skills: define terms and correct unclear passages after a newcomer read
+
+## [0.2.3] - 2026-12-22
+
+### Other
+
+- Seven skills: use Sonnet 5.6; fix cache-read prices
+
+## [0.2.2] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [0.2.2] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (601 to 419 characters).
+
+## [0.2.1] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [0.2.0] - 2026-10-07
 
 ### Other

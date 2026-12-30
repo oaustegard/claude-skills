@@ -1,21 +1,13 @@
 ---
 name: bm25
-description: >-
-  Ranked content search over a text corpus you point it at, using BM25 (via
-  xhluca/bm25s). Corpus-agnostic: cloned repos, project knowledge stores,
-  uploaded files and archives, any local directory. In-memory BM25 index per
-  invocation, with a session-local disk cache for repeat runs against the
-  same corpus. Use for "rank these documents", "search this corpus", "which
-  files are most about X", "find content about Y", or any multi-word concept
-  query against a known body of text where grep would return everything or
-  nothing. Needs a corpus on disk. Not for searching stored memories or
-  prior-session decisions (remembering), not for a named symbol or a file's
-  structure (tree-sitting), and not for a literal string you could grep.
+description: "Ranked content search over a text corpus, using BM25 (via xhluca/bm25s): cloned repos, project knowledge stores, uploaded files and archives, any local directory. Use for 'rank these documents', 'search this corpus', 'which files are most about X', 'find content about Y', or any multi-word concept query where grep would return everything or nothing. Not for searching stored memories or prior-session decisions (remembering), not for a named symbol or a file's structure (tree-sitting), and not for a literal string you could grep."
 metadata:
-  version: 0.2.2
+  version: 0.2.6
 ---
 
 # bm25
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 Ranked content search over any text corpus. One CLI, in-memory BM25 index
 per process, with a session-local disk cache so repeat invocations against
@@ -32,7 +24,7 @@ Install is sub-second on a warm uv cache. That's the entire dependency.
 ## Usage
 
 ```bash
-BM25=/mnt/skills/user/bm25/scripts/bm25.py
+BM25=${CLAUDE_SKILL_DIR}/scripts/bm25.py
 
 # Local directory
 python3 $BM25 ./repo 'csrf middleware'

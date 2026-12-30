@@ -2,6 +2,54 @@
 
 All notable changes to the `orchestrating-chat-agents` skill (formerly `orchestrating-agents`) are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.3.2] - 2026-12-25
+
+### Fixed
+
+- remaining reproduced bugs in the G-O skills, and composing-html --out
+
+## [1.3.1] - 2026-12-25
+
+### Fixed
+
+- orchestrating-chat-agents, orchestrating-skills, marking-up-pages script bugs
+
+## [1.3.0] - 2026-12-22
+
+### Other
+
+- orchestrating-chat-agents 1.3.0: default to Sonnet 5.6
+
+## [1.2.0] - 2026-12-22
+
+### Other
+
+- orchestrating-chat-agents 1.2.0: add Opus 5.6 and Sonnet 5.6
+
+## [1.1.4] - 2026-12-22
+
+### Other
+
+- Remove Haiku 4.5 from nine skills
+
+## [1.1.3] - 2026-12-20
+
+### Other
+
+- Trim 36 more skill descriptions to their trigger phrases (tranche 2)
+
+## [1.1.3] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (510 to 422 characters).
+
+## [1.1.2] - 2026-12-15
+
+### Fixed
+
+- make plugin-installed skills find their own and each other's files
+
 ## [1.1.1] - 2026-11-20
 
 ### Other

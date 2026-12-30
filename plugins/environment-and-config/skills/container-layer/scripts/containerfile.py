@@ -75,6 +75,7 @@ class BuildResult:
     content_hash: str
     errors: list[str] = field(default_factory=list)
     env_vars: dict[str, str] = field(default_factory=dict)
+    cache_failed: bool = False
 
 
 def parse_containerfile(path: str) -> list[Instruction]:
@@ -160,8 +161,17 @@ def github_head_sha(repo: str, ref: str = "main", token: str = "") -> str:
         return ""
 
 
-def snapshot_baseline(paths: list[str]) -> dict[str, set[str]]:
-    """Capture the set of files currently in each path (for diffing later)."""
+def _signature(path: str) -> tuple[int, int] | None:
+    """Change marker for a file; ctime moves even if an installer keeps mtime."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    return (st.st_ctime_ns, st.st_size)
+
+
+def snapshot_baseline(paths: list[str]) -> dict[str, set[tuple]]:
+    """Capture the files currently in each path (for diffing later)."""
     baseline = {}
     for p in paths:
         p = os.path.normpath(p)
@@ -169,16 +179,17 @@ def snapshot_baseline(paths: list[str]) -> dict[str, set[str]]:
             files = set()
             for root, dirs, fnames in os.walk(p):
                 for f in fnames:
-                    files.add(os.path.join(root, f))
+                    full = os.path.join(root, f)
+                    files.add((full, _signature(full)))
             baseline[p] = files
         elif os.path.isfile(p):
-            baseline[p] = {p}
+            baseline[p] = {(p, _signature(p))}
         else:
             baseline[p] = set()
     return baseline
 
 
-def diff_paths(baseline: dict[str, set[str]], paths: list[str]) -> list[str]:
+def diff_paths(baseline: dict[str, set[tuple]], paths: list[str]) -> list[str]:
     """
     Given a baseline snapshot and current paths, return a list of
     new/modified files to include in the layer tarball.
@@ -197,12 +208,13 @@ def diff_paths(baseline: dict[str, set[str]], paths: list[str]) -> list[str]:
             current = set()
             for root, dirs, fnames in os.walk(p):
                 for f in fnames:
-                    current.add(os.path.join(root, f))
-            added = current - baseline[p]
+                    full = os.path.join(root, f)
+                    current.add((full, _signature(full)))
+            added = {f for f, _ in current - baseline[p]}
             if added:
                 new_files.extend(sorted(added))
         elif os.path.isfile(p):
-            if p not in baseline[p]:
+            if (p, _signature(p)) not in baseline[p]:
                 new_files.append(p)
     
     return new_files
@@ -214,10 +226,11 @@ class ContainerfileExecutor:
     def __init__(self, gh_token: str | None = None):
         self.snapshot_paths: list[str] = []
         self.env: dict[str, str] = dict(os.environ)
+        self._start_env = dict(os.environ)  # ENV also writes os.environ
         self.workdir: str = "/home/claude"
         self.gh_token = gh_token or os.environ.get("GH_TOKEN", "")
         self.errors: list[str] = []
-        self._baseline: dict[str, set[str]] = {}
+        self._baseline: dict[str, set[tuple]] = {}
     
     def execute(self, instructions: list[Instruction]) -> BuildResult:
         """Execute all instructions, return result with snapshot paths."""
@@ -243,7 +256,7 @@ class ContainerfileExecutor:
                     snapshot_paths=self._dedup_paths(),
                     content_hash=file_hash,
                     errors=self.errors,
-                    env_vars={k: v for k, v in self.env.items() if k not in os.environ or os.environ[k] != v},
+                    env_vars={k: v for k, v in self.env.items() if self._start_env.get(k) != v},
                 )
         
         return BuildResult(
@@ -251,18 +264,28 @@ class ContainerfileExecutor:
             snapshot_paths=self._dedup_paths(),
             content_hash=file_hash,
             errors=self.errors,
-            env_vars={k: v for k, v in self.env.items() if k not in os.environ or os.environ[k] != v},
+            env_vars={k: v for k, v in self.env.items() if self._start_env.get(k) != v},
         )
     
     def _exec_env(self, inst: Instruction):
         """ENV KEY=value or ENV KEY value"""
         if '=' in inst.args:
             key, _, value = inst.args.partition('=')
+            literal = value.startswith("'")
             value = value.strip('"').strip("'")
         else:
             parts = inst.args.split(None, 1)
             key = parts[0]
             value = parts[1] if len(parts) > 1 else ""
+            literal = False
+        
+        # $VAR and ${VAR} expand as in Docker; \$ and single quotes keep them.
+        if not literal:
+            value = re.sub(
+                r"\\\$|\$\{(\w+)\}|\$([A-Za-z_]\w*)",
+                lambda m: "$" if m.group(0) == "\\$" else self.env.get(m.group(1) or m.group(2), ""),
+                value,
+            )
         
         self.env[key.strip()] = value
         os.environ[key.strip()] = value
@@ -278,16 +301,17 @@ class ContainerfileExecutor:
         cmd = inst.args
         
         # Detect pip/uv installs to track snapshot paths
-        if re.search(r'\b(pip|uv pip)\s+install\b', cmd):
+        pip_install = r'\b((?:uv\s+pip|pip3?)\s+install)\b'
+        if re.search(pip_install, cmd):
             for p in PYTHON_INSTALL_PATHS:
                 if p not in self.snapshot_paths:
                     self.snapshot_paths.append(p)
             # Auto-add --break-system-packages if not present (externally managed envs)
             if '--break-system-packages' not in cmd:
-                cmd = cmd.replace('install', 'install --break-system-packages', 1)
+                cmd = re.sub(pip_install, r'\1 --break-system-packages', cmd)
         
         # Detect apt installs
-        if re.search(r'\bapt(-get)?\s+install\b', cmd):
+        if re.search(r'\bapt(-get)?(\s+-\S+)*\s+install\b', cmd):
             self.snapshot_paths.extend([
                 "/usr/lib",
                 "/usr/bin",
@@ -360,7 +384,7 @@ class ContainerfileExecutor:
         filename = url.rsplit('/', 1)[-1] or "download"
         dest_file = os.path.join(dest, filename)
         
-        cmd = f'curl -sL "{url}" -o "{dest_file}"'
+        cmd = f'curl -fsSL "{url}" -o "{dest_file}"'
         result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=120)
         
         if result.returncode != 0:
@@ -368,8 +392,11 @@ class ContainerfileExecutor:
         
         # Auto-extract tarballs
         if filename.endswith(('.tar.gz', '.tgz')):
-            subprocess.run(f'tar -xzf "{dest_file}" -C "{dest}" && rm -f "{dest_file}"',
-                          shell=True, capture_output=True, timeout=60)
+            extract = subprocess.run(
+                f'tar -xzf "{dest_file}" -C "{dest}" && rm -f "{dest_file}"',
+                shell=True, capture_output=True, text=True, timeout=60)
+            if extract.returncode != 0:
+                raise RuntimeError(f"Extracting {filename} failed: {extract.stderr.strip()}")
             print(f"    Fetched and extracted {filename} → {dest}")
         else:
             print(f"    Fetched {filename} → {dest}")
@@ -470,7 +497,7 @@ class ContainerLayer:
         
         if result.success and result.snapshot_paths:
             print(f"\nSnapshotting {len(result.snapshot_paths)} paths...")
-            layer_cache.build_and_push(
+            result.cache_failed = not layer_cache.build_and_push(
                 result.snapshot_paths, self.cache_repo, self.tag, self.gh_token
             )
         

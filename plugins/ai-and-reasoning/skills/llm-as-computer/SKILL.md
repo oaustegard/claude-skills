@@ -2,11 +2,13 @@
 name: llm-as-computer
 description: Execute programs on a compiled transformer stack machine where every instruction fetch and memory read is a parabolic attention head. Demonstrates that transformer attention + FF layers can implement a working computer. Use when user mentions "llm-as-computer", "lac", "stack machine", "compiled transformer", "percepta", "parabolic attention", "execute program", or asks to run/trace programs on the transformer executor.
 metadata:
-  version: 1.0.1
+  version: 1.0.4
   repo: oaustegard/llm-as-computer
 ---
 
 # LLM-as-Computer: Compiled Transformer Stack Machine
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 A working computer built from transformer primitives. Every instruction fetch and stack read
 is a parabolic attention head (dot-product → argmax → value extraction). The transformer's
@@ -21,7 +23,7 @@ covering WASM i32 semantics. 21M+ steps/second via the Mojo executor.
 ## Setup (once per session)
 
 ```bash
-cd /mnt/skills/user/llm-as-computer/src && bash setup.sh
+cd ${CLAUDE_SKILL_DIR}/src && bash setup.sh
 ```
 
 This installs Mojo (~20s) and compiles the executor binary (~6s). If Mojo is unavailable,
@@ -31,7 +33,7 @@ the skill falls back to a pure-Python executor (slower but functional).
 
 ```python
 import sys
-sys.path.insert(0, '/mnt/skills/user/llm-as-computer/src')
+sys.path.insert(0, '${CLAUDE_SKILL_DIR}/src')
 
 from programs import make_fibonacci, make_factorial, make_gcd, make_multiply
 from runner import run, setup
@@ -116,19 +118,15 @@ and heap without interference. Each attention head is a compiled `W_Q @ state �
 
 ## Updating from Repo
 
-To pull latest source from the repository:
+This downloads `executor.mojo`, the Mojo source of the executor, from the `oaustegard/llm-as-computer` repository and rebuilds the `percepta_exec` binary with `setup.sh`. It does not update the Python files in `src/`. The token is read from `/mnt/project/GitHub.env`. If the download fails, the current source and binary stay in place.
 
 ```bash
-cd /mnt/skills/user/llm-as-computer/src
+cd ${CLAUDE_SKILL_DIR}/src
 GH_TOKEN=$(grep GH_TOKEN /mnt/project/GitHub.env 2>/dev/null | cut -d= -f2)
-for f in executor.mojo; do
-  curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3.raw" \
-    "https://api.github.com/repos/oaustegard/llm-as-computer/contents/src/$f?ref=main" > $f
-done
-for f in isa_lite.py programs.py runner.py; do
-  curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3.raw" \
-    "https://api.github.com/repos/oaustegard/llm-as-computer/contents/skill/src/$f?ref=main" > $f
-done
-rm -f percepta_exec  # force recompile
-bash setup.sh
+curl -fsL -H "Authorization: token $GH_TOKEN" -H "Accept: application/vnd.github.v3.raw" \
+  -o executor.mojo.new \
+  "https://api.github.com/repos/oaustegard/llm-as-computer/contents/src/executor.mojo?ref=main" &&
+  mv executor.mojo.new executor.mojo &&
+  rm -f percepta_exec &&
+  bash setup.sh
 ```

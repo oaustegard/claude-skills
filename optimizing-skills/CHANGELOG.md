@@ -2,6 +2,42 @@
 
 All notable changes to the `optimizing-skills` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.4.2] - 2026-12-25
+
+### Fixed
+
+- hunting-failing-inputs and optimizing-skills script bugs
+
+## [0.4.1] - 2026-12-23
+
+### Other
+
+- optimizing-skills 0.4.1: credit the acumen paper (arXiv 2612.27552)
+
+## [0.4.1] - 2026-12-23
+
+### Added
+
+- Credit for the source of the rewrite loop added in 0.4.0: [acumen](https://arxiv.org/abs/2612.27552) (Badia-i-Mompel et al., 2026), and how the script differs from it.
+
+## [0.4.0] - 2026-12-23
+
+### Other
+
+- optimizing-skills 0.4.0: rewrite a skill from a model's failed attempts
+
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- **Rewrite from failed attempts**, with `scripts/skill_loop.py`: `run` tries a skill in fresh headless sessions and grades
+  each result, `edit` has a stronger model revise the skill from the practice attempts, and `report` prints the scores. Tested
+  in `oaustegard/experiments` (`downskill-agent-skill`).
+
+### Changed
+
+- The cap of about four edits does not apply to a round of the rewrite loop that found more separate failures.
+
 ## [0.3.0] - 2026-09-05
 
 ### Added

@@ -85,7 +85,7 @@ def extract_insights(profile_json_path):
                 
             insights['variable_summary']['numeric'].append(var_summary)
             
-        elif vtype == 'Text':
+        elif vtype in ('Text', 'Categorical', 'Boolean'):
             if n_missing == n_total:
                 continue
                 
@@ -147,13 +147,16 @@ def extract_insights(profile_json_path):
         })
     
     # Extract correlations (if available)
-    if correlations and 'pearson' in correlations:
-        pearson = correlations['pearson']
+    matrix = correlations.get('auto') or correlations.get('pearson')
+    if matrix:
+        # ydata 4.x writes a list of row dicts, rows ordered like their sorted keys
+        if isinstance(matrix, list):
+            matrix = dict(zip(sorted(matrix[0]), matrix))
         # Find high correlations
         high_corrs = []
         processed_pairs = set()
         
-        for var1, corr_dict in pearson.items():
+        for var1, corr_dict in matrix.items():
             if isinstance(corr_dict, dict):
                 for var2, corr_val in corr_dict.items():
                     if var1 != var2 and isinstance(corr_val, (int, float)):

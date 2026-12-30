@@ -1,11 +1,15 @@
 ---
 name: developing-preact
-description: Specialized Preact development skill for standards-based web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports. Also use when a Preact page needs accessible widgets: native elements first (dialog, popover, details, select, range), and ui-sdk's 55 Preact components where native falls short (combobox, menu, tabs, tree, toolbar, toast, date picker).
+description: "Builds standards-based Preact web applications with native-first architecture and minimal dependency footprint. Use when building Preact projects, particularly those involving data visualization, interactive applications, single-page apps with HTM syntax, Web Components integration, CSV/JSON data parsing, WebGL shader visualizations, or zero-build solutions with vendored ESM imports."
 metadata:
-  version: 1.4.0
+  version: 1.5.0
 ---
 
 # Preact Developer
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
+
+Run the scripts from the page's folder: `vendor.sh` writes `./vendor/` there. Serve the page over HTTP (`python3 -m http.server`); module imports fail from `file://`.
 
 ## Overview
 
@@ -40,12 +44,12 @@ Follow this decision tree to determine the optimal architecture:
 
 **Architecture**:
 - HTM syntax with import maps
-- Vendored ESM dependencies (fetched from npm registry via `scripts/vendor.sh`)
+- Vendored ESM dependencies (fetched from npm registry via `vendor.sh`)
 - Tailwind CSS via CLI (purged, minified)
 - Single HTML file or minimal file structure
 - No build process
 
-**Start with**: Run `bash scripts/vendor.sh` to fetch dependencies, then use `assets/boilerplate.html` as the foundation
+**Start with**: Run `bash ${CLAUDE_SKILL_DIR}/scripts/vendor.sh` to fetch dependencies, then use `assets/boilerplate.html` as the foundation
 
 ### 2. Small-to-Medium Application (No Build Tooling)
 
@@ -81,7 +85,7 @@ Follow this decision tree to determine the optimal architecture:
 
 ### Import Map Configuration
 
-Always use this exact import map structure for standalone examples. Dependencies are vendored locally via `scripts/vendor.sh` (fetched from `registry.npmjs.org`):
+Use this exact import map for pages without a build step. Dependencies are vendored locally via `vendor.sh` (fetched from `registry.npmjs.org`):
 
 ```html
 <script type="importmap">
@@ -92,15 +96,15 @@ Always use this exact import map structure for standalone examples. Dependencies
       "@preact/signals-core": "./vendor/signals-core.mjs",
       "@preact/signals": "./vendor/signals.mjs",
       "htm": "./vendor/htm.module.js",
-      "htm/preact": "./vendor/htm.module.js"
+      "htm/preact": "./vendor/htm-preact.module.js"
     }
   }
 </script>
 ```
 
-**Critical — modular files, not standalone bundle**: Do NOT use `htm/preact/standalone.module.js`. The standalone bundle embeds its own Preact copy, which causes `@preact/signals` to get a different Preact instance (it imports `from 'preact'` as a bare specifier). Modular files + import map = one shared Preact instance for everything.
+**Do not use `htm/preact/standalone.module.js`**: it embeds its own Preact, so `@preact/signals` gets a second instance.
 
-**Why vendored, not CDN**: `esm.sh` is a pass-through to the entire npm registry — allowlisting it opens arbitrary code execution surface. `registry.npmjs.org` is already on the container egress allowlist and provides scoped, versioned tarballs.
+**Vendored, not CDN**: versions are pinned, the page loads nothing from third parties, and vendoring needs only `registry.npmjs.org`.
 
 ### Syntax Preference
 
@@ -211,18 +215,41 @@ native element covers the widget: combobox/autocomplete, menu and menubar,
 toolbar, tabs, tree, toast queue, a date picker richer than
 `<input type="date">`, and the rest of its 55 components.
 
-1. Vendor it: `./scripts/vendor.sh ./vendor --ui-sdk` (adds `preact/compat` and
+1. Vendor it: `bash ${CLAUDE_SKILL_DIR}/scripts/vendor.sh ./vendor --ui-sdk` (adds `preact/compat` and
    `vendor/ui-sdk/`; prints the import map).
 2. Find the component in `references/ui-sdk.md`: one entry per component with
    what it is for, its module (`ui-sdk/<name>.js`) and its parts.
 3. Before first use, read its Composition section:
-   `./scripts/ui_sdk_docs.sh <name> --section Composition`. Docs are React TSX;
+   `bash ${CLAUDE_SKILL_DIR}/scripts/ui_sdk_docs.sh <name> --section Composition`. Docs are React TSX;
    the same parts and props work in HTM.
 4. Style by state attributes (`[data-open]`, `[data-highlighted]`,
    `[data-selected]`) and start the page CSS with `@layer ui-sdk;`.
 
 Requires Preact 11 (`vendor.sh` pins 11.2.0). To see a component in action
 before using it: https://austegard.com/ai-tools/ui-sdk-preact/#<name>.
+
+### Design Check
+
+Run this on every page a person will see, once it renders and before delivering it:
+
+```bash
+node ${CLAUDE_SKILL_DIR}/scripts/design_check.cjs path/to/page
+```
+
+It opens the page at desktop and phone size, waits for the app to draw, and runs
+the rule engine of [Impeccable](https://impeccable.style) (Apache-2.0) on the result.
+
+- `FIX`: hard to read or use (contrast, tiny text, skipped heading levels, overflow). Fix it and run again.
+- `judge`: a matter of taste (gradient text, eyebrow labels, cream backgrounds, line length). Keep it if the
+  brief or the subject calls for it. The `declauding` skill's `references/design.md` says when each is earned.
+- `NOT CHECKED` (exit 2): not a pass. The page was blank, a module did not load (set `--root` to the site's
+  top folder), or a heavy 3D scene outlasted the engine.
+
+Check menus, dialogs and error states too: `--do "document.querySelector('.menu').click()"`. The page has no
+network during the check, so data from other sites is missing. Needs Linux and Playwright for Node.
+
+Do not use `npx impeccable detect` instead: it cannot see markup in HTM templates and reports a blank page as
+clean. `npx impeccable install` adds hooks and 24 commands to the project.
 
 ## Dependency Evaluation Framework
 
@@ -404,11 +431,11 @@ import { users, isAuthenticated } from './state.js';
 
 ### Assets
 
-- **`assets/boilerplate.html`**: Complete HTML template with import maps, Tailwind CSS, and basic Preact app structure - use as starting point for all standalone examples
+- **`assets/boilerplate.html`**: Complete HTML template with import maps, Tailwind CSS, and basic Preact app structure - use as starting point for pages without a build step
 
 - **`assets/component-patterns.md`**: Reusable component implementations for data grids, file uploads, search, modals, tabs, toast notifications, and CSV parsing
 
-- **`assets/ui-sdk.tar.gz`**: ui-sdk 0.1.0-beta.10, accessible components built for Preact 11. Install it with `scripts/vendor.sh ./vendor --ui-sdk`, which unpacks it to `./vendor/ui-sdk/` and prints the import map for the page; setup is in the Accessible Components (ui-sdk) section above
+- **`assets/ui-sdk.tar.gz`**: ui-sdk 0.1.0-beta.10, accessible components built for Preact 11. Install it with `bash ${CLAUDE_SKILL_DIR}/scripts/vendor.sh ./vendor --ui-sdk`, which unpacks it to `./vendor/ui-sdk/` and prints the import map for the page; setup is in the Accessible Components (ui-sdk) section above
 
 ## Examples
 
@@ -418,7 +445,7 @@ import { users, isAuthenticated } from './state.js';
 <!DOCTYPE html>
 <html>
 <head>
-  <!-- Run: bash scripts/vendor.sh -->
+  <!-- Run vendor.sh first -->
   <script type="importmap">
     {
       "imports": {
@@ -427,7 +454,7 @@ import { users, isAuthenticated } from './state.js';
         "@preact/signals-core": "./vendor/signals-core.mjs",
         "@preact/signals": "./vendor/signals.mjs",
         "htm": "./vendor/htm.module.js",
-        "htm/preact": "./vendor/htm.module.js"
+        "htm/preact": "./vendor/htm-preact.module.js"
       }
     }
   </script>
@@ -487,6 +514,7 @@ Before delivering code, verify:
 - [ ] Code is in artifact format for iterative editing
 - [ ] Comments explain non-obvious patterns
 - [ ] No unnecessary dependencies included
+- [ ] `design_check.cjs` ran and has no `FIX` lines
 
 ## Container Testing
 
@@ -496,7 +524,7 @@ Test Preact apps locally in Claude.ai containers using Playwright. This workflow
 
 ```bash
 # 1. Vendor JS dependencies
-bash scripts/vendor.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/vendor.sh
 
 # 2. Generate Tailwind CSS (if using Tailwind)
 npm install tailwindcss@3 --save-dev
@@ -549,7 +577,7 @@ PYEOF
 
 For immediate implementation:
 
-1. Run `bash scripts/vendor.sh` to fetch vendored dependencies
+1. Run `bash ${CLAUDE_SKILL_DIR}/scripts/vendor.sh` to fetch vendored dependencies
 2. (Optional) Generate Tailwind CSS: `npm install tailwindcss@3 --save-dev && npx tailwindcss -o vendor/tailwind.css --content "*.html" --minify`
 3. Copy `assets/boilerplate.html` as the starting point
 4. Read `references/preact-v10-guide.md` for API details

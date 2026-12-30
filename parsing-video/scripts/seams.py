@@ -42,6 +42,12 @@ def _frame(path, t, out):
     return Path(out).exists()
 
 
+def _last_frame(path, out):
+    """Decode the whole clip, overwriting `out` so the final frame remains."""
+    subprocess.run(["ffmpeg", "-y", "-i", str(path), "-update", "1", str(out)],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def _label(img, text):
     d = ImageDraw.Draw(img)
     try:
@@ -60,7 +66,8 @@ def build(clips, out="seams.png", tile_w=480):
         d = _dur(c)
         fin = tmp / f"{i}_in.png"; fout = tmp / f"{i}_out.png"
         _frame(c, 0.1, fin)
-        _frame(c, max(d - 0.15, 0.1), fout)
+        if not _frame(c, max(d - 0.15, 0.1), fout):
+            _last_frame(c, fout)  # the container can outlast its video stream
         tiles.append((f"clip{i+1} OUT", fout, f"clip{i+2} IN"))
     rows = []
     for k in range(len(clips) - 1):

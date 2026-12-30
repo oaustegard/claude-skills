@@ -23,13 +23,35 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-# --- Skill paths (stable in container) ---
+# --- Skill paths ---
 _SKILL_ROOT = Path(__file__).resolve().parent.parent  # image-to-svg/
-_SKILLS_DIR = _SKILL_ROOT.parent                       # /mnt/skills/user/
 
-sys.path.insert(0, str(_SKILLS_DIR / "flowing" / "scripts"))
 
-from flowing import Flow, task
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+# flowing: next to this skill first, then plugin installs, then side-load mounts.
+_flowing_dir = find_skill("flowing")
+if _flowing_dir is not None:
+    sys.path.insert(0, str(_flowing_dir / "scripts"))
+try:
+    from flowing import Flow, task
+except ImportError as _e:
+    raise ImportError(
+        "image-to-svg requires the flowing skill (it ships in the "
+        "environment-and-config plugin)"
+    ) from _e
 
 # --- Mode presets ---
 MODES = {
@@ -131,6 +153,9 @@ def configure(source_path, mode="painting", svg_width=1000, palette=None, bg_col
         if palette not in PALETTES:
             raise ValueError(f"Unknown palette '{palette}'. Choose from: {list(PALETTES.keys())}")
         palette = PALETTES[palette]
+    if cv2.imread(str(source_path)) is None:
+        raise FileNotFoundError(f"Cannot read: {source_path}")
+    _cfg.clear()  # a previous call's overrides must not carry over
     _cfg.update({
         "source_path": str(source_path), "svg_width": svg_width,
         "palette": palette, "bg_color": bg_color, "smooth": smooth,
@@ -370,7 +395,7 @@ def quantize(preprocess):
     blurred, h, w = preprocess["blurred"], preprocess["h"], preprocess["w"]
     K = _cfg["K"]
 
-    small = cv2.resize(blurred, (600, int(600 * h / w)))
+    small = cv2.resize(blurred, (600, max(1, int(600 * h / w))))
     pixels = small.reshape(-1, 3).astype(np.float32)
     from sklearn.cluster import MiniBatchKMeans
     mbk = MiniBatchKMeans(n_clusters=K, batch_size=4096, max_iter=30,
@@ -985,11 +1010,11 @@ def image_to_svg_batch(source_path, variants, svg_width=1000):
     from collections import defaultdict
     groups = defaultdict(list)
     for cfg in resolved:
-        groups[cfg["K"]].append(cfg)
+        groups[(cfg["K"], cfg["smooth"], str(cfg["bg_clusters"]))].append(cfg)
 
     results = {}
 
-    for K, group_variants in groups.items():
+    for (K, *_), group_variants in groups.items():
         tg = time.time()
         # Use loosest dark-shape gating for shared extraction
         # (most permissive = smallest thresholds = keeps all plausible shapes)

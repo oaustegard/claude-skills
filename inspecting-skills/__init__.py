@@ -5,7 +5,7 @@ Solves the dash-underscore naming mismatch between skill directories
 (e.g., browsing-bluesky) and Python imports (e.g., browsing_bluesky).
 
 Quick Start:
-    from inspecting_skills import setup_skill_path, skill_import
+    from scripts import setup_skill_path, skill_import
 
     # Enable transparent imports
     setup_skill_path("/home/user/claude-skills")

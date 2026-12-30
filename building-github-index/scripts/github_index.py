@@ -148,11 +148,14 @@ def extract_code_symbols(content: str, lang: str) -> dict:
         return {}
     try:
         parser = get_parser(lang_map[lang])
-        tree = parser.parse(content.encode())
+        source = content.encode()
+        tree = parser.parse(source)
         symbols = []
         def get_text(node):
-            return content[node.start_byte:node.end_byte]
+            return source[node.start_byte:node.end_byte].decode(errors='replace')
         for node in tree.root_node.children:
+            if node.type == 'decorated_definition':
+                node = node.child_by_field_name('definition')
             if node.type in ('function_definition', 'class_definition'):
                 name_node = node.child_by_field_name('name')
                 if name_node:
@@ -193,7 +196,7 @@ def description_from_path(path: str) -> str:
     stem = Path(path).stem
     if stem.lower() in ('index', 'readme'):
         parent = Path(path).parent.name
-        return parent.replace('_', ' ').replace('-', ' ').title() if parent != '.' else stem
+        return parent.replace('_', ' ').replace('-', ' ').title() if parent else stem
     return stem.replace('_', ' ').replace('-', ' ')
 
 def process_repo(owner: str, repo: str, token: str | None = None,

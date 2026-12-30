@@ -6,6 +6,7 @@ bpm is optional and only needed to convert to seconds.
 """
 
 import json
+import math
 
 import music21 as m21
 
@@ -92,7 +93,10 @@ def score_from_events(d, layers=None, key=None, grid=16, title=None):
             0,
             m21.clef.BassClef() if mids[len(mids) // 2] < 57 else m21.clef.TrebleClef(),
         )
-        part.insert(0, m21.meter.TimeSignature(f"{beats}/4"))
+        num, den = beats, 4
+        while num != int(num):  # 3/8 is 1.5 quarter beats, 7/8 is 3.5
+            num, den = num * 2, den * 2
+        part.insert(0, m21.meter.TimeSignature(f"{int(num)}/{den}"))
         if key is not None:
             part.insert(0, m21.key.KeySignature(key.sharps))
         for el in c.notesAndRests:
@@ -105,7 +109,7 @@ def score_from_events(d, layers=None, key=None, grid=16, title=None):
                 n.tie = el.tie
                 el = n
             part.insert(off, el)
-        total = d.get("cycles", 0) * beats
+        total = math.ceil(d.get("cycles", 0) - 1e-6) * beats  # whole bars
         if total > part.highestTime:
             r = m21.note.Rest(quarterLength=total - part.highestTime)
             part.insert(part.highestTime, r)

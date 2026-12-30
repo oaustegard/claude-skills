@@ -10,7 +10,7 @@ See `SKILL.md` for the full reference.
 ```bash
 uv pip install --system --break-system-packages bm25s
 
-BM25=/mnt/skills/user/bm25/scripts/bm25.py
+BM25=${CLAUDE_SKILL_DIR}/scripts/bm25.py
 
 python3 $BM25 ./repo 'csrf middleware'
 python3 $BM25 'github.com/django/django' 'atomic transaction'

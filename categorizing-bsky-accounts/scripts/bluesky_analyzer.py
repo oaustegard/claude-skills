@@ -14,10 +14,12 @@ import os
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 import requests
 
 API_BASE = "https://public.api.bsky.app/xrpc"
+VENV_PYTHON = "/home/claude/yake-venv/bin/python"
 
 # ============================================================================
 # API Functions
@@ -109,6 +111,8 @@ def extract_text_from_posts(posts: list[dict]) -> str:
     """Extract and concatenate text content from posts."""
     texts = []
     for item in posts:
+        if str(item.get("reason", {}).get("$type", "")).endswith("reasonRepost"):
+            continue  # someone else's words
         post = item.get("post", {})
         record = post.get("record", {})
         text = record.get("text", "")
@@ -120,8 +124,22 @@ def extract_text_from_posts(posts: list[dict]) -> str:
 # Keyword Extraction
 # ============================================================================
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def extract_keywords(text: str, top_n: int = 10, language: str = "en") -> list[str]:
-    """Extract keywords using extracting-keywords skill's YAKE venv.
+    """Extract keywords with YAKE (the extracting-keywords venv, else this interpreter).
 
     Args:
         text: Text to extract keywords from
@@ -135,15 +153,16 @@ def extract_keywords(text: str, top_n: int = 10, language: str = "en") -> list[s
         return []
 
     try:
-        # Path to extracting-keywords venv and assets
-        venv_python = "/home/claude/yake-venv/bin/python"
+        python = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
 
         # Try multiple possible paths for extracting-keywords assets
         possible_paths = [
-            "/mnt/skills/user/extracting-keywords/assets",
             "/home/user/claude-skills/extracting-keywords/assets",
             os.path.join(os.path.dirname(__file__), "..", "..", "extracting-keywords", "assets")
         ]
+        located = find_skill("extracting-keywords")
+        if located:
+            possible_paths.append(str(located / "assets"))
 
         assets_path = None
         for path in possible_paths:
@@ -152,7 +171,10 @@ def extract_keywords(text: str, top_n: int = 10, language: str = "en") -> list[s
                 break
 
         if not assets_path:
-            raise FileNotFoundError("Cannot find extracting-keywords assets directory")
+            raise FileNotFoundError(
+                "Cannot find extracting-keywords assets directory: the extracting-keywords skill "
+                "is not installed (it ships in the data-and-visualization plugin)"
+            )
 
         stopwords_path = {
             "ai": os.path.join(assets_path, "stopwords_ai.txt"),
@@ -188,9 +210,9 @@ for kw, score in keywords:
     print(kw)
 """
 
-        # Execute via extracting-keywords venv
+        # Run YAKE
         result = subprocess.run(
-            [venv_python, "-c", extraction_script],
+            [python, "-c", extraction_script],
             capture_output=True,
             text=True,
             timeout=30
@@ -203,7 +225,11 @@ for kw, score in keywords:
             keywords = [line.strip() for line in result.stdout.strip().split('\n') if line.strip()]
             return keywords
         else:
-            print(f"Keyword extraction error: {result.stderr}", file=sys.stderr)
+            if "No module named 'yake'" in result.stderr:
+                print(f"Keywords skipped: yake is not installed for {python} (pip install yake, "
+                      "or set up the extracting-keywords venv)", file=sys.stderr)
+            else:
+                print(f"Keyword extraction error: {result.stderr}", file=sys.stderr)
             return []
 
     except Exception as e:
@@ -240,7 +266,7 @@ def analyze_account(handle: str, display_name: str, description: str,
         "display_name": display_name,
         "bio": description or "(no bio)",
         "keywords": keywords,
-        "post_count": len(posts)
+        "post_count": sum(1 for p in posts if not str(p.get("reason", {}).get("$type", "")).endswith("reasonRepost"))
     }
 
 # ============================================================================
@@ -278,6 +304,29 @@ def get_accounts_from_file(file_path: str) -> list[dict]:
     except Exception as e:
         print(f"Error reading file: {e}", file=sys.stderr)
 
+    return accounts
+
+def add_profiles(accounts: list[dict]) -> list[dict]:
+    """Fill in display name and bio for accounts given only by handle."""
+    def fetch(batch):
+        try:
+            resp = requests.get(f"{API_BASE}/app.bsky.actor.getProfiles",
+                                params={"actors": [a["handle"] for a in batch]}, timeout=10)
+            resp.raise_for_status()
+            return resp.json().get("profiles", [])
+        except requests.RequestException as e:
+            if len(batch) > 1:  # one malformed handle refuses the whole batch
+                return [p for a in batch for p in fetch([a])]
+            print(f"Error fetching profile {batch[0]['handle']}: {e}", file=sys.stderr)
+            return []
+
+    for i in range(0, len(accounts), 25):
+        batch = accounts[i:i + 25]
+        found = {key.lower(): p for p in fetch(batch) for key in (p.get("handle"), p.get("did")) if key}
+        for account in batch:
+            p = found.get(account["handle"].lower(), {})
+            account["displayName"] = p.get("displayName", "")
+            account["description"] = p.get("description", "")
     return accounts
 
 # ============================================================================
@@ -319,18 +368,18 @@ Examples:
     args.posts = min(args.posts, 100)
 
     # Parse exclude patterns
-    exclude_patterns = [p.strip() for p in args.exclude.split(',')] if args.exclude else []
+    exclude_patterns = [p.strip() for p in args.exclude.split(',') if p.strip()] if args.exclude else []
 
     # Get accounts based on input mode
     print("Fetching accounts...", file=sys.stderr)
-    if args.handles:
-        accounts = get_accounts_from_handles(args.handles)
+    if args.handles is not None:
+        accounts = add_profiles(get_accounts_from_handles(args.handles))
     elif args.following:
         accounts = get_all_following(args.following, max_limit=args.accounts)
     elif args.followers:
         accounts = get_all_followers(args.followers, max_limit=args.accounts)
     elif args.file:
-        accounts = get_accounts_from_file(args.file)
+        accounts = add_profiles(get_accounts_from_file(args.file))
 
     print(f"Found {len(accounts)} accounts\n", file=sys.stderr)
 

@@ -26,7 +26,7 @@ from dataclasses import dataclass
 try:
     from tree_sitter_language_pack import get_parser
 except ImportError:
-    print('missing dependency: pip install tree-sitter-language-pack', file=sys.stderr)
+    print('missing dependency: pip install "tree-sitter-language-pack<2"', file=sys.stderr)
     sys.exit(2)
 
 EXT = {'.py': 'python', '.js': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
@@ -81,9 +81,24 @@ def func_name(node, src: bytes, lang: str) -> str:
     return '<anon>'
 
 
+def compound_op(node, src: bytes) -> str:
+    """The operator of `x op= y`, without the `=`; '' for any other node."""
+    if node.type not in ('augmented_assignment', 'augmented_assignment_expression',
+                         'assignment_expression', 'assignment_statement'):
+        return ''
+    op = node.child_by_field_name('operator') or next(
+        (c for c in node.children if c.type == 'compound_assignment_operator'), None)
+    return text(op, src)[:-1] if op is not None else ''
+
+
 def classify(node, src: bytes, lang: str) -> tuple[str, str] | None:
     """Return (kind, on_fail) for a trap node, or None."""
     t = node.type
+    cop = compound_op(node, src)
+    if cop in ('/', '%') or (cop == '//' and lang == 'python'):
+        return 'divide', {'python': 'raises', 'go': 'raises', 'c': 'UB'}.get(lang, 'silent')
+    if cop in ('<<', '>>') and lang in ('c', 'wgsl'):
+        return 'shift', 'UB' if lang == 'c' else 'silent'
     if lang == 'python':
         if t == 'subscript':
             if any(c.type == 'slice' for c in node.children):
@@ -202,7 +217,8 @@ def main() -> None:
             bad = True
             continue
         try:
-            lines = open(path, encoding='utf-8', errors='replace').read().splitlines()
+            # split on newlines only, as tree-sitter counts rows
+            lines = open(path, encoding='utf-8', errors='replace').read().split('\n')
             traps = scan(path, lang, a.func)
         except OSError as e:
             print(f'{path}: {e}', file=sys.stderr)

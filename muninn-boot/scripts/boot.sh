@@ -35,9 +35,11 @@ fi
 # ── GitHub.env (transitional) ────────────────────────────────────────────────
 # The container presets GH_TOKEN=proxy-injected, a placeholder that is truthy
 # but useless to GitHub — sourcing must OVERWRITE it, never setdefault.
-set -a
-. "$PROJECT_DIR/GitHub.env" 2>/dev/null
-set +a
+if [ -f "$PROJECT_DIR/GitHub.env" ]; then
+  set -a
+  . "$PROJECT_DIR/GitHub.env"
+  set +a
+fi
 if [ "${GH_TOKEN:-}" = "proxy-injected" ]; then
   echo "note: GH_TOKEN is the container placeholder ($PROJECT_DIR/GitHub.env absent);" \
        "GitHub API calls from this container will 401. Memory tools are unaffected."

@@ -1,8 +1,8 @@
 ---
 name: marking-up-pages
-description: Let the user draw on a live web page in Chrome (circle, underline, arrow) and type a note per mark, then read back what each mark points at - element, selector, computed styles, React/Vue/Svelte component and source file - plus console errors and failed requests, and fix it. Uses Claude in Chrome. Use when the user wants to mark up, annotate, scrawl on or point at something on a page, says "let me show you", "look at my marks", "I circled it", or asks for visual feedback on a site or local dev server.
+description: "Lets the user draw on a live page in Chrome (circle, underline, arrow) with a note per mark, then reads back what each mark points at (element, selector, styles, component and source file) plus console errors, and fixes it. Uses Claude in Chrome. Use for 'let me show you', 'look at my marks', 'I circled it', annotating a page, or visual feedback on a site or dev server."
 metadata:
-  version: 0.2.0
+  version: 0.2.2
 ---
 
 # Marking up pages
@@ -16,7 +16,7 @@ Needs the Claude in Chrome tools (`javascript_tool`, `computer`, `tabs_context_m
 Use the user's tab (find it with `tabs_context_mcp`). Run the loader first; it is one line and costs nothing:
 
 ```js
-window.__scrawl ? (__scrawl.show(), __scrawl.status()) : (c => c && JSON.parse(c).version === '0.2.0' ? (0, eval)(JSON.parse(c).src) : 'NO_CACHE')(localStorage.getItem('page-scrawl:src'))
+window.__scrawl ? (__scrawl.show(), __scrawl.status()) : (c => c && JSON.parse(c).version === '0.2.1' ? (0, eval)(JSON.parse(c).src) : 'NO_CACHE')(localStorage.getItem('page-scrawl:src'))
 ```
 
 If it returns `NO_CACHE`, read `scripts/overlay.js` and pass the whole file as the `text` of `javascript_tool`. The overlay caches itself in that origin's `localStorage`, so after a reload the loader is enough. (Keep the version in the loader equal to `VERSION` in `overlay.js`.)

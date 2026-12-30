@@ -1,14 +1,15 @@
 ---
 name: atprotoing
-description: Read Bluesky/ATProto without depending on Bluesky's AppView — interactions on a user's posts, thread replies, any repo's records, network-wide backlinks across every lexicon, an account's handle and PDS history, which collections are active network-wide, and layer-by-layer outage diagnosis. Use when bsky.app or the AppView is down or slow, when a Bluesky read returns timeouts or 5xx, when asked who liked/replied/quoted/reposted something, when pulling live Bluesky context cheaply, when reading records straight from a PDS, when asked who references a record or account anywhere on the network, whether an account has changed handle or migrated servers, or which lexicons and non-Bluesky apps are active on atproto. Complements browsing-bluesky, which routes everything through the AppView and fails when it does.
+description: "Reads Bluesky/ATProto from each account's data server (PDS) and the Constellation backlink index, not Bluesky's AppView: likes, replies, quotes and reposts of a post, records straight from a PDS, network-wide backlinks, handle and PDS history, active lexicons, outage diagnosis. Use when bsky.app or the AppView is down, slow or erroring, or for 'who liked/replied/quoted this', 'who references this account'. browsing-bluesky covers AppView reads."
 metadata:
-  version: 0.3.0
+  version: 0.3.3
 ---
 
 # ATProtoing
 
-Reads the atmosphere from sources that stay up when Bluesky PLC's AppView does
-not. On 2026-08-16 the AppView timed out and Jetstream returned 503 while PDSes
+Reads the atmosphere from sources that stay up when Bluesky PLC's AppView (the
+server that assembles feeds and threads for bsky.app) does not. A PDS is the
+server that holds an account's records. On 2026-08-16 the AppView timed out and Jetstream returned 503 while PDSes
 and Constellation served every request — this skill is built around that split.
 
 ## Invoke

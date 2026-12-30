@@ -433,7 +433,13 @@ class Index:
             max_features=50000,
             token_pattern=r'(?u)\b[a-zA-Z_]\w{1,}\b',
         )
-        self.matrix = self.vectorizer.fit_transform([c.text for c in self.chunks])
+        texts = [c.text for c in self.chunks]
+        try:
+            self.matrix = self.vectorizer.fit_transform(texts)
+        except ValueError:
+            # Too few chunks for the document-frequency cut-offs
+            self.vectorizer.set_params(min_df=1, max_df=1.0)
+            self.matrix = self.vectorizer.fit_transform(texts)
         self.build_time_ms = (time.monotonic() - t0) * 1000
         return self
 
@@ -559,8 +565,8 @@ def main():
         idx = Index()
         idx.build(repo_path)
         stats = idx.stats()
-        print(f"Indexed {stats['chunks']} chunks from {stats['files']} files "
-              f"({stats['vocabulary']} features, {stats['build_ms']}ms)",
+        print(f"Indexed {stats['chunks']} chunks from {stats.get('files', 0)} files "
+              f"({stats.get('vocabulary', 0)} features, {stats.get('build_ms', 0)}ms)",
               file=sys.stderr)
 
         if grouped or rg:

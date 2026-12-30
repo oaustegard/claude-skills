@@ -2,7 +2,7 @@
 name: browsing-bluesky
 description: Browse Bluesky content via API and firehose - search posts, fetch user activity, sample trending topics, read feeds and lists, analyze and categorize accounts. Supports authenticated access for personalized feeds. Use for Bluesky research, user monitoring, trend analysis, feed reading, firehose sampling, account categorization.
 metadata:
-  version: 0.8.1
+  version: 0.8.6
 ---
 
 # Browsing Bluesky
@@ -155,7 +155,7 @@ Returns dict with keys:
 - **topWords**: `[[word, count], ...]` — top 50 words (count >= 3)
 - **topPhrases**: `[[bigram, count], ...]` — top 30 bigrams (count >= 2)
 - **topTrigrams**: `[[trigram, count], ...]` — top 20 trigrams (count >= 2)
-- **entities**: `[[entity, count], ...]` — top 25 handles/hashtags (count >= 2)
+- **entities**: `[[entity, count], ...]` — top 25 runs of capitalized words such as "New York" (capitalized phrases, count >= 2)
 - **samplePosts**: `[{text, altTexts, hasImages}, ...]` — first 50 matching posts
 
 ### Read Feeds and Lists
@@ -220,9 +220,8 @@ posts = get_user_posts("ayourtch.bsky.social", limit=40, transcribe="gemini-lite
 # reading (~8x lite):
 posts = get_user_posts(..., transcribe="gemini-flash")
 
-# Anthropic single-vendor option (note: empirically weaker prompt-following
-# than Gemini on dense transcription — Haiku tends to summarize rather
-# than transcribe):
+# Anthropic single-vendor option (claude-haiku-5-5), slower than gemini-lite
+# and about twice the cost per image:
 posts = get_user_posts(..., transcribe="haiku")
 
 # Interactive sessions where image is part of the active task and you want
@@ -251,13 +250,16 @@ not accuracy:
 | `gemini-lite` | gemini-3.5-flash-lite | ~2s | ~$0.0009 | 100% |
 | `gemini-flash` | gemini-4-hydrogen | ~6s | ~$0.007 | 100% |
 
-Anthropic, measured May 2026 on 3 real dense terminal screenshots, one run each.
-The aliases call `claude-haiku-5-5` and `claude-opus-5-5`, which have not been
-measured; the figures are for the models named here:
+Anthropic, on two different sets of dense screenshots, so the rows compare neither with each
+other nor with the Gemini rows on accuracy. `haiku` was measured 2026-12-22 on 3 synthetic screens
+of 34 to 38 lines, two runs each (`oaustegard/experiments` → `haiku55-skill-checks`). `opus`
+was measured in May 2026 on 3 real terminal screenshots, one run each, with Opus 4.7. The
+alias calls `claude-opus-5-5`, which has not been measured. The prompt asks for under 250
+words, and `haiku` went over that in four of six replies to keep the whole screen:
 
 | Alias | Measured on | Latency | $/image | Token recall |
 |---|---|---|---|---|
-| `haiku` | Haiku 4.5 | ~7s | ~$0.008 | 18% (summarizes) |
+| `haiku` | Haiku 5.5 | ~8–19s | ~$0.001–0.003 | 99–100% |
 | `opus` | Opus 4.7 | ~20s | ~$0.12 | 91% |
 
 `transcribe="gemini-3.5-flash"` also runs gemini-4-hydrogen: the 3.5 Flash model
@@ -316,7 +318,7 @@ Profile function returns: `handle`, `display_name`, `description`, `followers`, 
 
 ## Account Analysis
 
-Analyze accounts for categorization by topic. Fetches profile and posts, extracts keywords, and returns structured data for Claude to categorize.
+Analyze accounts for categorization by topic. Fetches profile and posts, extracts keywords, and returns structured data for Claude to categorize. The `categorizing-bsky-accounts` skill does the same from the command line.
 
 ### Analyze a User's Network
 
@@ -349,7 +351,7 @@ Stopwords parameter filters domain-specific noise:
 results = analyze_accounts(following="handle", stopwords="ai")
 ```
 
-**Requires**: `extracting-keywords` skill with YAKE venv for keyword extraction.
+**Requires**: YAKE, from the `extracting-keywords` venv or the current Python; without it `keywords` is empty and stderr says why. Reposts are not counted.
 
 ### Filtering Accounts
 

@@ -2,6 +2,30 @@
 
 All notable changes to the `listening-to-music` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.2.3] - 2026-12-25
+
+### Fixed
+
+- remaining reproduced bugs in the G-O skills, and composing-html --out
+
+## [0.2.2] - 2026-12-25
+
+### Fixed
+
+- listening-to-music and llm-as-computer script bugs
+
+## [0.2.1] - 2026-12-20
+
+### Other
+
+- Trim the eight longest skill descriptions to their trigger phrases (#808)
+
+## [0.2.1] - 2026-12-20
+
+### Changed
+
+- Description cut to its trigger phrases (routing check on 30 prompts: 30/30, was 28/30 with the long text).
+
 ## [0.2.0] - 2026-09-25
 
 ### Other

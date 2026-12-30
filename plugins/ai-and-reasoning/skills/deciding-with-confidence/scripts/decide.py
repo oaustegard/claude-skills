@@ -48,6 +48,7 @@ sample produced a usable distribution for some question.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -244,7 +245,7 @@ def transcript_text(spec) -> str:
     clip = lambda t: t if len(t) <= tool_chars else t[:tool_chars] + " [...]"
     turns: list[list[str]] = []
     calls: dict = {}
-    for line in find_transcript(spec).read_text(errors="ignore").splitlines():
+    for line in find_transcript(spec).read_text(errors="ignore").split("\n"):
         try:
             rec = json.loads(line)
         except ValueError:
@@ -698,20 +699,27 @@ def _request_of(item: dict) -> dict:
     return {key: item[key] for key in keys if key in item}
 
 
+def item_id(item: dict):
+    """The item's own id, or one derived from its content so that resume can tell unnamed items apart."""
+    if item.get("id") is not None:
+        return item["id"]
+    return "sha256:" + hashlib.sha256(json.dumps(item, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def batch(items: list[dict], k: int, transport, angles=None, out=None, done=frozenset()) -> list[dict]:
     """decide() over many requests in parallel: [{"id", "response"} or {"id", "error"}], in input order.
-    Items whose id is in `done` are skipped; each result is appended to the open file `out` as it lands."""
+    Items whose id (see item_id) is in `done` are skipped; each result is appended to the open file `out` as it lands."""
     def run(item):
         errors: list = []
         try:
             res = decide(_request_of(item), k=k, transport=transport, errors=errors, angles=angles)
         except DeciderError as e:
             res, errors = None, [str(e)]
-        return ({"id": item.get("id"), "response": res} if res is not None
-                else {"id": item.get("id"), "error": errors[0] if errors else "unparseable replies"})
+        return ({"id": item_id(item), "response": res} if res is not None
+                else {"id": item_id(item), "error": errors[0] if errors else "unparseable replies"})
 
     rows = []
-    todo = [it for it in items if it.get("id") not in done]
+    todo = [it for it in items if item_id(it) not in done]
     with ThreadPoolExecutor(max_workers=max(1, WORKERS // k)) as ex:
         for row in ex.map(run, todo):
             rows.append(row)
@@ -785,7 +793,7 @@ def _read(path: str):
 
 def _jsonl(path: str) -> list[dict]:
     base = Path(path).resolve().parent
-    items = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    items = [json.loads(line) for line in Path(path).read_text().split("\n") if line.strip()]
     for it in items:
         if it.get("input_file") and not Path(it["input_file"]).expanduser().is_absolute():
             it["input_file"] = str(base / it["input_file"])

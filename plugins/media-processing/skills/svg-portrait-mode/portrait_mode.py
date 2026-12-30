@@ -27,12 +27,31 @@ Usage:
 import os
 import sys
 import time
+from pathlib import Path
 
 import cv2
 import numpy as np
 
-# Pipeline imports
-sys.path.insert(0, '/mnt/skills/user/image-to-svg/scripts')
+
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
+# Pipeline imports: the image-to-svg skill, next to this one, in plugin
+# installs, or in the side-load mounts.
+_IMAGE_TO_SVG = find_skill("image-to-svg")
+if _IMAGE_TO_SVG is not None:
+    sys.path.insert(0, str(_IMAGE_TO_SVG / "scripts"))
 
 # Zone constants
 ZONE_BG = 0
@@ -76,6 +95,7 @@ def _ensure_models():
         'face_landmarker.task':
             'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task',
     }
+    os.makedirs('/home/claude', exist_ok=True)
     for fname, url in models.items():
         path = f'/home/claude/{fname}'
         if not os.path.exists(path):
@@ -94,7 +114,11 @@ def _get_face_landmarks(image_path):
     except ImportError:
         return None
 
-    _ensure_models()
+    try:
+        _ensure_models()
+    except OSError as e:
+        print(f"    MediaPipe model download failed: {e}")
+        return None
 
     img = cv2.imread(image_path)
     img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
@@ -130,7 +154,11 @@ def _get_face_bbox(image_path):
     except ImportError:
         return None
 
-    _ensure_models()
+    try:
+        _ensure_models()
+    except OSError as e:
+        print(f"    MediaPipe model download failed: {e}")
+        return None
 
     img = cv2.imread(image_path)
     img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
@@ -172,6 +200,13 @@ def _landmarks_to_mask(landmarks, indices, h, w, dilate=0):
     return mask
 
 
+def _landmarks_in_bbox(landmarks, bbox):
+    """True if the centre of the face oval lies inside bbox (x1,y1,x2,y2)."""
+    cx, cy = np.mean([landmarks[i] for i in _FACE_OVAL], axis=0)
+    x1, y1, x2, y2 = bbox
+    return bool(x1 <= cx <= x2 and y1 <= cy <= y2)
+
+
 # ─── Zone map construction ───
 
 # @lat: [[visual-pipeline#Foveated Vectorization]]
@@ -210,17 +245,19 @@ def build_zone_map(h, w, focus_targets=None, focus_edges=None,
     if focus_targets:
         for ft in focus_targets:
             label = ft.get('label', 'target')
-            if label == 'face' and landmarks is not None:
+            x1, y1, x2, y2 = ft['bbox']
+            # The mesh covers one face; other 'face' boxes keep their bbox
+            if label == 'face' and landmarks is not None and _landmarks_in_bbox(
+                    landmarks, ft['bbox']):
                 face_mask = _landmarks_to_mask(landmarks, _FACE_OVAL, h, w, dilate=12)
                 zone_map[face_mask > 128] = ZONE_TARGET
             else:
-                x1, y1, x2, y2 = ft['bbox']
                 bw, bh = x2 - x1, y2 - y1
                 px, py = int(bw * 0.10), int(bh * 0.10)
                 x1p, y1p = max(0, x1 - px), max(0, y1 - py)
                 x2p, y2p = min(w, x2 + px), min(h, y2 + py)
                 zone_map[y1p:y2p, x1p:x2p] = ZONE_TARGET
-    elif face_bbox is not None:
+    elif face_bbox is not None or landmarks is not None:
         # Backward compat: no annotations, use MP face detection
         if landmarks is not None:
             face_mask = _landmarks_to_mask(landmarks, _FACE_OVAL, h, w, dilate=12)
@@ -295,7 +332,8 @@ def _assign_zone(contour, zone_map, h, w):
 
 def zone_extract_contours(label_img, centers, sorted_clusters, h, w,
                           bg_clusters, edge_img, zone_map, svg_width,
-                          dark_lum=55, base_epsilon=0.002):
+                          dark_lum=55, base_epsilon=0.002,
+                          simplification=None):
     """Extract contours with zone-aware simplification.
 
     Like pipeline.extract_contours but applies different epsilon and min_area
@@ -309,6 +347,7 @@ def zone_extract_contours(label_img, centers, sorted_clusters, h, w,
         svg_width: Target SVG width
         dark_lum: Dark shape luminance threshold
         base_epsilon: Base epsilon factor (multiplied by zone epsilon_mult)
+        simplification: Per-zone config, default ZONE_SIMPLIFICATION
 
     Returns:
         dict with 'shapes' (list of {path, color, area, zone}),
@@ -355,7 +394,7 @@ def zone_extract_contours(label_img, centers, sorted_clusters, h, w,
 
             # Assign zone BEFORE filtering — zone determines thresholds
             zone = _assign_zone(contour, zone_map, h, w)
-            zone_cfg = ZONE_SIMPLIFICATION[zone]
+            zone_cfg = (simplification or ZONE_SIMPLIFICATION)[zone]
 
             if area < zone_cfg['min_area']:
                 continue
@@ -615,7 +654,15 @@ def portrait_mode(image_path,
     Returns:
         (svg_string, stats_dict)
     """
-    from pipeline import configure, detect_background, edge_map, quantize
+    try:
+        from pipeline import configure, detect_background, edge_map, quantize
+    except ImportError:
+        if _IMAGE_TO_SVG is None:
+            raise ImportError(
+                "svg-portrait-mode requires the image-to-svg skill "
+                "(it ships in the media-processing plugin)"
+            ) from None
+        raise
 
     from flowing import Flow
     from flowing import task as flow_task
@@ -627,10 +674,10 @@ def portrait_mode(image_path,
         raise ValueError(f"Cannot read image: {image_path}")
     img_h, img_w = img.shape[:2]
 
-    # Apply zone simplification overrides
-    if zone_simplification:
-        for zone_val, cfg in zone_simplification.items():
-            ZONE_SIMPLIFICATION[zone_val].update(cfg)
+    # Apply zone simplification overrides to a per-call copy
+    simplification = {z: dict(cfg) for z, cfg in ZONE_SIMPLIFICATION.items()}
+    for zone_val, cfg in (zone_simplification or {}).items():
+        simplification[zone_val].update(cfg)
 
     # Gate task: depends on both detect_background and edge_map so the Flow
     # builds a DAG that runs preprocess → quantize → [detect_bg, edge_map]
@@ -680,6 +727,7 @@ def portrait_mode(image_path,
         quant['label_img'], quant['centers'], quant['sorted_clusters'],
         h, w, bg['bg_clusters'], edges['edge_img'], zone_map, svg_width,
         dark_lum=overrides.get('dark_lum', 55),
+        simplification=simplification,
     )
 
     # ─── Step 4: Assemble SVG ───

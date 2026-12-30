@@ -63,19 +63,36 @@ class Site:
 
 # ── locating sibling skills ──────────────────────────────────────────────────
 
+def find_skill(name: str) -> Path | None:
+    """Folder of the installed skill `name`: next to this skill, then plugin installs, then side-load mounts."""
+    here = Path(__file__).resolve().parent
+    while here != here.parent and not (here / "SKILL.md").is_file():
+        here = here.parent
+    home = Path.home() / ".claude"
+    plugin = [*home.glob(f"plugins/*/*/*/skills/{name}"), *home.glob(f"plugins/*/*/*/*/skills/{name}")]
+    plugin.sort(key=lambda d: (d / "SKILL.md").stat().st_mtime if (d / "SKILL.md").is_file() else 0, reverse=True)
+    for d in [here.parent / name, *plugin, *sorted(Path("/mnt/skills").glob(f"*/{name}"))]:
+        if (d / "SKILL.md").is_file():
+            return d
+    return None
+
+
 def _skill_scripts(name: str, env_var: str | None = None) -> str | None:
     """Locate a sibling skill's ``scripts/`` dir across deploy and dev layouts.
 
-    Order: explicit env override, the installed ``/mnt/skills/user`` location,
-    then a sibling of this repo checkout (``<repo>/<name>/scripts``).
+    Order: explicit env override, a sibling of this repo checkout
+    (``<repo>/<name>/scripts``), then wherever the skill is installed (plugin
+    install or side-load mount, found by :func:`find_skill`).
     """
     candidates: list[str] = []
     if env_var and os.environ.get(env_var):
         candidates.append(os.environ[env_var])
-    candidates.append(f"/mnt/skills/user/{name}/scripts")
     # parents[0]=scripts, [1]=searching-codebases, [2]=repo root
     repo_root = Path(__file__).resolve().parents[2]
     candidates.append(str(repo_root / name / "scripts"))
+    installed = find_skill(name)
+    if installed is not None:
+        candidates.append(str(installed / "scripts"))
     for c in candidates:
         if c and os.path.isdir(c):
             return c
@@ -86,7 +103,7 @@ def _import_lsp_client():
     """Import the python-lsp client, or raise LspUnavailable on a soft miss."""
     scripts = _skill_scripts("python-lsp", env_var="PYTHON_LSP_SCRIPTS")
     if not scripts:
-        raise LspUnavailable("python-lsp skill not found (binding-resolved tier unavailable)")
+        raise LspUnavailable("python-lsp skill not found (it ships in the code-intelligence plugin); binding-resolved tier unavailable")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
     try:
@@ -100,7 +117,7 @@ def _code_cache(root: str):
     """Build a tree-sitting CodeCache over ``root``, or raise LspUnavailable."""
     scripts = _skill_scripts("tree-sitting", env_var="TREE_SITTING_SCRIPTS")
     if not scripts:
-        raise LspUnavailable("tree-sitting skill not found (cannot resolve symbol position)")
+        raise LspUnavailable("tree-sitting skill not found (it ships in the code-intelligence plugin); cannot resolve symbol position")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
     # The engine imports fine without tree_sitter, but its grammar loader
@@ -152,6 +169,11 @@ def _ensure_tree_sitter() -> None:
 
 # ── symbol → position resolution ─────────────────────────────────────────────
 
+def _utf16_col(prefix: str) -> int:
+    """1-based LSP column (UTF-16 code units) of the position after ``prefix``."""
+    return len(prefix.encode("utf-16-le", "surrogatepass")) // 2 + 1
+
+
 def _col_of(line_text: str, name: str) -> int:
     """1-based column of the first whole-word occurrence of ``name`` in a line.
 
@@ -160,9 +182,9 @@ def _col_of(line_text: str, name: str) -> int:
     """
     m = re.search(rf"\b{re.escape(name)}\b", line_text)
     if m:
-        return m.start() + 1
+        return _utf16_col(line_text[:m.start()])
     idx = line_text.find(name)
-    return (idx + 1) if idx >= 0 else 1
+    return _utf16_col(line_text[:idx]) if idx >= 0 else 1
 
 
 def _read_line(root: str, rel: str, line1: int) -> str:
@@ -224,7 +246,10 @@ def occurrence_sites(root: str, symbol: str, limit: int = _MAX_OCCURRENCES) -> l
             parts = line.split(":", 3)
             if len(parts) >= 4 and parts[1].isdigit() and parts[2].isdigit():
                 rel = os.path.relpath(parts[0], root)
-                sites.append(Site(file=rel, line=int(parts[1]), col=int(parts[2]),
+                # rg columns count bytes; LSP counts UTF-16 units
+                prefix = parts[3].encode("utf-8")[:int(parts[2]) - 1]
+                sites.append(Site(file=rel, line=int(parts[1]),
+                                  col=_utf16_col(prefix.decode("utf-8", "replace")),
                                   line_text=parts[3]))
                 if len(sites) >= limit:
                     break
@@ -243,7 +268,8 @@ def occurrence_sites(root: str, symbol: str, limit: int = _MAX_OCCURRENCES) -> l
                         m = rx.search(text)
                         if m:
                             sites.append(Site(file=os.path.relpath(fp, root), line=i,
-                                              col=m.start() + 1, line_text=text.rstrip("\n")))
+                                              col=_utf16_col(text[:m.start()]),
+                                              line_text=text.rstrip("\n")))
                             if len(sites) >= limit:
                                 return sites
             except OSError:
@@ -361,7 +387,7 @@ def lsp_query(root: str, symbol: str, op: str = "references",
                     pos = Position.from_one_based(d.line, d.col)
                     results.append({"anchor": d, "hover": client.hover(d.file, pos.line, pos.character)})
             else:  # definition
-                anchors = occurrences or defs
+                anchors = occurrences + defs  # occurrences are capped
                 seen = set()
                 union = []
                 for a in anchors:

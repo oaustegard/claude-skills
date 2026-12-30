@@ -52,7 +52,7 @@ Use headless children for everything else at volume: graders, judges, extractors
 ## Quick start
 
 ```bash
-S=/mnt/skills/user/dispatching-subagents/scripts/headless_fanout.py
+S=${CLAUDE_SKILL_DIR}/scripts/headless_fanout.py
 # tasks.jsonl: one {"id", "prompt", "out"} per line; "out" is the JSON file the child writes
 python3 $S run tasks.jsonl --work RUN --schema schema.json --dry-run    # check the commands
 python3 $S run tasks.jsonl --work RUN --schema schema.json --model haiku --max-usd 5

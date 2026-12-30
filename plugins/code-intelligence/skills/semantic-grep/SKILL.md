@@ -1,11 +1,13 @@
 ---
 name: semantic-grep
-description: In-process semantic search over text files or in-memory strings, using Gemini embeddings via the CF AI Gateway. Use when user wants fuzzy/conceptual search where exact-keyword grep would miss — "sessions discussing regulatory constraints", "code about retry logic", "notes mentioning burnout even if the word isn't there". Complements searching-codebases (regex/AST) and extracting-keywords (YAKE). Do NOT use when an exact string/regex match is what's wanted — grep/rg wins on speed and precision there.
+description: "Semantic search over text files or strings with Gemini embeddings through the Cloudflare AI Gateway, for conceptual matches keyword grep misses: 'sessions discussing regulatory constraints', 'code about retry logic', 'notes about burnout even without the word'. Not when an exact string or regex is wanted: grep is faster and more precise there."
 metadata:
-  version: 0.2.1
+  version: 0.2.5
 ---
 
 # Semantic Grep
+
+Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
 jina-grep-style semantic search, done in-process via Python rather than as an external CLI. Embeds query + corpus chunks with `gemini-embedding-2`, ranks by cosine similarity, returns grep-format output.
 
@@ -41,7 +43,7 @@ Direct-API fallback: `GOOGLE_API_KEY` or `GEMINI_API_KEY` env var. No dependenci
 
 ```python
 import sys
-sys.path.insert(0, '/mnt/skills/user/semantic-grep/scripts')
+sys.path.insert(0, '${CLAUDE_SKILL_DIR}/scripts')
 from semantic_grep import semantic_grep, format_grep
 
 # Directory of .txt files
@@ -123,7 +125,7 @@ Use `SEMANTIC_SIMILARITY` (symmetric) only if you're doing pairwise sim, not ret
 Verified 2026-07-21 via the CF gateway: text, image and audio all embed to the
 same space at the requested dim, L2-normalized. The retired `gemini-embedding-001`
 was text-only and rejected non-text input with HTTP 400:
-- 2,048 input token limit per text. Longer texts are truncated at ~8K chars (approximation).
+- 2,048 input token limit per text. Longer texts are truncated at 3072 chars (2048 × 1.5, a conservative approximation).
 - Matryoshka (MRL) — 3072 native dims, safely truncatable to 1536/768/256/128.
 - 3072 is auto-normalized; lower dims need client-side renorm (handled here).
 - Pricing: $0.15 / 1M input tokens. 135 medium paragraphs ≈ 15K tokens ≈ $0.002 per query.
