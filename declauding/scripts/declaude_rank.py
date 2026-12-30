@@ -129,7 +129,7 @@ def load_axis():
     import numpy as np
     if not AXIS_PATH.exists():
         sys.exit(f"no fitted axis at {AXIS_PATH} — run with --fit")
-    d = json.loads(AXIS_PATH.read_text())
+    d = json.loads(AXIS_PATH.read_text(encoding="utf-8"))
     return np.asarray(d["axis"], dtype="float32"), d
 
 
@@ -145,7 +145,7 @@ def main() -> int:
     if args.fit:
         d = fit(REGISTER.read_text(encoding="utf-8"))
         AXIS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        AXIS_PATH.write_text(json.dumps(d, indent=1))
+        AXIS_PATH.write_text(json.dumps(d, indent=1), encoding="utf-8")
         print(f"fitted on {d['pairs']} pairs, leave-one-out {d['leave_one_out']:.0%} "
               f"(chance 50%) -> {AXIS_PATH}")
         return 0
@@ -177,4 +177,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows gives a pipe the locale's code page; the skill reads and writes UTF-8 everywhere.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None:      # None when the caller closed it
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     sys.exit(main())

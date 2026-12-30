@@ -152,7 +152,8 @@ def changed_lines(patch: str, path_text) -> dict[str, tuple[set[int], int]]:
 
 def _git(repo: Path, *args: str) -> str:
     try:
-        r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True, text=True, timeout=10, check=False)
+        r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=10, check=False)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return r.stdout if r.returncode == 0 else ""
@@ -160,7 +161,7 @@ def _git(repo: Path, *args: str) -> str:
 
 def _read(p: Path) -> str | None:
     try:
-        return p.read_text(errors="replace")
+        return p.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
 
@@ -203,7 +204,7 @@ def _commits_since(repo: Path, t0: float) -> tuple[list[str], set[str]]:
     has a reflog, a commit counts only if it was made here (commit, rebase pick, cherry-pick, merge, revert); a
     bot's commit never counts."""
     try:
-        shallow = set((repo / ".git" / "shallow").read_text().split())
+        shallow = set((repo / ".git" / "shallow").read_text(encoding="utf-8").split())
     except OSError:
         shallow = set()
     made_here = {h for h, _, what in (l.partition("\t") for l in _git(repo, "reflog", "--format=%H\t%gs").splitlines())
@@ -275,7 +276,7 @@ def changed_outside_repos(t0: float, roots: tuple[str, ...]) -> list[dict]:
                 dirs[:] = []
                 continue
             for f in files:
-                rel = str((here / f).relative_to(root))
+                rel = (here / f).relative_to(root).as_posix()
                 if not _DOC.search(f) or _SKIP.search(rel):
                     continue
                 try:
@@ -406,7 +407,7 @@ def gate(turn: list[dict], collect=changed_since, prefix: str = "fresh_eyes") ->
         return None
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / f"{int(time.time())}.md"
-    out.write_text(packet(items))
+    out.write_text(packet(items), encoding="utf-8")
     files = ", ".join(label(it) for it in items)
     return (f"{prefix}: this turn changed reader-facing text in {files}. Before ending, have it read by someone who "
             f"never saw the earlier version: an Agent subagent (general-purpose, a capable model) with this prompt, "
@@ -429,7 +430,7 @@ def _is_human(rec: dict) -> bool:
 
 def turn_from(transcript: str) -> list[dict]:
     recs = []
-    with open(transcript, errors="replace") as f:
+    with open(transcript, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 recs.append(json.loads(line))
@@ -444,7 +445,7 @@ def turn_from(transcript: str) -> list[dict]:
 def _log(rec: dict) -> None:
     try:
         LOG.parent.mkdir(parents=True, exist_ok=True)
-        with LOG.open("a") as f:
+        with LOG.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
     except OSError:
         pass
@@ -488,7 +489,7 @@ def main(argv: list[str]) -> int:
             return 1
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         out = OUT_DIR / f"{int(time.time())}.md"
-        out.write_text(packet(items))
+        out.write_text(packet(items), encoding="utf-8")
         print(out)
         print(reader_prompt(str(out), ", ".join(label(it) for it in items)))
         return 0
@@ -497,4 +498,8 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    # Windows gives a pipe the locale's code page; the skill reads and writes UTF-8 everywhere.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None:      # None when the caller closed it
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     sys.exit(main(sys.argv))

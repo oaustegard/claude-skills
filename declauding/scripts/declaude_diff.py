@@ -220,8 +220,16 @@ def git_show(path: str, ref: str) -> str | None:
     git = ["git", "-C", str(p.parent)]
     subprocess.run([*git, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
                    capture_output=True, check=True)
-    r = subprocess.run([*git, "show", f"{ref}:./{p.name}"], capture_output=True, text=True, check=False)
-    return r.stdout if r.returncode == 0 else None
+    r = subprocess.run([*git, "show", f"{ref}:./{p.name}"], capture_output=True, check=False)
+    if r.returncode != 0:
+        return None
+    try:
+        text = r.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        print(f"warning: {path} at {ref} is not UTF-8, so findings on its curly quotes and accented letters may be false",
+              file=sys.stderr)
+        text = r.stdout.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def main() -> int:
@@ -277,4 +285,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows gives a pipe the locale's code page; the skill reads and writes UTF-8 everywhere.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None:      # None when the caller closed it
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     sys.exit(main())
