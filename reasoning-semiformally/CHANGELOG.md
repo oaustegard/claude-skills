@@ -2,6 +2,12 @@
 
 All notable changes to the `reasoning-semiformally` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.4.4] - 2026-12-31
+
+### Other
+
+- reasoning-semiformally 0.4.4: give the worked example its context, cover unresolved calls and unfinished checks
+
 ## [0.4.3] - 2026-12-31
 
 ### Other
