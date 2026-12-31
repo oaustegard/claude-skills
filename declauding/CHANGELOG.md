@@ -4,6 +4,12 @@ All notable changes to the `declauding` skill are documented in this file. The f
 
 ## [0.24.0] - 2026-12-31
 
+### Other
+
+- declauding 0.24.0: flag write-ups that quote the user's prompts
+
+## [0.24.0] - 2026-12-31
+
 ### Added
 
 - Entry 62, quoted prompt: a write-up that quotes what the user typed to the model. The linter reports three or more framed quotations in a document.
