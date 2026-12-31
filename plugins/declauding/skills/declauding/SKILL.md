@@ -2,7 +2,7 @@
 name: declauding
 description: "Load without being asked before writing any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and check the draft with it before publishing. It teaches plain writing through before-and-after pairs, removes phrasings typical of model-written text and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to the `challenging` skill."
 metadata:
-  version: 0.23.3
+  version: 0.23.4
 ---
 
 # Declauding
@@ -415,7 +415,7 @@ embedding similarity.
 The script guards claims and ignores voice, so treat each finding as a question
 to answer. For a rephrasing it cannot see through, pass `--waive STRING` with the string the report flagged, and repeat the flag
 for each string. Then check
-the rewrite for four failure modes, all of them common:
+the rewrite for five failure modes:
 - Content lost. Ask it as a question and answer it claim by claim, not paragraph
   by paragraph: *does the rewrite drop a claim the source made?* A dropped
   superlative leaves the paragraph looking intact, which is why the
@@ -428,6 +428,12 @@ the rewrite for four failure modes, all of them common:
   original's shape pull against each other, keep the information.
 - Claims changed. Rewriting "the drop is largest where chains are longest" into
   "long chains cause the drop" is an edit that invents a finding. Change the register, never the claim.
+- Caveats moved. For each caveat, condition, "this" and "it" in the source, name
+  the claim it attaches to, then confirm that it attaches to the same claim in
+  the rewrite. Merging, splitting and reordering sentences can move one. If "I
+  measured this on one laptop" followed the cache result and now follows the
+  parser result, both claims have changed although every word survives. The diff
+  script cannot see this.
 - Facts invented. Ask it directly: does the rewrite state any name, number, date
   or citation that is not in the source? See "Do not invent specifics" above.
 - Mush. See Overcorrection below.
