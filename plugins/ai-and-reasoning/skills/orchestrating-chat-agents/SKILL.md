@@ -2,7 +2,7 @@
 name: orchestrating-chat-agents
 description: "Fans Claude work out over the Anthropic API from surfaces with no native subagents, chiefly claude.ai chat and projects: parallel calls with a shared cached context, streaming, long-lived threads, named agent pools, and Gemini delegation through the Cloudflare AI Gateway. Use for a panel of reviewers, multi-perspective analysis or task decomposition from claude.ai, or Python that calls several Claude instances at once."
 metadata:
-  version: 1.3.2
+  version: 1.3.3
 ---
 
 ## SURFACE ROUTING — read first
@@ -84,8 +84,8 @@ line-by-line against source, run syntax/lint checks, live-test whatever is
 network-testable. Delegated output ships only after your own review, regardless
 of which model produced it or which engine ran it.
 
-Cross-model review tools (`challenge`, `verify_patch`) keep their own model
-config, often deliberately a Claude. This routing does not silently repoint them.
+The cross-model review tool `challenge` keeps its own model config, often
+deliberately a Claude. This routing does not silently repoint it.
 
 # Orchestrating Chat Agents
 
