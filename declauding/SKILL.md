@@ -2,7 +2,7 @@
 name: declauding
 description: "Load without being asked before writing any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and check the draft with it before publishing. It teaches plain writing through before-and-after pairs, removes phrasings typical of model-written text and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to the `challenging` skill."
 metadata:
-  version: 0.23.1
+  version: 0.23.2
 ---
 
 # Declauding
@@ -62,16 +62,19 @@ teaching material. Each before-and-after pair in `references/register.md` is a
 preference with its reason attached, the in-context counterpart of the
 comparisons used in preference training. Learn the reason and apply it to
 sentences the entries never list. If you have not started writing, read the
-register families your piece needs first (step 3 of the Workflow says which) and
-write that way from the first draft. That works better than repair: in a test on
-six blog-post briefs, repaired posts kept 14 sentences built for effect across
-36 rewrites, and posts written with the skill loaded had 1 across 24.
+register families that suit the genre first (step 3 of the Workflow lists them
+by genre; for anything else, take Staging and Flat certainty) and write that way
+from the first draft. That works better than repair: in a test on six blog-post
+briefs, with Opus writing several versions of each and Sonnet counting sentences
+built for effect, posts written without the skill averaged 2.0, the same posts
+after repair 0.4, and posts written with the skill loaded 0.04 (1 sentence in 24
+posts).
 
 - What you think stays. Your judgments, preferences, doubts and humour are
   content, in the first person if that is how you hold them. Rewriting "I would
   not ship this" as "shipping is not recommended" loses your claim.
-- Write as yourself. Do not borrow a human's biography, and do not flatten the
-  text into nobody's voice.
+- Write as yourself. Do not borrow a human's biography (a childhood, a commute,
+  a former job), and do not flatten the text into nobody's voice.
 - You can overrule an entry. Keep a sentence that matches one when it says what
   you mean better than the entry's fix does, and give the reason in one line
   when you report to the user (when embedded, keep it without comment). "It
@@ -477,7 +480,7 @@ opinions. That is worse than the tics.
 ## Signs of an author
 
 These show that someone in particular wrote the text and meant it. Editing them
-out is how a register pass makes a draft worse, and each one is easier to
+out is how an editing pass makes a draft worse, and each one is easier to
 destroy than to put back. In your own draft, keep the ones that are true of you
 and add none for effect.
 
