@@ -398,7 +398,8 @@ the specific word.
 **Tell:** reported speech where the verb is "expressed", "indicated", "voiced
 concern about".
 
-**Fix:** if they said "WTF", write "WTF".
+**Fix:** if they said "WTF", write "WTF". This is about quotations that belong in
+the piece; a prompt typed to the model seldom does (entry 62).
 
 ---
 
@@ -1632,6 +1633,42 @@ non-restrictive relative and not this entry: "the 4-bit pack, which is 1.9 GB".
 
 ---
 
+## 62. Quoted prompt
+
+**Tell:** a write-up that quotes what the user typed to the model, usually with
+a frame such as "Oskar asked:", "He put it this way:" or "His next message
+was:". It is most visible when each section opens on a new quoted request.
+
+**Why:** the prompt is the model's own context, so a model treats it as source
+material and as credit due. For the reader it is stage direction. A request
+typed into a chat was not written to be published, the reader wants the thing
+that was made and the reason for it, and a run of quoted requests turns a post
+into a log of the conversation (`work-order.md`).
+
+**Fix:** say what the person wanted, in your own words and in the sentence that
+uses it. Credit an idea by naming whose it was. Do not quote it to prove that.
+
+> was: *The first reason is the stunt. Oskar put it this way: "as a pure tour de
+> force -- could you recreate the C++ image in something outlandish, like
+> COBOL?"*
+> now: *Oskar asked for it as a stunt: a deliberately complicated way to make a
+> picture, to see whether I could manage the complexity.*
+
+**Earned when** the words were published (a post, a talk, a paper) and the
+piece responds to them, when the exact wording is the evidence, as in a prompt
+experiment or an incident caused by an ambiguous instruction, or when it is one
+line that a paraphrase would lose. One such quotation in a piece is usually
+enough. Entry 21 still applies to a quotation that stays: leave the words as
+they were said.
+
+The linter counts quoted speech with a frame before it and reports three or
+more in one document. It cannot tell a prompt from a published remark.
+
+(Found 2026-12-31 in a post about a COBOL program that quoted its author's
+prompts in four places, after two passes with this register.)
+
+---
+
 ## Quick self-check before shipping an edit
 
 1. Does any sentence exist to make a finding feel bigger than it is?
@@ -1673,3 +1710,5 @@ non-restrictive relative and not this entry: "the 4-bit pack, which is 1.9 GB".
 20. Does a ", which means" or ", which is why" tail carry the point of its
     sentence? Give the consequence a sentence of its own, or join it with
     *so*. Entry 61.
+21. Does the text quote what the user typed to the model, where the reader only
+    needs to know what was wanted? Entry 62.

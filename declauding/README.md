@@ -36,7 +36,7 @@ for), why it marks model prose, the fix, and a before-and-after from real text. 
 | Entries | Family | Example |
 |---|---|---|
 | 1–23, 37–42 | **Staging:** the sentence is built so the reader feels a finding arrive instead of being told it | *It is not a wrong answer. It is a non-answer.* |
-| 24–36, 59–61 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs, brochure copy, test matrices in a user's README | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
+| 24–36, 59–62 | **Encyclopedic and chatbot:** stock phrasing with nothing staged: inflated verbs, participle tails, forced triads, chatbot sign-offs, brochure copy, test matrices in a user's README, quoted prompts | *Gallery 825 serves as the exhibition space and boasts 3,000 square feet.* |
 | 43–47 | **Flat certainty:** an adverb or absolute negative stands in for evidence | *The retry is provably safe.* |
 | 48–52 | **Confiding essayist:** staging aimed at the reader's trust | *Let's be honest: I won't pretend the first run was clean.* |
 | 53–58 | **Compressed syntax:** a claim packed into fewer words than a reader can parse, including an arrow standing in for a verb and a coined term never introduced | *the others check behaviour the old code never reached* (dropped *that*) |
