@@ -2,6 +2,12 @@
 
 All notable changes to the `building-property-tests` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.1.5] - 2026-12-31
+
+### Other
+
+- Retire reasoning-semiformally
+
 ## [0.1.4] - 2026-12-25
 
 ### Fixed
