@@ -258,6 +258,16 @@ When the full model checks several draft tokens at once, those tokens route to m
 
 It measured about 29 docs/s, so all 523k documents should take about 5 hours, which means no subsample is needed.
 
+## Entry 62 specimens (a blog post, 2026-12-31)
+
+Together these three trip the linter's quoted-speech density check.
+
+Oskar put it this way: "as a pure tour de force -- could you recreate the C++ image in something outlandish, like COBOL?"
+
+His next message gave the stunt a use: "a proof would be for a page to load with no images, only the code running in a wasm container."
+
+He asked, "could this be done straight in the language of the graphics card?"
+
 ## Entries 57 to 60 and the write-for-humans additions (v0.18.0)
 
 A specimen followed by a skill name comes from that skill in this repo. The

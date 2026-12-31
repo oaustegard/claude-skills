@@ -854,6 +854,12 @@ def number_heavy_paragraphs(body: str, min_paras: int = 4,
     return (heavy, len(paras)) if heavy / len(paras) > share else None
 
 
+QUOTED_SPEECH_RE = re.compile(
+    r"\b(?:ask(?:s|ed)|sa(?:ys|id)|wr(?:ites|ote)|tells?|told|put(?:s)?\s+it|suggest(?:s|ed)|repl(?:ies|ied)|"
+    r"answer(?:s|ed)|explain(?:s|ed)|describ(?:es|ed)|calls?|called|message|words|proof|idea)\b"
+    r"[^.!?\"“”\n]{0,80}[\"“](?:[^\s\"“”]+\s+){4,}[^\"“”]*[\"”]", re.I)
+
+
 def scan_density(text: str) -> list[dict]:
     out = []
     body = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -884,6 +890,15 @@ def scan_density(text: str) -> list[dict]:
                     "note": f"{len(serel)} sentence-relative tails (', which means', ', which is why') — "
                             "give each consequence its own sentence (entry 61)",
                     "match": "sentence-relative density"})
+
+    # Entry 62. A frame verb, then a quotation of five words or more. Link targets
+    # go first, so that a linked name does not hide the frame.
+    speech = QUOTED_SPEECH_RE.findall(re.sub(r"\]\([^)\s]*\)", "]", body))
+    if len(speech) >= 3:
+        out.append({"line": 0, "category": "density",
+                    "note": f"{len(speech)} framed quotations ('X asked: \"...\"') — if any is a prompt typed "
+                            "to the model, say what was wanted in your own words (entry 62)",
+                    "match": "quoted-speech density"})
 
     curly = len(re.findall(r"[“”‘’]", body))
     if curly:

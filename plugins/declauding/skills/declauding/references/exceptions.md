@@ -23,7 +23,7 @@ Staging, entries 1 to 23 and 37 to 42:
 | Latinate state verb (40) | Register formality for a program doing nothing | The word is the system's own documented state — a queue whose states are `waiting` and `held` |
 | Nominalized header (41) | It names a topic area instead of the content | The noun is a term this document defines, standing alone as its label — "Overcorrection", "Provenance" |
 
-Encyclopedic and chatbot, entries 24 to 36, 59 and 60:
+Encyclopedic and chatbot, entries 24 to 36, 59, 60 and 62:
 
 | Shape | Banned when | Earned when |
 |---|---|---|
@@ -40,6 +40,7 @@ Encyclopedic and chatbot, entries 24 to 36, 59 and 60:
 | Predicate hyphenation (36) | A compound such as *data-driven* keeps its hyphen after the noun as well as before it, throughout | House style or a quoted source sets it |
 | Brochure residue (59) | A promotional adjective, sales question, call to action or outlook ending in a document that is not selling | Copy whose job is promotion; a stability warning or support channel the reader needs; the adjective's evidence sits beside it |
 | Development-context leakage (60) | Test matrices, pass counts, verification history, layout trees or the agent's reasons in a user-facing document | The document is for contributors, the evidence changes a reader's decision, or the layout is an interface the reader must reproduce |
+| Quoted request (62) | The user typed it to the model, and the reader only needs to know what was wanted | The words were published and the piece answers them, or the exact wording is the evidence |
 
 Flat certainty, entries 43 to 47:
 
