@@ -2,7 +2,7 @@
 name: building-property-tests
 description: Finds correctness bugs by checking code against a simple reference model over generated inputs and operation sequences, then shrinks each failure and turns it into a regression test and a fix. Use for "property test this", "model-based testing", "find bugs in this data structure", or a Hypothesis state machine.
 metadata:
-  version: 0.1.4
+  version: 0.1.5
 ---
 
 # Building property tests
@@ -17,7 +17,7 @@ Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this sk
 | Whether one existing check can go red | `gating` |
 | Tests that copy a registry; declaring invariants | `declaring-invariants` |
 | Performance claims | benchmarking |
-| Code with no simpler description of correct behaviour than itself | example tests, or `reasoning-semiformally` |
+| Code with no simpler description of correct behaviour than itself | example tests |
 | Races, async ordering | stress test or race detector |
 
 Stop and switch to path-agreement properties only when the model grows as complex as the code. Stop and rewrite the contract (step 1) after three rounds where every failure was a harness bug.
