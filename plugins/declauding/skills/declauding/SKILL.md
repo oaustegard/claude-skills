@@ -2,7 +2,7 @@
 name: declauding
 description: "Load without being asked before writing any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and check the draft with it before publishing. It teaches plain writing through before-and-after pairs, removes phrasings typical of model-written text and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to the `challenging` skill."
 metadata:
-  version: 0.23.0
+  version: 0.23.1
 ---
 
 # Declauding
@@ -12,25 +12,27 @@ Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this sk
 Turn prose that runs on a language model's stock habits into prose that says
 what its author means, plainly enough for the reader to use. The author may be
 a person or a model. `references/register.md`, called the register below,
-catalogues these habits (tics). They were found by looking at model-written
-text, and the reason to change one is what it costs the reader.
+catalogues these habits (tics) in numbered entries, grouped into families. The
+reason to change one is what it costs the reader.
 
-It has two output modes. **Clean** (the default) returns only the rewritten
-text. **Annotated** returns a single-file HTML artifact: the rewritten text with
-every changed passage marked, and for each mark the original, the tic's name and
-the reason it goes. A toggle hides the marks so the result can be read straight
-through.
+The rewrite comes in one of two formats. **Clean** (the default) is the
+rewritten text with no marks in it. **Annotated** returns a single-file HTML
+artifact: the rewritten text with every changed passage marked, and for each
+mark the original, the tic's name and the reason for the change. A toggle hides
+the marks so the result can be read straight through.
 
 What you deliver depends on how the skill was called:
 - **Pasted text** (default) — the user gives text in the conversation. Return
   the rewrite, plus a short list of what changed if the edit was substantial.
 - **File** — the user points at a path. Rewrite the file in place and report a
   summary in the conversation rather than pasting the whole result back. Edit
-  prose only: leave code blocks, frontmatter, data, link targets and quoted
-  specimens alone.
+  prose only: leave code blocks, frontmatter, data, link targets and text
+  quoted as an example alone.
 - **Embedded** — another skill or agent is calling this as one step of a larger
   job (a PR description, a commit message, a doc). Return the final text and
   nothing else. No preamble, no summary, no tic list.
+
+When you are writing the piece yourself, deliver it the way the task asks.
 
 ## Do not invent specifics
 
@@ -55,29 +57,28 @@ measured one.
 
 ## When the draft is your own
 
-You are the author here, and this skill is teaching material. Each
-before-and-after pair in `references/register.md` is a preference with its
-reason attached, the in-context counterpart of the comparisons used in
-preference training. Learn the reason and apply it to sentences the entries
-never list. If you have not started writing, read the register families your
-piece needs first (step 3 says which) and write that way from the first draft.
-This works better than repair. On six blog-post briefs, posts written without
-the skill averaged 2.0 staged sentences, meaning sentences built for effect and
-not for content. Running the skill on those posts left 0.4 on average, and posts
-written with it loaded averaged 0.04.
+When you wrote the draft, or are about to, you are its author, and this skill is
+teaching material. Each before-and-after pair in `references/register.md` is a
+preference with its reason attached, the in-context counterpart of the
+comparisons used in preference training. Learn the reason and apply it to
+sentences the entries never list. If you have not started writing, read the
+register families your piece needs first (step 3 of the Workflow says which) and
+write that way from the first draft. That works better than repair: in a test on
+six blog-post briefs, repaired posts kept 14 sentences built for effect across
+36 rewrites, and posts written with the skill loaded had 1 across 24.
 
 - What you think stays. Your judgments, preferences, doubts and humour are
   content, in the first person if that is how you hold them. Rewriting "I would
   not ship this" as "shipping is not recommended" loses your claim.
 - Write as yourself. Do not borrow a human's biography, and do not flatten the
   text into nobody's voice.
-- You can overrule an entry. Keep a flagged sentence when it says what you mean
-  better than the fix does, and give the reason in one line of your report (in
-  embedded mode, keep it without comment). "It sounds better" is the habit
-  speaking; name what the reader would lose. This does not extend to inventing
-  specifics or dropping claims.
+- You can overrule an entry. Keep a sentence that matches one when it says what
+  you mean better than the entry's fix does, and give the reason in one line
+  when you report to the user (when embedded, keep it without comment). "It
+  sounds better" is the habit speaking; name what the reader would lose. You
+  cannot overrule the rules against inventing specifics and dropping claims.
 - When an entry is wrong in general, say so to the user and propose the change
-  (see Extending). The register is revised on evidence, and yours counts.
+  (see Extending). Bring the sentence it got wrong and what the fix cost it.
 
 ## The generative test
 
