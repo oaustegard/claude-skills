@@ -49,7 +49,7 @@ List 1-3 inputs the patch does not handle. If none exist, write: "No unhandled e
 **Step 6: Verdict.**
 Use this decision rubric:
 - BUGGY: Step 2 found unresolved shadowing that changes behavior, OR Step 4 found a regression, OR Step 3 shows the fix doesn't work.
-- CONCERNS: Step 5 found edge cases that could fail, OR Step 2 found shadowing that might not affect behavior but is risky.
+- CONCERNS: Step 5 found edge cases that could fail, OR Step 2 found shadowing that might not affect behavior but is risky, OR Step 2 left a call UNRESOLVED.
 - LIKELY_CORRECT: All steps passed but the provided context is incomplete (you couldn't trace all callers).
 - CORRECT: All steps passed and the context is sufficient to verify fully.
 
@@ -62,7 +62,7 @@ SUMMARY: [one sentence explaining the verdict]
 
 ### Worked Example: Patch Verification
 
-**Input:** A Django patch that changes `django/utils/text.py` line 42 from `return format(value, spec)` to `return builtins.format(value, spec)`.
+**Input:** A Django patch that changes `django/utils/text.py` line 42, in `format_lazy(value, spec)`, from `return format(value, spec)` to `return builtins.format(value, spec)`. The patch says that `format_lazy()` should return a plain string. The rest of `text.py` and its one caller, in `django/template/base.py`, are provided.
 
 **Correct output:**
 
@@ -96,7 +96,7 @@ REGRESSION CHECK:
 - Direct callers of module-level format(): unchanged, not touched by this patch: PRESERVED
 
 EDGE CASES:
-- format_lazy() called with no arguments: builtins.format() would raise TypeError. Same behavior as before (module format() also requires arguments). Not a new issue.
+- A spec that does not fit the value, such as format_lazy("abc", ".2f"): builtins.format() raises ValueError. The caller in base.py passes only numbers with numeric specs, so it cannot reach this.
 
 VERDICT: CORRECT
 CONFIDENCE: high
