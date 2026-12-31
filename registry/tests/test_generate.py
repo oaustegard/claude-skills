@@ -106,3 +106,40 @@ def test_category_version_rises_with_any_skill_bump(tmp_path):
     assert bundle(["2.11.0", "0.3.2", "1.9.4"]) > base   # patch below the top skill
     assert bundle(["2.11.0", "0.3.1", "1.10.0"]) > base  # minor bump resets patch
     assert bundle(["2.11.0", "0.3.1", "2.0.0"]) > base   # major bump resets minor
+
+
+def _description_skill(root: Path, name: str, description: str, extra: str = "") -> Path:
+    d = root / name
+    (d / "agents").mkdir(parents=True)
+    (d / "agents" / "helper.md").write_text("---\nname: helper\ndescription: x\n---\nHelp.\n")
+    (d / "SKILL.md").write_text(
+        f"---\nname: {name}\ndescription: {description}\nmetadata:\n  version: 1.0.0\n{extra}---\n# {name}\n")
+    return d
+
+
+def test_long_standalone_description_fits_and_keeps_the_install_note(tmp_path):
+    limit = gen.PLUGIN_DESCRIPTION_MAX
+    long_text = "Sorts one kind of text from another. " * 40
+    d = _description_skill(tmp_path, "long-skill", long_text)
+    alone, bundled = gen.standalone_description(d, None), gen.standalone_description(d, "cat")
+    assert len(alone) <= limit and alone.endswith("another.")
+    assert len(bundled) <= limit and bundled.endswith("another.")
+    assert "ships in the cat plugin; install that too." in bundled
+
+
+def test_standalone_description_without_a_sentence_end_cuts_at_a_word(tmp_path):
+    d = _description_skill(tmp_path, "run-on", "word " * 300)
+    desc = gen.standalone_description(d, None)
+    assert len(desc) <= gen.PLUGIN_DESCRIPTION_MAX and desc.endswith("word…")
+
+
+def test_plugin_description_overrides_the_skill_description(tmp_path):
+    d = _description_skill(tmp_path, "override", "Long text.", extra="  plugin_description: Short text.\n")
+    assert gen.standalone_description(d, None) == "Short text."
+
+
+def test_live_plugin_descriptions_fit(tmp_path):
+    marketplace = gen.build_marketplace(REPO, gen.load_categories())
+    too_long = {p.name: len(p.description) for p in marketplace.plugins
+                if len(p.description) > gen.PLUGIN_DESCRIPTION_MAX}
+    assert not too_long

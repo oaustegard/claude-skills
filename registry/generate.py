@@ -233,14 +233,37 @@ def _ignore_lib(dirpath: str, names: list[str]) -> list[str]:
     return skip
 
 
+PLUGIN_DESCRIPTION_MAX = 500  # Claude Code rejects longer plugin descriptions
+
+
+def _shorten(text: str, limit: int) -> str:
+    """`text` in at most `limit` chars: cut at the last sentence end or semicolon
+    past the halfway mark, otherwise at the last whole word, with an ellipsis."""
+    if len(text) <= limit:
+        return text
+    head = text[:limit]
+    cut = max(head.rfind(". "), head.rfind("; "))
+    if cut > limit // 2:
+        return head[:cut].rstrip() + "."
+    return head[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
 def standalone_description(sd: Path, bundle: str | None) -> str:
-    """Marketplace description of a standalone plugin; says where the skill itself ships."""
-    desc = _frontmatter(sd).get("description", "")
-    if bundle is None:
-        return desc
-    parts = " and ".join(p for p, has in (("hooks", _ships_hooks(sd)), ("subagents", _ships_agents(sd))) if has)
-    return (f"The {parts} of the {sd.name} skill. The skill itself ships in the {bundle} plugin; "
-            f"install that too. {desc}")
+    """Description of a standalone plugin, at most PLUGIN_DESCRIPTION_MAX chars.
+
+    Uses metadata.plugin_description from SKILL.md when set, otherwise the skill
+    description. When a category bundle carries the skill, it opens by saying where
+    the skill itself ships, and only the text after that is shortened.
+    """
+    fm = _frontmatter(sd)
+    meta = fm.get("metadata") or {}
+    desc = str(meta.get("plugin_description") or fm.get("description") or "").strip()
+    lead = ""
+    if bundle is not None:
+        parts = " and ".join(p for p, has in (("hooks", _ships_hooks(sd)), ("subagents", _ships_agents(sd))) if has)
+        lead = (f"The {parts} of the {sd.name} skill. The skill itself ships in the {bundle} plugin; "
+                f"install that too. ")
+    return lead + _shorten(desc, PLUGIN_DESCRIPTION_MAX - len(lead))
 
 
 def build_standalone_plugins(root: Path, categories: dict) -> list[Path]:
