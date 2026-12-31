@@ -284,4 +284,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows gives a pipe the locale's code page; the skill reads and writes UTF-8 everywhere.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if stream is not None:      # None when the caller closed it
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     raise SystemExit(main())
