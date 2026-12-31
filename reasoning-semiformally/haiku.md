@@ -85,10 +85,10 @@ FUNCTION RESOLUTION:
   → After patch: line 42 calls the builtin format(). Shadowing is bypassed.
 
 EXECUTION TRACE:
-Before patch: format_lazy("hello {}", "world") → calls module-level format()
-  → module-level format() does lazy evaluation wrapping → returns LazyString, not "hello world"
-After patch: format_lazy("hello {}", "world") → calls builtins.format("hello {}", "world")
-  → builtin format() does string formatting → returns "hello world"
+Before patch: format_lazy(3.14159, ".2f") → calls module-level format(3.14159, ".2f")
+  → module-level format() does lazy evaluation wrapping → returns LazyString, not "3.14"
+After patch: format_lazy(3.14159, ".2f") → calls builtins.format(3.14159, ".2f")
+  → builtin format() applies the format spec ".2f" → returns "3.14"
 
 REGRESSION CHECK:
 - Other callers of format_lazy(): template rendering in django/template/base.py
@@ -194,7 +194,7 @@ P3: The tests check [what behavior the tests verify].
 ```
 
 **Step 2: Function resolution.**
-For EACH function call in EACH patch, follow the 5-step resolution procedure from Template 1, Step 2. Write results for both patches.
+For EACH function call in EACH patch, follow the 6-step resolution procedure from Template 1, Step 2. Write results for both patches.
 
 **Step 3: Per-test analysis.**
 For each relevant test, write:
@@ -216,7 +216,7 @@ COUNTEREXAMPLE: Test [name] → Patch 1 [PASS/FAIL], Patch 2 [PASS/FAIL] because
 
 ## Common Mistakes to Avoid
 
-1. **Skipping function resolution.** Do not assume a function call refers to the obvious definition. Trace it through the 5-step sequence every time.
+1. **Skipping function resolution.** Do not assume a function call refers to the obvious definition. Trace it through the 6-step sequence in Template 1, Step 2 every time.
 2. **Stopping at "contributor."** The sufficiency test ("fix ONLY this line") is mandatory. Finding a suspicious line is not the same as finding the root cause.
 3. **Empty regression checks.** "No regressions" is acceptable only after checking at least one downstream caller. If no callers are visible, say so explicitly.
 4. **Vague execution traces.** Each step must show a concrete value or state change, not "processes the input" or "handles the request."

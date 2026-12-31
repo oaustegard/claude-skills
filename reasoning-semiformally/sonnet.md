@@ -25,6 +25,11 @@ CONFIDENCE: [high | medium | low]
 SUMMARY: [one sentence]
 ```
 
+- BUGGY: the change breaks existing behavior or does not fix the stated problem.
+- CONCERNS: no confirmed break, but you found a specific input or call that could fail.
+- LIKELY_CORRECT: all three checks passed, but you could not see every caller.
+- CORRECT: all three checks passed and you could see everything the change affects.
+
 ## When to Expand
 
 If checkpoint 1 reveals actual name shadowing or ambiguous resolution, switch to a full execution trace for the affected paths. The compact format is for verification, not for working through genuinely tangled scope chains.
