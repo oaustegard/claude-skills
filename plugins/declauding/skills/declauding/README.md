@@ -11,9 +11,10 @@ Install it like any skill in
 [oaustegard/claude-skills](https://github.com/oaustegard/claude-skills), by
 copying this directory into the agent's skills folder.
 
-It works best loaded before the agent writes, because the before-and-after
-examples then shape the first draft. An agent writing its own piece keeps its
-judgments and voice, and can go against a rule when it can say what the reader
+The skill holds a catalogue of habits with before-and-after examples. It works
+best when the agent reads that catalogue before writing, because the examples
+then shape the first draft. An agent writing its own piece keeps its judgments
+and voice, and can go against the catalogue when it can say what the reader
 would lose. The agent also runs the skill on a finished draft of prose that
 someone else will read, and when asked to "declaude", "de-slop" or "humanize" a
 text. It returns the rewritten text, or, if you ask for the annotated version,
