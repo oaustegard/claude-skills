@@ -1,7 +1,10 @@
 # declauding
 
-declauding is a skill that rewrites prose that reads as model-written into the
-plain technical prose that a person would have written. Before handing the text
+declauding is a skill that finds the stock habits of model-written prose in a
+draft and rewrites them so that the text says plainly what its author means. The
+author can be a person or the model itself. When it is the model, the register
+serves as worked examples to learn from: the model keeps its own judgments and
+voice, and can overrule an entry when it has a reason. Before handing the text
 back, it checks the rewrite against the draft for any number, name, quotation,
 hedge or ranking that the edit dropped or added.
 

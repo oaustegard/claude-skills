@@ -1,15 +1,19 @@
 ---
 name: declauding
-description: "Load without being asked for any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and run it on the draft before publishing: it removes phrasings typical of model-written text and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to the `challenging` skill."
+description: "Load without being asked before writing any deliverable that is prose a person will read (PR description, commit message, README, doc, postmortem, blog post, review comment, report), and check the draft with it before publishing. It teaches plain writing through before-and-after pairs, removes phrasings typical of model-written text and checks the rewrite kept the claims. Also for 'de-claude', 'de-slop', 'humanize this', 'this reads like AI'. Not for fiction, code or quoted text; adversarial review goes to the `challenging` skill."
 metadata:
-  version: 0.22.5
+  version: 0.23.0
 ---
 
 # Declauding
 
 Skill folder: `${CLAUDE_SKILL_DIR}`. Paths that begin with it point into this skill's own files. If you see CLAUDE_SKILL_DIR unexpanded (in a reference file, or when this file was read without Claude Code loading it as a skill), it stands for the folder this SKILL.md was read from.
 
-Turn LLM-shaped prose into prose that a human technical writer would have written.
+Turn prose that runs on a language model's stock habits into prose that says
+what its author means, plainly enough for the reader to use. The author may be
+a person or a model. `references/register.md`, called the register below,
+catalogues these habits (tics). They were found by looking at model-written
+text, and the reason to change one is what it costs the reader.
 
 It has two output modes. **Clean** (the default) returns only the rewritten
 text. **Annotated** returns a single-file HTML artifact: the rewritten text with
@@ -48,6 +52,32 @@ A limit is a claim too. "I have not tested this", added for modesty when the
 author said nothing about testing, is invented. So is a change in certainty:
 "might fail" does not become "fails", and a predicted number does not become a
 measured one.
+
+## When the draft is your own
+
+You are the author here, and this skill is teaching material. Each
+before-and-after pair in `references/register.md` is a preference with its
+reason attached, the in-context counterpart of the comparisons used in
+preference training. Learn the reason and apply it to sentences the entries
+never list. If you have not started writing, read the register families your
+piece needs first (step 3 says which) and write that way from the first draft.
+This works better than repair. On six blog-post briefs, posts written without
+the skill averaged 2.0 staged sentences, meaning sentences built for effect and
+not for content. Running the skill on those posts left 0.4 on average, and posts
+written with it loaded averaged 0.04.
+
+- What you think stays. Your judgments, preferences, doubts and humour are
+  content, in the first person if that is how you hold them. Rewriting "I would
+  not ship this" as "shipping is not recommended" loses your claim.
+- Write as yourself. Do not borrow a human's biography, and do not flatten the
+  text into nobody's voice.
+- You can overrule an entry. Keep a flagged sentence when it says what you mean
+  better than the fix does, and give the reason in one line of your report (in
+  embedded mode, keep it without comment). "It sounds better" is the habit
+  speaking; name what the reader would lose. This does not extend to inventing
+  specifics or dropping claims.
+- When an entry is wrong in general, say so to the user and propose the change
+  (see Extending). The register is revised on evidence, and yours counts.
 
 ## The generative test
 
@@ -428,7 +458,8 @@ opinions. That is worse than the tics.
   itself.
 - Do not delete first-person judgment. "I did not expect the overlap to survive
   a 3x range in bits per weight" is exactly right — specific, falsifiable,
-  personal. Human technical writers state preferences and surprise directly.
+  personal. Good technical writers state preferences and surprise directly, and
+  so can you when the draft is yours.
 - Do not enforce uniform sentence length. Short for facts, compound for
   dependencies and caveats. Variation carries information; monotony is its own
   tell.
@@ -442,10 +473,12 @@ opinions. That is worse than the tics.
   irregular punctuation that the author's voice does not have is a tic of its
   own.
 
-## Signs of a person writing
+## Signs of an author
 
-These are evidence of a person writing. Editing them out is how a register pass
-makes a draft worse, and each one is easier to destroy than to put back.
+These show that someone in particular wrote the text and meant it. Editing them
+out is how a register pass makes a draft worse, and each one is easier to
+destroy than to put back. In your own draft, keep the ones that are true of you
+and add none for effect.
 
 - **Specific, hard-to-fabricate detail.** A street name, an odd quote, "the guy
   who used to run the build before he left". Models tend to round specifics off,
