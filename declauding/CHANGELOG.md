@@ -2,6 +2,12 @@
 
 All notable changes to the `declauding` skill are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.23.4] - 2026-12-31
+
+### Other
+
+- declauding 0.23.4: check that caveats still qualify the same claim
+
 ## [0.23.3] - 2026-12-31
 
 ### Other
