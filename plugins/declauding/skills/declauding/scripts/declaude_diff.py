@@ -262,7 +262,9 @@ def main() -> int:
         return 1 if hits else 0
 
     if not hits:
-        print(f"{label}: every claim survives, nothing invented")
+        print(f"{label}: no checked item lost or added (numbers, names, quotations, code, "
+              "links; superlative, scope, negation and hedge counts). Not checked: "
+              "whether each caveat still qualifies the same claim.")
         return 0
 
     print(f"{label}: {len(hits)} finding(s)\n")

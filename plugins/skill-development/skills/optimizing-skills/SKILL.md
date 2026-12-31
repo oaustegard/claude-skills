@@ -2,7 +2,7 @@
 name: optimizing-skills
 description: Improves an EXISTING skill from a model's failed attempts at using it, and ships a version only when it scores better on tasks its editor never saw. Includes a script that runs the attempts, grades them and has a stronger model edit the skill. Use when a skill underperforms (observed failures, drift, complaints), when a skill should work on a cheaper model such as Haiku, when asked to optimize, tune or iteratively rewrite a skill, or when versioning-skills / creating-skill defer to it before applying edits. Not for authoring a brand-new skill from scratch (use creating-skill) or one-off prose.
 metadata:
-  version: 0.4.2
+  version: 0.5.1
 ---
 
 # Optimizing Skills
@@ -92,6 +92,26 @@ rewrite without the attempts was not run for comparison, and practice and held-o
 9. **Record the outcome** in the [ledger](#recording-rejected-proposals), shipped or not.
 
 The report counts a run as passed or failed as a whole. The problems in each `result.json` show which requirement failed. It also names runs that never opened the skill and any extra plugin that was loaded. Both mean that the score does not measure the skill.
+
+## Test the procedure against its facts alone
+
+[The gate](#the-gate--run-it-every-revision) compares the skill you ship (`best`) with an edited `candidate`, so it cannot show that the
+skill's procedure is worth having. When a skill mostly tells the model how to work (steps, checklists, required output), also score a
+version called `facts`. Do this the first time you revise such a skill, and again when a rewrite adds procedure.
+
+1. Copy `best` to a folder `facts`. Leave the frontmatter unchanged. Keep everything the model could not know: project rules, schemas,
+   commands, paths, thresholds. Delete the steps, checklists and advice.
+2. If the grader requires an output, such as a file to write, ask for it in `facts` in one plain sentence. Without it, `facts` fails
+   because nobody asked for the file, which says nothing about the procedure.
+3. Score `facts` and `best` on the same held-out tasks, with the same number of runs. With `skill_loop.py`, use the held-out command from
+   step 3 of [Rewrite from failed attempts](#rewrite-from-failed-attempts), with `--skill facts` and a new `--out`.
+4. If `best` does not beat `facts`, add runs to both. If it still does not, ship `facts`: here a tie goes to the shorter version, unlike in the
+   gate. To win procedure back, add only steps that fix a failure of `facts` on practice tasks, and put that version through the gate.
+5. Record both scores with `remember()`, tagged with the skill name, so the next revision knows that the test was done.
+
+Example: the `frankchu91/elemental-agent-skills` repo tested whether agents make project decisions better with its three procedure skills.
+Given only the project's written principles and goals (the facts), agents decided correctly in 62 of 65 runs. With the skills added, 56 of 65. The gap
+could be chance (Fisher p = 0.13), but the procedure showed no gain, and on Opus 5.5 it about doubled the cost per run.
 
 ## The gate — run it every revision
 
@@ -236,6 +256,7 @@ and verify each edit landed before scoring.
 - [ ] Failure patterns addressed before success reinforcement
 - [ ] Candidate scored per-criterion against `best`; accept decided by the triggering-failure criterion, others as regression guards; shipped only if strictly better
 - [ ] For Agent-compiled artifacts (down-skilling, creating-skill): ≥2 author samples per version, or a fixed author across arms
+- [ ] For a skill that is mostly procedure: scored against a `facts` version on its first revision and whenever procedure was added
 - [ ] Hard-won core left untouched unless doing a deliberate longitudinal review
 - [ ] Candidate run through `skill_ledger.py check` before scoring; a repeat was dropped, not re-scored
 - [ ] Scoring agent given the skill version and the task only, never the ledger or the diagnosis

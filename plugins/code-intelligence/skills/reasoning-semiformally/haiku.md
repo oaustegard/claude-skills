@@ -49,7 +49,7 @@ List 1-3 inputs the patch does not handle. If none exist, write: "No unhandled e
 **Step 6: Verdict.**
 Use this decision rubric:
 - BUGGY: Step 2 found unresolved shadowing that changes behavior, OR Step 4 found a regression, OR Step 3 shows the fix doesn't work.
-- CONCERNS: Step 5 found edge cases that could fail, OR Step 2 found shadowing that might not affect behavior but is risky.
+- CONCERNS: Step 5 found edge cases that could fail, OR Step 2 found shadowing that might not affect behavior but is risky, OR Step 2 left a call UNRESOLVED.
 - LIKELY_CORRECT: All steps passed but the provided context is incomplete (you couldn't trace all callers).
 - CORRECT: All steps passed and the context is sufficient to verify fully.
 
@@ -62,7 +62,7 @@ SUMMARY: [one sentence explaining the verdict]
 
 ### Worked Example: Patch Verification
 
-**Input:** A Django patch that changes `django/utils/text.py` line 42 from `return format(value, spec)` to `return builtins.format(value, spec)`.
+**Input:** A Django patch that changes `django/utils/text.py` line 42, in `format_lazy(value, spec)`, from `return format(value, spec)` to `return builtins.format(value, spec)`. The patch says that `format_lazy()` should return a plain string. The rest of `text.py` and its one caller, in `django/template/base.py`, are provided.
 
 **Correct output:**
 
@@ -85,10 +85,10 @@ FUNCTION RESOLUTION:
   → After patch: line 42 calls the builtin format(). Shadowing is bypassed.
 
 EXECUTION TRACE:
-Before patch: format_lazy("hello {}", "world") → calls module-level format()
-  → module-level format() does lazy evaluation wrapping → returns LazyString, not "hello world"
-After patch: format_lazy("hello {}", "world") → calls builtins.format("hello {}", "world")
-  → builtin format() does string formatting → returns "hello world"
+Before patch: format_lazy(3.14159, ".2f") → calls module-level format(3.14159, ".2f")
+  → module-level format() does lazy evaluation wrapping → returns LazyString, not "3.14"
+After patch: format_lazy(3.14159, ".2f") → calls builtins.format(3.14159, ".2f")
+  → builtin format() applies the format spec ".2f" → returns "3.14"
 
 REGRESSION CHECK:
 - Other callers of format_lazy(): template rendering in django/template/base.py
@@ -96,7 +96,7 @@ REGRESSION CHECK:
 - Direct callers of module-level format(): unchanged, not touched by this patch: PRESERVED
 
 EDGE CASES:
-- format_lazy() called with no arguments: builtins.format() would raise TypeError. Same behavior as before (module format() also requires arguments). Not a new issue.
+- A spec that does not fit the value, such as format_lazy("abc", ".2f"): builtins.format() raises ValueError. The caller in base.py passes only numbers with numeric specs, so it cannot reach this.
 
 VERDICT: CORRECT
 CONFIDENCE: high
@@ -194,7 +194,7 @@ P3: The tests check [what behavior the tests verify].
 ```
 
 **Step 2: Function resolution.**
-For EACH function call in EACH patch, follow the 5-step resolution procedure from Template 1, Step 2. Write results for both patches.
+For EACH function call in EACH patch, follow the 6-step resolution procedure from Template 1, Step 2. Write results for both patches.
 
 **Step 3: Per-test analysis.**
 For each relevant test, write:
@@ -216,7 +216,7 @@ COUNTEREXAMPLE: Test [name] → Patch 1 [PASS/FAIL], Patch 2 [PASS/FAIL] because
 
 ## Common Mistakes to Avoid
 
-1. **Skipping function resolution.** Do not assume a function call refers to the obvious definition. Trace it through the 5-step sequence every time.
+1. **Skipping function resolution.** Do not assume a function call refers to the obvious definition. Trace it through the 6-step sequence in Template 1, Step 2 every time.
 2. **Stopping at "contributor."** The sufficiency test ("fix ONLY this line") is mandatory. Finding a suspicious line is not the same as finding the root cause.
 3. **Empty regression checks.** "No regressions" is acceptable only after checking at least one downstream caller. If no callers are visible, say so explicitly.
 4. **Vague execution traces.** Each step must show a concrete value or state change, not "processes the input" or "handles the request."

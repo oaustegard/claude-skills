@@ -18,12 +18,17 @@ For each code path touched by the change: does untouched code that depends on th
 
 ## Verdict Format
 
-End with exactly:
+End a patch review with exactly:
 ```
 VERDICT: [CORRECT | LIKELY_CORRECT | CONCERNS | BUGGY]
 CONFIDENCE: [high | medium | low]
 SUMMARY: [one sentence]
 ```
+
+- BUGGY: the change breaks existing behavior or does not fix the stated problem.
+- CONCERNS: no confirmed break, but you found a specific input or call that could fail, or you could not finish one of the three checks.
+- LIKELY_CORRECT: function resolution, sufficiency and regression paths all passed, but you could not see every caller.
+- CORRECT: all three passed and you could see everything the change affects.
 
 ## When to Expand
 

@@ -1,16 +1,24 @@
 # declauding
 
-declauding is a skill that rewrites prose that reads as model-written into the
-plain technical prose that a person would have written. Before handing the text
-back, it checks the rewrite against the draft for any number, name, quotation,
-hedge or ranking that the edit dropped or added.
+declauding is a skill that finds the stock habits of model-written prose in a
+draft and rewrites them so that the text says plainly what its author means. For
+example, *It is not a wrong answer. It is a non-answer.* becomes *It is a
+non-answer rather than a wrong answer*. Before handing the text back, it checks
+the rewrite against the draft for any number, name, quotation, hedge or ranking
+that the edit dropped or added.
 
-Install it like any skill in [oaustegard/claude-skills](https://github.com/oaustegard/claude-skills),
-by copying this directory into the agent's skills folder. The agent then runs it
-on a draft of prose that someone else will read, and when asked to "declaude",
-"de-slop" or "humanize" a text. It returns the rewritten text, or, if you ask for
-the annotated version, an HTML file that marks each edit with the original and
-the reason for it.
+Install it like any skill in
+[oaustegard/claude-skills](https://github.com/oaustegard/claude-skills), by
+copying this directory into the agent's skills folder.
+
+The skill holds a catalogue of habits with before-and-after examples. It works
+best when the agent reads that catalogue before writing, because the examples
+then shape the first draft. An agent writing its own piece keeps its judgments
+and voice, and can go against the catalogue when it can say what the reader
+would lose. The agent also runs the skill on a finished draft of prose that
+someone else will read, and when asked to "declaude", "de-slop" or "humanize" a
+text. It returns the rewritten text, or, if you ask for the annotated version,
+an HTML file that marks each edit with the original and the reason for it.
 
 In Claude Code the skill is also a plugin (`/plugin marketplace add
 oaustegard/claude-skills`, then `/plugin install
